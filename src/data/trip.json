@@ -1,0 +1,924 @@
+{
+  "schemaVersion": 1,
+  "trip": {
+    "name": "The Himalayan",
+    "tagline": "Parvati Valley & Manali, winter 2026",
+    "startDate": "2026-12-21",
+    "endDate": "2026-12-28",
+    "currency": "INR",
+    "crewSize": 4,
+    "summary": "Chandigarh to Kasol, a night in the hills, Christmas in Old Manali, then back to Chandigarh. Peak winter: cold nights, snow, short daylight and only two long driving days."
+  },
+
+  "travellers": [
+    {
+      "id": "utkarsh",
+      "name": "Utkarsh Kumar",
+      "shortName": "Utkarsh",
+      "initials": "UK",
+      "from": "Bengaluru",
+      "color": "#246494",
+      "note": "Paid the Old Manali Airbnb"
+    },
+    {
+      "id": "ankit",
+      "name": "Ankit Kumar",
+      "shortName": "Ankit",
+      "initials": "AK",
+      "from": "Bengaluru",
+      "color": "#059669"
+    },
+    {
+      "id": "aiiyan",
+      "name": "Aiiyan",
+      "shortName": "Aiiyan",
+      "initials": "AI",
+      "from": "Bengaluru",
+      "color": "#ea4908",
+      "note": "Paid the Bengaluru flight for all three flyers"
+    },
+    {
+      "id": "pranay",
+      "name": "Pranay Verma",
+      "shortName": "Pranay",
+      "initials": "PV",
+      "from": "Kanpur",
+      "color": "#7c3aed",
+      "note": "Arrives by train, meets the group at Chandigarh station"
+    }
+  ],
+
+  "places": [
+    { "id": "blr", "name": "Bengaluru Airport (BLR)", "lat": 13.1986, "lon": 77.7066, "kind": "airport" },
+    { "id": "kanpur", "name": "Kanpur Central (CNB)", "lat": 26.455, "lon": 80.35, "kind": "station" },
+    { "id": "ixc", "name": "Chandigarh Airport (IXC)", "lat": 30.6735, "lon": 76.7885, "kind": "airport" },
+    { "id": "cdg-station", "name": "Chandigarh Railway Station", "lat": 30.729, "lon": 76.812, "kind": "station" },
+    { "id": "chandigarh", "name": "Chandigarh", "lat": 30.741, "lon": 76.7682, "kind": "city", "altitude": 350, "blurb": "Sector 17 for dinner and last-minute shopping." },
+    { "id": "kiratpur", "name": "Kiratpur Sahib", "lat": 31.1766, "lon": 76.5783, "kind": "city", "blurb": "Where the expressway ends and the hills begin." },
+    { "id": "bilaspur", "name": "Bilaspur", "lat": 31.334, "lon": 76.757, "kind": "city", "altitude": 670, "blurb": "Govind Sagar lake views. Good lunch halt." },
+    { "id": "mandi", "name": "Mandi", "lat": 31.708, "lon": 76.9318, "kind": "city", "altitude": 800 },
+    { "id": "aut", "name": "Aut Tunnel", "lat": 31.888, "lon": 77.12, "kind": "sight", "blurb": "Chai stop. Trout from the Beas if you have time." },
+    { "id": "bhuntar", "name": "Bhuntar", "lat": 31.88, "lon": 77.15, "kind": "city", "altitude": 1100, "blurb": "Turn-off for the Parvati Valley. Plan B halt if the night drive gets rough." },
+    { "id": "kullu", "name": "Kullu", "lat": 31.9578, "lon": 77.1095, "kind": "city", "altitude": 1230 },
+    { "id": "jari", "name": "Jari", "lat": 31.978, "lon": 77.236, "kind": "village", "altitude": 1500, "blurb": "Junction for the Malana road." },
+    { "id": "kasol", "name": "Kasol", "lat": 32.01, "lon": 77.315, "kind": "village", "altitude": 1580, "blurb": "Base for three nights. Cafes, the Parvati river, and a crowd." },
+    { "id": "chalal", "name": "Chalal", "lat": 32.015, "lon": 77.325, "kind": "village", "altitude": 1620, "blurb": "Twenty-minute riverside walk from Kasol. The easy Plan B." },
+    { "id": "manikaran", "name": "Manikaran", "lat": 32.028, "lon": 77.347, "kind": "sight", "altitude": 1760, "blurb": "Gurudwara, hot springs and langar." },
+    { "id": "barshaini", "name": "Barshaini", "lat": 32.02, "lon": 77.442, "kind": "village", "altitude": 2130, "blurb": "Road head. Where the taxi stops and the walking starts." },
+    { "id": "tosh", "name": "Tosh", "lat": 32.018, "lon": 77.476, "kind": "village", "altitude": 2400, "blurb": "High village, big valley views." },
+    { "id": "kalga", "name": "Kalga", "lat": 32.017, "lon": 77.453, "kind": "village", "altitude": 2300 },
+    { "id": "pulga", "name": "Pulga", "lat": 32.024, "lon": 77.447, "kind": "village", "altitude": 2270 },
+    { "id": "malana", "name": "Malana", "lat": 32.058, "lon": 77.26, "kind": "village", "altitude": 2650, "blurb": "Its own customs and its own rules. Touch nothing, ask before photos." },
+    { "id": "trek-stay", "name": "Trekking stay (to be confirmed)", "lat": 32.03, "lon": 77.43, "kind": "stay", "blurb": "Location not confirmed yet. Marker is a placeholder near Barshaini." },
+    { "id": "old-manali", "name": "Old Manali", "lat": 32.257, "lon": 77.175, "kind": "village", "altitude": 2050, "blurb": "Airbnb near Hadimba Temple road." },
+    { "id": "manali", "name": "Manali", "lat": 32.2396, "lon": 77.1887, "kind": "city", "altitude": 2000 },
+    { "id": "hadimba", "name": "Hadimba Temple", "lat": 32.2432, "lon": 77.1746, "kind": "sight" },
+    { "id": "vashisht", "name": "Vashisht", "lat": 32.26, "lon": 77.188, "kind": "sight", "blurb": "Free hot-spring baths. Go early." },
+    { "id": "naggar", "name": "Naggar Castle", "lat": 32.118, "lon": 77.17, "kind": "sight" },
+    { "id": "solang", "name": "Solang Valley", "lat": 32.317, "lon": 77.158, "kind": "sight", "altitude": 2560, "blurb": "Snow activities. Also the biggest tout zone of the trip." },
+    { "id": "atal-tunnel", "name": "Atal Tunnel, south portal", "lat": 32.368, "lon": 77.204, "kind": "pass", "altitude": 3100 },
+    { "id": "sissu", "name": "Sissu", "lat": 32.48, "lon": 77.13, "kind": "village", "altitude": 3120, "blurb": "Quiet snow on the Lahaul side. Waterfall and frozen lake." },
+    { "id": "zirakpur", "name": "Zirakpur", "lat": 30.6425, "lon": 76.8173, "kind": "city", "blurb": "Twenty minutes from the airport. Where to sleep on 27 Dec." }
+  ],
+
+  "days": [
+    {
+      "id": "day-0",
+      "dayNumber": 0,
+      "date": "2026-12-20",
+      "weekday": "Sunday",
+      "title": "Pre-trip",
+      "theme": "Pack, withdraw cash, confirm the driver",
+      "basePlaceId": "chandigarh",
+      "placeIds": ["kanpur"],
+      "morning": [
+        { "time": "Any time", "title": "Pack to the airline limit", "detail": "Akasa gives 15 kg check-in and 7 kg cabin per person. Winter gear eats that fast, so wear your boots and the heaviest jacket on the plane, or buy extra baggage online where it is cheaper than at the counter." }
+      ],
+      "afternoon": [
+        { "time": "Any time", "title": "Withdraw cash", "detail": "Plan for about 8,000 to 10,000 rupees each in cash. UPI drops out in Tosh, Malana and Sissu, and Kasol ATMs run dry on weekends." },
+        { "time": "Any time", "title": "Download offline maps", "detail": "Google Maps offline area for Kullu, Parvati Valley and Manali. Save the Airbnb address too." }
+      ],
+      "evening": [
+        { "time": "18:00", "title": "Call the taxi driver", "detail": "Confirm the station-then-airport pickup for tomorrow, and get his number saved by all four of you.", "placeId": "chandigarh" },
+        { "time": "19:40", "title": "Pranay boards the Unchahar Express", "detail": "14217 from Kanpur Central, berth A1/29 in 2A. Arrives Chandigarh 09:15 tomorrow.", "placeId": "kanpur" }
+      ],
+      "transport": [
+        { "mode": "train", "from": "Kanpur Central", "to": "Chandigarh", "duration": "13h 35m overnight", "distanceKm": 700, "approxCost": "Rs 1,702 (booked)", "note": "2A, confirmed A1/29. Carry original photo ID." }
+      ],
+      "food": [
+        { "title": "Eat a proper dinner at home", "detail": "The 04:25 airport call means a short night. Do not start the trip on street food and three hours of sleep." }
+      ],
+      "bookingNotes": [
+        "Web check-in for Akasa opens 48 hours before departure. Do it tonight and pick seats together.",
+        "If anyone is short on baggage allowance, add it online now."
+      ],
+      "insiderTip": "Charge every power bank tonight. In the Parvati Valley the power cuts out for hours at a time in winter, and a dead phone in a dark valley is how small problems become big ones.",
+      "planB": "If the train is running late, Pranay should keep an eye on it before leaving home. If it slips past about 11:00, the group leaves Chandigarh without him and he catches a shared cab to Bhuntar.",
+      "warnings": [],
+      "isDrivingDay": false
+    },
+
+    {
+      "id": "day-1",
+      "dayNumber": 1,
+      "date": "2026-12-21",
+      "weekday": "Monday",
+      "title": "Chandigarh to Kasol",
+      "theme": "The long drive in",
+      "basePlaceId": "kasol",
+      "placeIds": ["ixc", "cdg-station", "chandigarh", "kiratpur", "bilaspur", "mandi", "aut", "bhuntar", "jari", "kasol"],
+      "morning": [
+        { "time": "04:25", "title": "Bengaluru airport", "detail": "Akasa QP-1751 departs 07:25. Cleartrip advises three hours, but two is honest for a domestic flight at BLR.", "placeId": "blr" },
+        { "time": "09:15", "title": "Pranay lands at Chandigarh station", "detail": "Driver picks him up first. He waits with the bags while the others land.", "placeId": "cdg-station" },
+        { "time": "10:25", "title": "Flight lands at Chandigarh", "detail": "The airport is about 25 minutes from the station. Driver swings over after collecting Pranay.", "placeId": "ixc" }
+      ],
+      "afternoon": [
+        { "time": "11:00-11:30", "title": "Leave Chandigarh", "detail": "This is the one timing that matters all trip. Every 30 minutes lost here is 30 minutes of driving in the dark at the other end.", "placeId": "chandigarh" },
+        { "time": "13:30", "title": "Lunch at Bilaspur", "detail": "Govind Sagar lake on your right. Dhabas on the bypass are quick and clean.", "placeId": "bilaspur" },
+        { "time": "16:00", "title": "Chai at Aut", "detail": "Last proper stop before the valley road. Stretch your legs, everyone uses the toilet here.", "placeId": "aut" }
+      ],
+      "evening": [
+        { "time": "17:30", "title": "Bhuntar, turn into the Parvati Valley", "detail": "Decision point. If the group is wrecked or the road is bad, stop here. No shame in it.", "placeId": "bhuntar" },
+        { "time": "20:30-21:30", "title": "Reach Kasol", "detail": "Check in, eat the dinner you asked the host to keep, sleep.", "placeId": "kasol" }
+      ],
+      "transport": [
+        { "mode": "flight", "from": "Bengaluru (BLR)", "to": "Chandigarh (IXC)", "duration": "3h", "approxCost": "Rs 33,400 for 3 (booked)", "note": "Akasa QP-1751, 07:25 to 10:25." },
+        { "mode": "taxi", "from": "Chandigarh", "to": "Kasol", "duration": "8-9h with stops", "distanceKm": 280, "approxCost": "Part of the trip rate", "note": "Chandigarh, Kiratpur, Bilaspur, Mandi, Aut tunnel, Bhuntar, Jari, Kasol." }
+      ],
+      "food": [
+        { "title": "Lunch on the Bilaspur bypass", "detail": "Rajma chawal or a thali at a highway dhaba.", "approxCost": "Rs 200-300 each" },
+        { "title": "Chai and pakoras at Aut", "approxCost": "Rs 100 each" },
+        { "title": "Dinner at the Kasol stay", "detail": "Ask the host to hold dinner. Nothing in Kasol stays open late in December.", "approxCost": "Rs 300-400 each" }
+      ],
+      "stay": { "name": "Kasol-area stay", "area": "Kasol, Chalal or towards Manikaran", "why": "Central for Tosh, Malana and Manikaran, and reachable by car with luggage at night.", "status": "to-book" },
+      "bookingNotes": [
+        "Book the Kasol stay now with free cancellation. This is Christmas week in the hills.",
+        "Tell the host you arrive around 21:00 and ask for dinner and a room heater.",
+        "Confirm the taxi can park at or near the property."
+      ],
+      "insiderTip": "Most people underestimate the Chandigarh to Kasol road. It looks like 280 km on a map, but the last 60 km after Bhuntar is single-lane with a river on one side. I always budget nine hours, and I have never regretted it.",
+      "planB": "Stop the night at Bhuntar or Kullu and drive the last hour in the morning. You lose a lazy Kasol morning, not the trip.",
+      "warnings": [
+        "This is the only night drive of the trip. Make sure the driver is fresh and has done this road in winter.",
+        "Fog between Mandi and Bhuntar after dark is normal, not a reason to speed up."
+      ],
+      "isDrivingDay": true
+    },
+
+    {
+      "id": "day-2",
+      "dayNumber": 2,
+      "date": "2026-12-22",
+      "weekday": "Tuesday",
+      "title": "Tosh and the Kalga walk",
+      "theme": "First real snow day, gentle on the legs",
+      "basePlaceId": "kasol",
+      "placeIds": ["kasol", "barshaini", "tosh", "kalga", "pulga"],
+      "morning": [
+        { "time": "09:00", "title": "Breakfast, slow start", "detail": "You arrived late last night. Do not set an alarm for 06:00 on the first morning at altitude.", "placeId": "kasol" },
+        { "time": "10:00", "title": "Drive Kasol to Barshaini", "detail": "About 1.5 to 2 hours depending on snow. The road narrows past Manikaran.", "placeId": "barshaini" }
+      ],
+      "afternoon": [
+        { "time": "12:00", "title": "Walk up to Tosh", "detail": "Twenty to thirty minutes uphill from the Barshaini bridge, or the taxi may manage the last stretch if it is clear.", "placeId": "tosh" },
+        { "time": "13:00", "title": "Long lunch in Tosh", "detail": "Pick a cafe with a south-facing terrace. The sun is the only heating you will get.", "placeId": "tosh" }
+      ],
+      "evening": [
+        { "time": "15:00", "title": "Easy walk toward Kalga or Pulga", "detail": "Flat pine forest, old wooden houses, no real climb. Take a local guide if there is fresh snow.", "placeId": "kalga" },
+        { "time": "17:00", "title": "Drive back to Kasol", "detail": "Leave Barshaini by 17:00. You want to be off that road before it freezes." },
+        { "time": "19:30", "title": "Dinner and an early night", "placeId": "kasol" }
+      ],
+      "transport": [
+        { "mode": "taxi", "from": "Kasol", "to": "Barshaini", "duration": "1.5-2h each way", "distanceKm": 32, "approxCost": "Part of the trip rate" },
+        { "mode": "walk", "from": "Barshaini", "to": "Tosh", "duration": "20-30 min uphill" },
+        { "mode": "walk", "from": "Pulga", "to": "Kalga", "duration": "1-2h easy", "note": "Hire a local guide if there is fresh snow." }
+      ],
+      "food": [
+        { "title": "Terrace lunch in Tosh", "detail": "Israeli food, trout, momos. Everything comes slowly, which is the point.", "approxCost": "Rs 300-500 each" },
+        { "title": "Dinner in Kasol", "approxCost": "Rs 300-400 each" }
+      ],
+      "stay": { "name": "Kasol-area stay", "area": "Kasol", "why": "Second of three nights.", "status": "to-book" },
+      "bookingNotes": ["Nothing to book. Agree the day's plan with the driver at breakfast."],
+      "insiderTip": "Do not do Kheerganga in late December. Guides will take your money and tell you it is fine; the snow above Rudranag is waist-deep and the slope is avalanche-prone. Kalga gives you the same forest and the same views with none of the risk.",
+      "planB": "If the Barshaini road is closed by snow, walk Kasol to Chalal along the river instead and spend the afternoon in a cafe. It is a good day, just a smaller one.",
+      "warnings": [
+        "Tosh village has steep stone steps that ice over. Boots with grip, not sneakers.",
+        "Phone signal is patchy past Manikaran. Agree a meeting point before you split up."
+      ],
+      "isDrivingDay": false
+    },
+
+    {
+      "id": "day-3",
+      "dayNumber": 3,
+      "date": "2026-12-23",
+      "weekday": "Wednesday",
+      "title": "Malana, then Manikaran",
+      "theme": "An old village in the morning, hot springs at night",
+      "basePlaceId": "kasol",
+      "placeIds": ["kasol", "jari", "malana", "manikaran"],
+      "morning": [
+        { "time": "08:00", "title": "Leave for Malana", "detail": "Via Jari. Two to two and a half hours each way on a narrow, steep road. Starting late means coming back in the dark.", "placeId": "jari" },
+        { "time": "10:30", "title": "Malana village", "detail": "Walk the marked path. Touch nothing: not walls, not temples, not people, not their things. Ask before photographing anyone.", "placeId": "malana" }
+      ],
+      "afternoon": [
+        { "time": "13:00", "title": "Drive back toward Kasol", "detail": "Eat at a dhaba in Jari on the way down rather than waiting until Kasol.", "placeId": "jari" },
+        { "time": "15:30", "title": "Rest at the stay", "detail": "You have had two long days. Take two hours off.", "placeId": "kasol" }
+      ],
+      "evening": [
+        { "time": "17:30", "title": "Manikaran", "detail": "Twenty to twenty-five minutes from Kasol. Gurudwara, hot springs, and langar. Cover your head, leave your shoes at the counter.", "placeId": "manikaran" },
+        { "time": "20:00", "title": "Back in Kasol, pack", "detail": "Last night here. Pack a small bag for the trek night and leave the rest ready for the taxi.", "placeId": "kasol" }
+      ],
+      "transport": [
+        { "mode": "taxi", "from": "Kasol", "to": "Malana road head", "duration": "2-2.5h each way", "distanceKm": 35, "approxCost": "Part of the trip rate", "note": "Via Jari. Steep hairpins, slow going." },
+        { "mode": "walk", "from": "Malana road head", "to": "Malana village", "duration": "30-45 min" },
+        { "mode": "taxi", "from": "Kasol", "to": "Manikaran", "duration": "25 min", "distanceKm": 4 }
+      ],
+      "food": [
+        { "title": "Dhaba lunch in Jari", "approxCost": "Rs 200 each" },
+        { "title": "Langar at the Manikaran gurudwara", "detail": "Free, served to everyone, and genuinely good. Leave a donation.", "approxCost": "Donation" }
+      ],
+      "stay": { "name": "Kasol-area stay", "area": "Kasol", "why": "Third and last night before the trek.", "status": "to-book" },
+      "bookingNotes": ["Confirm the trek stay and the exact trailhead with the driver tonight."],
+      "insiderTip": "The hot spring water at Manikaran is near boiling where it comes out. Go in slowly, and do not stay in more than ten or fifteen minutes. Rice cooked in the spring water at the gurudwara is worth trying once.",
+      "planB": "If snow has blocked the Malana road, swap in a slow Kasol day: the riverside walk to Chalal, cafes, and Manikaran earlier in the afternoon.",
+      "warnings": [
+        "Malana has its own council and its own rules. Respect every signboard. Police checks around Kasol and Malana are active and the penalties are real.",
+        "Outsiders generally cannot stay overnight in the old village."
+      ],
+      "isDrivingDay": false
+    },
+
+    {
+      "id": "day-4",
+      "dayNumber": 4,
+      "date": "2026-12-24",
+      "weekday": "Thursday",
+      "title": "Kasol to the trekking stay",
+      "theme": "One night in the hills",
+      "basePlaceId": "trek-stay",
+      "placeIds": ["kasol", "barshaini", "trek-stay"],
+      "morning": [
+        { "time": "08:30", "title": "Breakfast and check out", "detail": "Sort the Kasol bill and settle it in the app before you leave.", "placeId": "kasol" },
+        { "time": "10:00", "title": "Drive to the trailhead", "detail": "Share the exact location with the driver the night before, not on the morning itself.", "placeId": "barshaini" }
+      ],
+      "afternoon": [
+        { "time": "11:30", "title": "Walk up with a local guide", "detail": "Keep it to three or four hours at most. Daylight ends around 17:15 and the temperature falls off a cliff after that." },
+        { "time": "15:00", "title": "Reach the stay, get warm", "detail": "Tea, dry socks, and find out where the toilet is before dark.", "placeId": "trek-stay" }
+      ],
+      "evening": [
+        { "time": "18:00", "title": "Christmas Eve around the fire", "detail": "Early dinner, no phone signal, and the clearest sky you will see all year.", "placeId": "trek-stay" }
+      ],
+      "transport": [
+        { "mode": "taxi", "from": "Kasol", "to": "Trailhead", "duration": "1.5-2h", "approxCost": "Part of the trip rate", "note": "Agree whether the driver waits overnight or returns on 25 Dec." },
+        { "mode": "trek", "from": "Trailhead", "to": "Trekking stay", "duration": "3-4h", "note": "With a local guide. Start early, snow slows everything." }
+      ],
+      "food": [
+        { "title": "Dinner and breakfast at the stay", "detail": "Confirm food is included before you go up. There is nowhere else to eat.", "approxCost": "Rs 500-800 each" }
+      ],
+      "stay": { "name": "Trekking stay", "area": "Parvati Valley, exact location to be confirmed", "why": "The one night in the hills.", "status": "unknown" },
+      "bookingNotes": [
+        "Confirm the trek stay is actually booked, where it is, how long the walk in is, and whether it has heating and food.",
+        "Agree the driver's plan for the night: waiting, or going down and coming back."
+      ],
+      "insiderTip": "Carry your phone, power bank and the next morning's socks inside your sleeping bag. Cold kills battery overnight, and putting on frozen socks at 07:00 is a miserable way to start Christmas.",
+      "planB": "If the walk looks long or the snow is deep, cancel the trek night without guilt. Drive to Old Manali a day early and ask the Airbnb host for the 24th. A bad mountain night in December is not a story worth collecting.",
+      "warnings": [
+        "There may be no phone signal. Tell someone at home where you are going and when you will be back down.",
+        "Pack light for the night: thermals, headlamp, water, snacks, power bank. Everything else stays in the taxi."
+      ],
+      "isDrivingDay": false
+    },
+
+    {
+      "id": "day-5",
+      "dayNumber": 5,
+      "date": "2026-12-25",
+      "weekday": "Friday",
+      "title": "Down to Old Manali",
+      "theme": "Christmas in the Kullu valley",
+      "basePlaceId": "old-manali",
+      "placeIds": ["trek-stay", "barshaini", "bhuntar", "kullu", "manali", "old-manali"],
+      "morning": [
+        { "time": "08:00", "title": "Slow morning, easy descent", "detail": "Down is faster than up but harder on the knees on icy ground. Take it steady.", "placeId": "trek-stay" },
+        { "time": "10:00", "title": "Meet the taxi at the road head", "detail": "Aim to be rolling by 10:00. Christmas traffic into Manali builds through the afternoon.", "placeId": "barshaini" }
+      ],
+      "afternoon": [
+        { "time": "13:30", "title": "Drive to Old Manali", "detail": "Via Bhuntar and Kullu. Three to four hours, more if the Kullu bypass is jammed.", "placeId": "kullu" },
+        { "time": "15:00", "title": "Check in at the Airbnb", "detail": "Jyoti's place, near Khatu Shyam Mandir on Hadimba Temple road. Check-in from 12:00.", "placeId": "old-manali" }
+      ],
+      "evening": [
+        { "time": "17:00", "title": "Walk along the Manalsu river", "detail": "Old Manali's lanes are best on foot and the light at 17:00 is the good stuff.", "placeId": "old-manali" },
+        { "time": "19:30", "title": "Christmas dinner", "detail": "Book a table in the morning. Every cafe in Old Manali is full on the 25th.", "placeId": "old-manali" }
+      ],
+      "transport": [
+        { "mode": "trek", "from": "Trekking stay", "to": "Road head", "duration": "2-3h down" },
+        { "mode": "taxi", "from": "Barshaini", "to": "Old Manali", "duration": "3-4h", "distanceKm": 95, "approxCost": "Part of the trip rate" }
+      ],
+      "food": [
+        { "title": "Lunch on the road near Bhuntar or Kullu", "approxCost": "Rs 250 each" },
+        { "title": "Christmas dinner in Old Manali", "detail": "Book ahead. Expect a wait even with a booking.", "approxCost": "Rs 600-900 each" }
+      ],
+      "stay": { "name": "Airbnb, hosted by Jyoti", "area": "Old Manali, near Hadimba Temple road", "why": "Walking distance to the cafes and the river, away from Mall Road's noise.", "status": "booked", "bookingId": "bk-airbnb" },
+      "bookingNotes": [
+        "Free cancellation on the Airbnb ends at 12:00 on 24 Dec. Decide before then.",
+        "Message Jyoti your arrival time and ask about parking for the taxi.",
+        "Reserve a dinner table in the morning, not at 19:00."
+      ],
+      "insiderTip": "The Airbnb is on Hadimba Temple road, which turns into a car park on Christmas evening. Have the driver drop you and then park further down, or you will sit in traffic 200 metres from your own bed.",
+      "planB": "If the descent runs late, eat at a cafe close to the Airbnb rather than chasing a table in the middle of Old Manali.",
+      "warnings": ["Manali is at its most crowded between 25 Dec and 1 Jan. Everything takes longer than it should."],
+      "isDrivingDay": false
+    },
+
+    {
+      "id": "day-6",
+      "dayNumber": 6,
+      "date": "2026-12-26",
+      "weekday": "Saturday",
+      "title": "Snow day or slow day",
+      "theme": "Solang, the Atal Tunnel and Sissu, or local Manali",
+      "basePlaceId": "old-manali",
+      "placeIds": ["old-manali", "solang", "atal-tunnel", "sissu"],
+      "morning": [
+        { "time": "07:30", "title": "Check the tunnel status", "detail": "Ask the driver or the police control room before you commit. The tunnel closes at short notice after heavy snow." },
+        { "time": "08:30", "title": "Drive to Solang", "detail": "Snow activities: ropeway, sledging, ATV. Agree prices before you get on anything.", "placeId": "solang" }
+      ],
+      "afternoon": [
+        { "time": "11:30", "title": "Through the Atal Tunnel to Sissu", "detail": "Nine kilometres under the Rohtang massif, then out into Lahaul. Manali to Sissu is about 40 km, one to one and a half hours.", "placeId": "atal-tunnel" },
+        { "time": "12:30", "title": "Sissu", "detail": "Waterfall, the lake, and far fewer people than Solang. Go slow here, you are at 3,100 m.", "placeId": "sissu" }
+      ],
+      "evening": [
+        { "time": "16:00", "title": "Back through the tunnel before dark", "detail": "Do not linger. Lahaul closes early and the tunnel can shut with no notice." },
+        { "time": "19:00", "title": "Early dinner and pack", "detail": "Tomorrow is a 07:00 start.", "placeId": "old-manali" }
+      ],
+      "transport": [
+        { "mode": "taxi", "from": "Old Manali", "to": "Solang", "duration": "40 min", "distanceKm": 13, "approxCost": "Part of the trip rate" },
+        { "mode": "taxi", "from": "Solang", "to": "Sissu", "duration": "1-1.5h", "distanceKm": 27, "note": "Through the Atal Tunnel. Check the e-Aagman entry rules for Lahaul." }
+      ],
+      "food": [
+        { "title": "Maggi and chai at Sissu", "detail": "Standard, cheap, and perfect at that temperature.", "approxCost": "Rs 150 each" },
+        { "title": "Dinner in Old Manali", "approxCost": "Rs 500-700 each" }
+      ],
+      "stay": { "name": "Airbnb, hosted by Jyoti", "area": "Old Manali", "why": "Second night.", "status": "booked", "bookingId": "bk-airbnb" },
+      "bookingNotes": ["Check the e-Aagman registration requirement for Lahaul before you drive. Rules change season to season; verify on the day."],
+      "insiderTip": "At Solang the first price is never the price. Walk past the first three touts and agree a number for the whole group before anyone straps on a thing. And skip the paragliding photo package; the photos are terrible.",
+      "planB": "If the tunnel is shut, do local Manali: Hadimba Temple early before the queue, Vashisht hot springs, Naggar Castle for lunch, then the Old Manali cafes. Kothi and Gulaba are the realistic snow stops on that side.",
+      "warnings": [
+        "Rohtang Pass is normally closed to tourists in December. Do not build the day around it.",
+        "Sissu is at 3,100 m. Take the first hour slowly, drink water, and skip it if anyone has a bad headache."
+      ],
+      "isDrivingDay": false
+    },
+
+    {
+      "id": "day-7",
+      "dayNumber": 7,
+      "date": "2026-12-27",
+      "weekday": "Sunday",
+      "title": "Manali to Chandigarh",
+      "theme": "The long drive out",
+      "basePlaceId": "zirakpur",
+      "placeIds": ["old-manali", "kullu", "mandi", "bilaspur", "kiratpur", "chandigarh", "zirakpur"],
+      "morning": [
+        { "time": "07:00", "title": "Leave Old Manali", "detail": "Airbnb checkout is 11:00 but do not use it. Leaving at 07:00 is the difference between arriving at 16:00 and arriving at 21:00.", "placeId": "old-manali" },
+        { "time": "10:00", "title": "Breakfast near Mandi", "placeId": "mandi" }
+      ],
+      "afternoon": [
+        { "time": "13:00", "title": "Lunch at Bilaspur", "placeId": "bilaspur" },
+        { "time": "16:00", "title": "Reach Chandigarh or Zirakpur", "detail": "Check into the hotel, settle the taxi bill in full, and tip the driver if he has been good.", "placeId": "zirakpur" }
+      ],
+      "evening": [
+        { "time": "18:30", "title": "Sector 17 for dinner and shopping", "detail": "Last meal together. Buy anything you promised to bring home.", "placeId": "chandigarh" }
+      ],
+      "transport": [
+        { "mode": "taxi", "from": "Old Manali", "to": "Chandigarh", "duration": "8-9h", "distanceKm": 310, "approxCost": "Final day of the trip rate" }
+      ],
+      "food": [
+        { "title": "Breakfast near Mandi", "approxCost": "Rs 150 each" },
+        { "title": "Lunch at Bilaspur", "approxCost": "Rs 250 each" },
+        { "title": "Dinner in Sector 17", "approxCost": "Rs 500-800 each" }
+      ],
+      "stay": { "name": "Chandigarh or Zirakpur hotel", "area": "Zirakpur, close to the airport", "why": "Everyone leaves from here tomorrow. Zirakpur is 20 minutes from the airport, Sector 17 is 30.", "status": "to-book" },
+      "bookingNotes": ["Book the Chandigarh or Zirakpur night. This is the last unbooked bed of the trip.", "Book the return flights and Pranay's train before prices climb any further."],
+      "insiderTip": "Never book a flight out on the same evening you drive down from Manali. I have seen a two-hour landslide clearance near Mandi turn an 8-hour drive into 13. The buffer night costs about 1,200 rupees a head and it has saved more trips than any other line in my budget.",
+      "planB": "If a landslide holds you up badly, stop at Bilaspur or Kiratpur for the night and finish the run in the morning. Everyone flies out on the 28th, so there is room.",
+      "warnings": ["Winter landslides and Sunday traffic can add two or three hours. Leave early, do not make up time on the hairpins."],
+      "isDrivingDay": true
+    },
+
+    {
+      "id": "day-8",
+      "dayNumber": 8,
+      "date": "2026-12-28",
+      "weekday": "Monday",
+      "title": "Everyone heads home",
+      "theme": "Buffer day",
+      "basePlaceId": "chandigarh",
+      "placeIds": ["zirakpur", "ixc", "cdg-station"],
+      "morning": [
+        { "time": "09:00", "title": "Breakfast, settle the ledger", "detail": "Open the Expenses page, run Settle up, and pay each other before you split. It never happens once everyone is home.", "placeId": "zirakpur" }
+      ],
+      "afternoon": [
+        { "time": "Flight", "title": "Three fly back to Bengaluru", "detail": "Flight not booked yet. Chandigarh airport is about 20 minutes from Zirakpur.", "placeId": "ixc" }
+      ],
+      "evening": [
+        { "time": "Train", "title": "Pranay heads back to Kanpur", "detail": "Return train not booked yet. The 14218 is listed as leaving Chandigarh at 16:45; verify before booking.", "placeId": "cdg-station" }
+      ],
+      "transport": [
+        { "mode": "flight", "from": "Chandigarh (IXC)", "to": "Bengaluru (BLR)", "duration": "3h", "approxCost": "Est. Rs 8,500 each", "note": "Not booked." },
+        { "mode": "train", "from": "Chandigarh (CDG)", "to": "Kanpur Central", "duration": "approx 14h", "approxCost": "Est. Rs 1,700", "note": "Not booked. Verify the 14218 timing." }
+      ],
+      "food": [{ "title": "Breakfast at the hotel", "approxCost": "Rs 200 each" }],
+      "bookingNotes": ["This is the buffer day. If weather pushed everything back by a day, this is what absorbs it."],
+      "insiderTip": "Settle the money before anyone gets in a cab. Twenty-two years in, the only trips that end badly are the ones where the accounts stayed open.",
+      "planB": "If snow closed a road and you are a day behind, this is the day you spend catching up. That is exactly what it is for.",
+      "warnings": [],
+      "isDrivingDay": false
+    }
+  ],
+
+  "bookings": [
+    {
+      "id": "bk-flight-out",
+      "type": "flight",
+      "title": "Bengaluru to Chandigarh",
+      "status": "booked",
+      "provider": "Akasa Air QP-1751, via Cleartrip",
+      "start": "2026-12-21T07:25:00+05:30",
+      "end": "2026-12-21T10:25:00+05:30",
+      "from": "Bengaluru, Kempegowda T1",
+      "to": "Chandigarh",
+      "travellerIds": ["utkarsh", "ankit", "aiiyan"],
+      "amount": 3340000,
+      "paidById": "aiiyan",
+      "placeId": "ixc",
+      "details": [
+        { "label": "Flight", "value": "QP-1751, Economy, SAVER fare" },
+        { "label": "Duration", "value": "3h non-stop" },
+        { "label": "Baggage", "value": "15 kg check-in, 7 kg cabin per person" },
+        { "label": "Passengers", "value": "Utkarsh Kumar, Ankit Kumar, Aiiyan" },
+        { "label": "Change fee", "value": "Rs 400 per passenger via Cleartrip, plus airline charges" }
+      ],
+      "refKey": "bk-flight-out",
+      "note": "Cabin baggage is strict on Akasa. Electronics larger than a phone must go in check-in."
+    },
+    {
+      "id": "bk-train-out",
+      "type": "train",
+      "title": "Kanpur to Chandigarh",
+      "status": "booked",
+      "provider": "14217 Unchahar Express",
+      "start": "2026-12-20T19:40:00+05:30",
+      "end": "2026-12-21T09:15:00+05:30",
+      "from": "Kanpur Central (CNB)",
+      "to": "Chandigarh (CDG)",
+      "travellerIds": ["pranay"],
+      "amount": 170185,
+      "paidById": "pranay",
+      "placeId": "cdg-station",
+      "details": [
+        { "label": "Class", "value": "AC 2 Tier (2A)" },
+        { "label": "Berth", "value": "A1/29, confirmed" },
+        { "label": "Distance", "value": "700 km, about 13h 35m" },
+        { "label": "Passenger", "value": "Pranay Verma, 25 M" },
+        { "label": "Fare", "value": "Rs 1,701.85 all inclusive" }
+      ],
+      "refKey": "bk-train-out",
+      "note": "Carry the original photo ID used at booking. Times can change: check with 139 before leaving."
+    },
+    {
+      "id": "bk-airbnb",
+      "type": "stay",
+      "title": "Old Manali Airbnb",
+      "status": "booked",
+      "provider": "Airbnb, hosted by Jyoti",
+      "start": "2026-12-25T12:00:00+05:30",
+      "end": "2026-12-27T11:00:00+05:30",
+      "travellerIds": ["utkarsh", "ankit", "aiiyan", "pranay"],
+      "amount": 1260000,
+      "paidById": "utkarsh",
+      "address": "Near Khatu Shyam Mandir, Hadimba Temple Road, Manali, Himachal Pradesh 175131",
+      "placeId": "old-manali",
+      "cancellation": "Free cancellation until 12:00 on 24 Dec. Partial refund if cancelled before check-in on 25 Dec.",
+      "details": [
+        { "label": "Property", "value": "Family room with lawn, pets allowed" },
+        { "label": "Guests", "value": "4 overnight guests, the listed maximum" },
+        { "label": "Check-in", "value": "Fri 25 Dec, 12:00" },
+        { "label": "Checkout", "value": "Sun 27 Dec, 11:00" },
+        { "label": "Paid", "value": "Rs 12,600" }
+      ],
+      "refKey": "bk-airbnb",
+      "note": "Contact the host for check-in instructions; none were given in the booking."
+    },
+    {
+      "id": "bk-taxi",
+      "type": "taxi",
+      "title": "Taxi, Chandigarh to Chandigarh",
+      "status": "to-book",
+      "start": "2026-12-21T09:00:00+05:30",
+      "end": "2026-12-27T18:00:00+05:30",
+      "from": "Chandigarh",
+      "to": "Chandigarh",
+      "travellerIds": ["utkarsh", "ankit", "aiiyan", "pranay"],
+      "amount": null,
+      "paidById": null,
+      "details": [
+        { "label": "Vehicle", "value": "Innova or Ertiga, 4 people plus winter luggage" },
+        { "label": "Span", "value": "21 to 27 Dec, seven days" },
+        { "label": "Pickup", "value": "Railway station at 09:15, then the airport at 10:25" },
+        { "label": "Must have", "value": "Winter experience on the Kasol, Malana and Manali roads, good tyres, snow chains" },
+        { "label": "Fix in writing", "value": "Tolls, parking, state entry tax, night halt, driver's food and stay, sightseeing days" },
+        { "label": "Trek nights", "value": "Agree whether the driver waits on 24 Dec or returns on 25 Dec" }
+      ],
+      "note": "Estimate Rs 38,000 to 45,000 for the week. Get the full rate in writing before you pay an advance."
+    },
+    {
+      "id": "bk-kasol",
+      "type": "stay",
+      "title": "Kasol-area stay, 3 nights",
+      "status": "to-book",
+      "start": "2026-12-21T21:00:00+05:30",
+      "end": "2026-12-24T10:00:00+05:30",
+      "travellerIds": ["utkarsh", "ankit", "aiiyan", "pranay"],
+      "amount": null,
+      "paidById": null,
+      "placeId": "kasol",
+      "details": [
+        { "label": "Nights", "value": "21, 22 and 23 Dec" },
+        { "label": "Must have", "value": "Car reaches the door, room heaters, hot water, 4 beds" },
+        { "label": "Ask for", "value": "Late check-in around 21:00, dinner held, parking" },
+        { "label": "Nice to have", "value": "Bonfire, river or valley view, food on site" },
+        { "label": "Book with", "value": "Free cancellation. This is Christmas week." }
+      ],
+      "note": "Avoid anything that needs an uphill walk. You arrive after dark with luggage."
+    },
+    {
+      "id": "bk-trek",
+      "type": "stay",
+      "title": "Trekking stay, 1 night",
+      "status": "to-book",
+      "start": "2026-12-24T15:00:00+05:30",
+      "end": "2026-12-25T10:00:00+05:30",
+      "travellerIds": ["utkarsh", "ankit", "aiiyan", "pranay"],
+      "amount": null,
+      "paidById": null,
+      "placeId": "trek-stay",
+      "details": [
+        { "label": "Status", "value": "Unconfirmed. Nobody has shared the location yet." },
+        { "label": "Confirm", "value": "Where it is, how long the walk in is, heating, food, phone signal" },
+        { "label": "Walk limit", "value": "3 to 4 hours maximum in December" },
+        { "label": "Guide", "value": "Hire a local guide, do not go up unguided in snow" }
+      ],
+      "note": "This is the biggest open item in the plan. Everything on 24 and 25 Dec depends on it."
+    },
+    {
+      "id": "bk-chandigarh",
+      "type": "stay",
+      "title": "Chandigarh or Zirakpur, night of 27 Dec",
+      "status": "to-book",
+      "start": "2026-12-27T16:00:00+05:30",
+      "end": "2026-12-28T11:00:00+05:30",
+      "travellerIds": ["utkarsh", "ankit", "aiiyan", "pranay"],
+      "amount": null,
+      "paidById": null,
+      "placeId": "zirakpur",
+      "details": [
+        { "label": "Area", "value": "Zirakpur, about 20 minutes from the airport" },
+        { "label": "Rooms", "value": "2 twin rooms, or one quad" },
+        { "label": "Budget", "value": "Rs 3,500 to 5,000 for the group" }
+      ],
+      "note": "The buffer night. Do not skip it to save money and then book a 27 Dec evening flight."
+    },
+    {
+      "id": "bk-flight-return",
+      "type": "flight",
+      "title": "Chandigarh to Bengaluru",
+      "status": "to-book",
+      "start": "2026-12-28T12:00:00+05:30",
+      "from": "Chandigarh (IXC)",
+      "to": "Bengaluru (BLR)",
+      "travellerIds": ["utkarsh", "ankit", "aiiyan"],
+      "amount": null,
+      "paidById": null,
+      "placeId": "ixc",
+      "details": [
+        { "label": "Who", "value": "Utkarsh, Ankit, Aiiyan" },
+        { "label": "When", "value": "28 Dec, afternoon or later" },
+        { "label": "Estimate", "value": "Rs 7,500 to 9,500 each at this notice" },
+        { "label": "Watch", "value": "IXC has few direct flights to BLR. A Delhi connection may be cheaper but adds four hours." }
+      ],
+      "note": "Book this soon. Post-Christmas fares out of Chandigarh only go one way."
+    },
+    {
+      "id": "bk-train-return",
+      "type": "train",
+      "title": "Chandigarh to Kanpur",
+      "status": "to-book",
+      "start": "2026-12-28T16:45:00+05:30",
+      "from": "Chandigarh (CDG)",
+      "to": "Kanpur Central",
+      "travellerIds": ["pranay"],
+      "amount": null,
+      "paidById": null,
+      "placeId": "cdg-station",
+      "details": [
+        { "label": "Option", "value": "14218 Unchahar Express, listed as leaving Chandigarh at 16:45" },
+        { "label": "Verify", "value": "Confirm the timing and running days on IRCTC before booking" },
+        { "label": "Estimate", "value": "Rs 1,700 in 2A" }
+      ],
+      "note": "Peak-season waitlists clear slowly. Book now or take Tatkal on the day."
+    }
+  ],
+
+  "toBookFirst": [
+    {
+      "id": "tbf-1",
+      "title": "The taxi for the whole week",
+      "why": "One vehicle, Chandigarh to Chandigarh, with a driver who has done these roads in winter. Good winter drivers in Kullu are booked out by mid-December, and this is the single thing the whole plan rests on.",
+      "deadline": "This week",
+      "priority": 1,
+      "bookingId": "bk-taxi"
+    },
+    {
+      "id": "tbf-2",
+      "title": "The Kasol stay, three nights",
+      "why": "Christmas week in the Parvati Valley. The places that are reachable by car and actually heated go first, and you arrive after dark with luggage.",
+      "deadline": "This week, with free cancellation",
+      "priority": 2,
+      "bookingId": "bk-kasol"
+    },
+    {
+      "id": "tbf-3",
+      "title": "Return flights and the 27 Dec night",
+      "why": "Fares out of Chandigarh after Christmas climb every week, and the buffer night is what lets you drive down on the 27th without watching the clock.",
+      "deadline": "Within two weeks",
+      "priority": 3,
+      "bookingId": "bk-flight-return"
+    }
+  ],
+
+  "checklists": [
+    { "id": "cl-pre-1", "group": "pre-trip", "text": "Withdraw cash, Rs 8,000 to 10,000 each", "detail": "UPI and ATMs are unreliable in Kasol, Tosh, Malana and Sissu.", "perPerson": true, "dueDate": "2026-12-20" },
+    { "id": "cl-pre-2", "group": "pre-trip", "text": "Web check-in for the Akasa flight", "detail": "Opens 48 hours before. Pick seats together.", "perPerson": true, "dueDate": "2026-12-19" },
+    { "id": "cl-pre-3", "group": "pre-trip", "text": "Download offline maps for Kullu, Parvati Valley and Manali", "perPerson": true, "dueDate": "2026-12-20" },
+    { "id": "cl-pre-4", "group": "pre-trip", "text": "Save the driver's number and the Airbnb address on every phone", "perPerson": true, "dueDate": "2026-12-20" },
+    { "id": "cl-pre-5", "group": "pre-trip", "text": "Tell someone at home the route and where you are staying", "perPerson": true, "dueDate": "2026-12-20" },
+    { "id": "cl-pre-6", "group": "pre-trip", "text": "Check baggage allowance and buy extra if needed", "detail": "15 kg check-in, 7 kg cabin. Winter gear is bulky.", "perPerson": true, "dueDate": "2026-12-18" },
+    { "id": "cl-pre-7", "group": "pre-trip", "text": "Charge all power banks", "perPerson": true, "dueDate": "2026-12-20" },
+
+    { "id": "cl-book-1", "group": "bookings", "text": "Book the taxi for 21 to 27 Dec", "detail": "Innova or Ertiga, winter-experienced driver, rate fixed in writing.", "perPerson": false, "assigneeId": "utkarsh" },
+    { "id": "cl-book-2", "group": "bookings", "text": "Book the Kasol stay, 3 nights", "detail": "Free cancellation, road access, heaters.", "perPerson": false, "assigneeId": "utkarsh" },
+    { "id": "cl-book-3", "group": "bookings", "text": "Confirm the trekking stay and get its exact location", "perPerson": false, "assigneeId": "ankit" },
+    { "id": "cl-book-4", "group": "bookings", "text": "Book return flights, Chandigarh to Bengaluru", "perPerson": false, "assigneeId": "aiiyan" },
+    { "id": "cl-book-5", "group": "bookings", "text": "Book Pranay's return train", "perPerson": false, "assigneeId": "pranay" },
+    { "id": "cl-book-6", "group": "bookings", "text": "Book the Chandigarh or Zirakpur hotel for 27 Dec", "perPerson": false, "assigneeId": "ankit" },
+
+    { "id": "cl-pack-1", "group": "packing", "text": "Thermals, 2 sets", "perPerson": true },
+    { "id": "cl-pack-2", "group": "packing", "text": "Fleece or mid-layer", "perPerson": true },
+    { "id": "cl-pack-3", "group": "packing", "text": "Down jacket", "detail": "A real one. A hoodie is not a jacket at minus 5.", "perPerson": true },
+    { "id": "cl-pack-4", "group": "packing", "text": "Waterproof outer layer", "perPerson": true },
+    { "id": "cl-pack-5", "group": "packing", "text": "Waterproof gloves", "perPerson": true },
+    { "id": "cl-pack-6", "group": "packing", "text": "Woollen cap and neck gaiter", "perPerson": true },
+    { "id": "cl-pack-7", "group": "packing", "text": "Thick socks, 3 to 4 pairs", "perPerson": true },
+    { "id": "cl-pack-8", "group": "packing", "text": "Waterproof boots with grip", "detail": "Sports shoes will not work in snow. This is the one thing not to cheap out on.", "perPerson": true },
+    { "id": "cl-pack-9", "group": "packing", "text": "Sunglasses and sunscreen", "detail": "Snow glare burns faster than beach sun.", "perPerson": true },
+    { "id": "cl-pack-10", "group": "packing", "text": "Lip balm and moisturiser", "perPerson": true },
+    { "id": "cl-pack-11", "group": "packing", "text": "Power bank and torch or headlamp", "perPerson": true },
+    { "id": "cl-pack-12", "group": "packing", "text": "Personal medicines, glucose or ORS", "perPerson": true },
+    { "id": "cl-pack-13", "group": "packing", "text": "Small daypack for the trek night", "perPerson": true },
+    { "id": "cl-pack-14", "group": "packing", "text": "Group first-aid kit", "perPerson": false, "assigneeId": "ankit" },
+
+    { "id": "cl-doc-1", "group": "documents", "text": "Original photo ID", "detail": "Needed for hotel check-in, the Atal Tunnel and checkpoints. Pranay needs the exact ID used for the train booking.", "perPerson": true },
+    { "id": "cl-doc-2", "group": "documents", "text": "Printed or offline copies of all bookings", "perPerson": true },
+    { "id": "cl-doc-3", "group": "documents", "text": "Check the e-Aagman entry rules for Lahaul", "detail": "Needed for the Sissu day. Verify close to the date.", "perPerson": false, "assigneeId": "utkarsh" },
+
+    { "id": "cl-d1-1", "group": "day", "dayId": "day-1", "text": "Be at Bengaluru airport by 04:25", "perPerson": true },
+    { "id": "cl-d1-2", "group": "day", "dayId": "day-1", "text": "Driver collects Pranay at the station, then the airport", "perPerson": false },
+    { "id": "cl-d1-3", "group": "day", "dayId": "day-1", "text": "Leave Chandigarh by 11:30 at the latest", "perPerson": false },
+    { "id": "cl-d1-4", "group": "day", "dayId": "day-1", "text": "Call the Kasol host about the late arrival and dinner", "perPerson": false },
+
+    { "id": "cl-d2-1", "group": "day", "dayId": "day-2", "text": "Ask the driver about the Barshaini road before leaving", "perPerson": false },
+    { "id": "cl-d2-2", "group": "day", "dayId": "day-2", "text": "Leave Barshaini by 17:00", "perPerson": false },
+
+    { "id": "cl-d3-1", "group": "day", "dayId": "day-3", "text": "Leave for Malana by 08:00", "perPerson": false },
+    { "id": "cl-d3-2", "group": "day", "dayId": "day-3", "text": "Brief everyone on Malana's rules before entering the village", "perPerson": false },
+    { "id": "cl-d3-3", "group": "day", "dayId": "day-3", "text": "Settle the Kasol stay bill and log it in Expenses", "perPerson": false },
+    { "id": "cl-d3-4", "group": "day", "dayId": "day-3", "text": "Pack the trek daypack tonight", "perPerson": true },
+
+    { "id": "cl-d4-1", "group": "day", "dayId": "day-4", "text": "Share the trailhead location with the driver", "perPerson": false },
+    { "id": "cl-d4-2", "group": "day", "dayId": "day-4", "text": "Confirm the guide and start the walk by 11:30", "perPerson": false },
+    { "id": "cl-d4-3", "group": "day", "dayId": "day-4", "text": "Leave the big luggage in the taxi", "perPerson": true },
+
+    { "id": "cl-d5-1", "group": "day", "dayId": "day-5", "text": "Leave the trek stay by 10:00", "perPerson": false },
+    { "id": "cl-d5-2", "group": "day", "dayId": "day-5", "text": "Book a Christmas dinner table in the morning", "perPerson": false },
+    { "id": "cl-d5-3", "group": "day", "dayId": "day-5", "text": "Message Jyoti the arrival time", "perPerson": false },
+
+    { "id": "cl-d6-1", "group": "day", "dayId": "day-6", "text": "Check the Atal Tunnel status before leaving", "perPerson": false },
+    { "id": "cl-d6-2", "group": "day", "dayId": "day-6", "text": "Agree Solang activity prices before starting", "perPerson": false },
+    { "id": "cl-d6-3", "group": "day", "dayId": "day-6", "text": "Be back through the tunnel by 16:00", "perPerson": false },
+
+    { "id": "cl-d7-1", "group": "day", "dayId": "day-7", "text": "Leave Old Manali by 07:00", "perPerson": false },
+    { "id": "cl-d7-2", "group": "day", "dayId": "day-7", "text": "Settle the taxi bill in full", "perPerson": false },
+
+    { "id": "cl-d8-1", "group": "day", "dayId": "day-8", "text": "Run Settle up and clear all balances before leaving", "perPerson": false }
+  ],
+
+  "expenses": [
+    {
+      "id": "ex-flight-out",
+      "date": "2026-11-01",
+      "dayId": "day-1",
+      "desc": "Bengaluru to Chandigarh flight, 3 people",
+      "category": "travel",
+      "amount": 3340000,
+      "paidBy": "aiiyan",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan"] },
+      "status": "paid",
+      "note": "Akasa QP-1751 booked via Cleartrip. Rs 33,400 total for three.",
+      "createdBy": "aiiyan",
+      "createdAt": "2026-11-01T10:00:00+05:30"
+    },
+    {
+      "id": "ex-train-out",
+      "date": "2026-11-01",
+      "dayId": "day-0",
+      "desc": "Kanpur to Chandigarh train",
+      "category": "travel",
+      "amount": 170185,
+      "paidBy": "pranay",
+      "split": { "mode": "equal", "participants": ["pranay"] },
+      "status": "paid",
+      "note": "14217 Unchahar Express, 2A, berth A1/29.",
+      "createdBy": "pranay",
+      "createdAt": "2026-11-01T14:47:00+05:30"
+    },
+    {
+      "id": "ex-airbnb",
+      "date": "2026-11-02",
+      "dayId": "day-5",
+      "desc": "Old Manali Airbnb, 2 nights",
+      "category": "stay",
+      "amount": 1260000,
+      "paidBy": "utkarsh",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan", "pranay"] },
+      "status": "paid",
+      "note": "Hosted by Jyoti. 25 to 27 Dec.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-02T10:00:00+05:30"
+    },
+    {
+      "id": "ex-est-taxi",
+      "date": "2026-12-27",
+      "dayId": "day-1",
+      "desc": "Taxi, Chandigarh to Chandigarh, 7 days",
+      "category": "taxi",
+      "amount": 4200000,
+      "paidBy": "utkarsh",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan", "pranay"] },
+      "status": "planned",
+      "isEstimate": true,
+      "note": "Innova for the week, including tolls, parking and the driver's night halts. Get the real number in writing.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-04T18:00:00+05:30"
+    },
+    {
+      "id": "ex-est-kasol",
+      "date": "2026-12-21",
+      "dayId": "day-1",
+      "desc": "Kasol stay, 3 nights",
+      "category": "stay",
+      "amount": 1500000,
+      "paidBy": "utkarsh",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan", "pranay"] },
+      "status": "planned",
+      "isEstimate": true,
+      "note": "About Rs 5,000 a night for a heated place with road access in Christmas week.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-04T18:00:00+05:30"
+    },
+    {
+      "id": "ex-est-trek",
+      "date": "2026-12-24",
+      "dayId": "day-4",
+      "desc": "Trekking stay and guide",
+      "category": "stay",
+      "amount": 700000,
+      "paidBy": "utkarsh",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan", "pranay"] },
+      "status": "planned",
+      "isEstimate": true,
+      "note": "One night with food, plus a local guide for the walk in and out.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-04T18:00:00+05:30"
+    },
+    {
+      "id": "ex-est-chandigarh",
+      "date": "2026-12-27",
+      "dayId": "day-7",
+      "desc": "Chandigarh or Zirakpur hotel, 27 Dec",
+      "category": "stay",
+      "amount": 450000,
+      "paidBy": "utkarsh",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan", "pranay"] },
+      "status": "planned",
+      "isEstimate": true,
+      "note": "Two rooms near the airport.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-04T18:00:00+05:30"
+    },
+    {
+      "id": "ex-est-food",
+      "date": "2026-12-24",
+      "desc": "Food and chai, whole trip",
+      "category": "food",
+      "amount": 2800000,
+      "paidBy": "utkarsh",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan", "pranay"] },
+      "status": "planned",
+      "isEstimate": true,
+      "note": "About Rs 1,000 per person per day across seven days.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-04T18:00:00+05:30"
+    },
+    {
+      "id": "ex-est-activity",
+      "date": "2026-12-26",
+      "dayId": "day-6",
+      "desc": "Activities, entries and Lahaul day",
+      "category": "activity",
+      "amount": 700000,
+      "paidBy": "utkarsh",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan", "pranay"] },
+      "status": "planned",
+      "isEstimate": true,
+      "note": "Solang activities, Naggar entry, guide tips, Sissu day costs.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-04T18:00:00+05:30"
+    },
+    {
+      "id": "ex-est-flight-return",
+      "date": "2026-12-28",
+      "dayId": "day-8",
+      "desc": "Return flights, Chandigarh to Bengaluru, 3 people",
+      "category": "travel",
+      "amount": 2550000,
+      "paidBy": "aiiyan",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan"] },
+      "status": "planned",
+      "isEstimate": true,
+      "note": "About Rs 8,500 each at this notice. Not booked yet.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-04T18:00:00+05:30"
+    },
+    {
+      "id": "ex-est-train-return",
+      "date": "2026-12-28",
+      "dayId": "day-8",
+      "desc": "Return train, Chandigarh to Kanpur",
+      "category": "travel",
+      "amount": 170000,
+      "paidBy": "pranay",
+      "split": { "mode": "equal", "participants": ["pranay"] },
+      "status": "planned",
+      "isEstimate": true,
+      "note": "2A, same as the outbound. Not booked yet.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-04T18:00:00+05:30"
+    },
+    {
+      "id": "ex-est-contingency",
+      "date": "2026-12-28",
+      "desc": "Contingency, 10 percent",
+      "category": "misc",
+      "amount": 1050000,
+      "paidBy": "utkarsh",
+      "split": { "mode": "equal", "participants": ["utkarsh", "ankit", "aiiyan", "pranay"] },
+      "status": "planned",
+      "isEstimate": true,
+      "note": "Snow chains, an extra hotel night, a tow, a doctor. Every winter trip needs this line and most people leave it out.",
+      "createdBy": "utkarsh",
+      "createdAt": "2026-11-04T18:00:00+05:30"
+    }
+  ],
+
+  "settlements": [],
+
+  "budgets": {
+    "perPerson": { "utkarsh": null, "ankit": null, "aiiyan": null, "pranay": null },
+    "group": null
+  },
+
+  "hiddenCosts": [
+    "Himachal state entry tax and tolls on the Chandigarh to Manali road, often billed on top of the taxi rate",
+    "The driver's night halt, food and accommodation for six nights",
+    "Parking charges at Solang, Manikaran and Old Manali",
+    "Snow chains or a 4x4 surcharge if there is heavy snowfall",
+    "Extra baggage on the flight if winter gear pushes you past 15 kg",
+    "Guide fees and tips for the trek and the Kalga walk, usually cash only",
+    "Peak-day pricing on 25 and 26 Dec for food and any activity",
+    "Cafe card-machine failures: carry cash, nobody will tell you until the bill arrives",
+    "Cancellation fees if plans change: Rs 400 per person per flight on Cleartrip, plus airline charges"
+  ],
+
+  "comments": []
+}
