@@ -1,0 +1,20 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+build/
+.gradle/
+out/
+*.tsbuildinfo
+
+# Booking references and secrets never enter git (roadmap decision 4)
+frontend/apps/web/src/data/private.local.json
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store

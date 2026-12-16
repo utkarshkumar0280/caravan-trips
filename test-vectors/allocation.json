@@ -1,0 +1,154 @@
+{
+  "description": "Split a total into shares by weight. Equal splits use weight 1 for every member.",
+  "rule": "Each share is floor(totalMinor * weight / sumOfWeights). The leftover minor units go one each to the members with the largest remainder (totalMinor * weight mod sumOfWeights). Ties go to the member id that sorts first by UTF-16 code unit.",
+  "cases": [
+    {
+      "name": "Equal split of the Bengaluru flight between three people",
+      "totalMinor": 3340000,
+      "weights": {
+        "utkarsh": 1,
+        "ankit": 1,
+        "aiiyan": 1
+      },
+      "expectedShares": {
+        "aiiyan": 1113334,
+        "ankit": 1113333,
+        "utkarsh": 1113333
+      }
+    },
+    {
+      "name": "One hundred rupees between three",
+      "totalMinor": 10000,
+      "weights": {
+        "a": 1,
+        "b": 1,
+        "c": 1
+      },
+      "expectedShares": {
+        "a": 3334,
+        "b": 3333,
+        "c": 3333
+      }
+    },
+    {
+      "name": "Nothing to split",
+      "totalMinor": 0,
+      "weights": {
+        "a": 1,
+        "b": 1
+      },
+      "expectedShares": {
+        "a": 0,
+        "b": 0
+      }
+    },
+    {
+      "name": "One person pays for themselves",
+      "totalMinor": 170185,
+      "weights": {
+        "pranay": 1
+      },
+      "expectedShares": {
+        "pranay": 170185
+      }
+    },
+    {
+      "name": "Weighted 2:1:1 with one paisa left over",
+      "totalMinor": 1001,
+      "weights": {
+        "a": 2,
+        "b": 1,
+        "c": 1
+      },
+      "expectedShares": {
+        "a": 501,
+        "b": 250,
+        "c": 250
+      }
+    },
+    {
+      "name": "A zero weight gets nothing",
+      "totalMinor": 7,
+      "weights": {
+        "a": 1,
+        "b": 0
+      },
+      "expectedShares": {
+        "a": 7,
+        "b": 0
+      }
+    },
+    {
+      "name": "Ties go to the id that sorts first, whatever the input order",
+      "totalMinor": 2,
+      "weights": {
+        "c": 1,
+        "b": 1,
+        "a": 1
+      },
+      "expectedShares": {
+        "a": 1,
+        "b": 1,
+        "c": 0
+      }
+    },
+    {
+      "name": "The biggest remainders win the leftover paise",
+      "totalMinor": 10,
+      "weights": {
+        "a": 1,
+        "b": 2,
+        "c": 4
+      },
+      "expectedShares": {
+        "a": 1,
+        "b": 3,
+        "c": 6
+      }
+    },
+    {
+      "name": "Large amounts stay exact",
+      "totalMinor": 999999999999,
+      "weights": {
+        "a": 1,
+        "b": 1,
+        "c": 1
+      },
+      "expectedShares": {
+        "a": 333333333333,
+        "b": 333333333333,
+        "c": 333333333333
+      }
+    },
+    {
+      "name": "Upper case sorts before lower case (code unit order, not locale order)",
+      "totalMinor": 1,
+      "weights": {
+        "amy": 1,
+        "Zed": 1
+      },
+      "expectedShares": {
+        "Zed": 1,
+        "amy": 0
+      }
+    },
+    {
+      "name": "Five people, seven paise",
+      "totalMinor": 7,
+      "weights": {
+        "e": 1,
+        "d": 1,
+        "c": 1,
+        "b": 1,
+        "a": 1
+      },
+      "expectedShares": {
+        "a": 2,
+        "b": 2,
+        "c": 1,
+        "d": 1,
+        "e": 1
+      }
+    }
+  ]
+}

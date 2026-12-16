@@ -1,0 +1,50 @@
+# Runs the whole app on your own machine (ADR-009: zero cost, all local).
+#   docker compose -f infra/compose/docker-compose.yml up --build
+# Web: http://localhost:3000   API: http://localhost:8080   MongoDB: localhost:27017
+name: caravan-trips
+
+services:
+  mongo:
+    image: mongo:8.0
+    # A one-node replica set. MongoDB only allows multi-document
+    # transactions and change streams on a replica set, and we will want both.
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Starts the replica set the first time, then just checks it is up.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+
+  api:
+    build: ../../backend
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/caravan?replicaSet=rs0
+      CARAVAN_DEMO_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../../frontend
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:
