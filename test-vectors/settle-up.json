@@ -1,0 +1,89 @@
+{
+  "description": "Turn net balances into the transfers that settle the group. Positive means the group owes that member.",
+  "rule": "Sort creditors and debtors by amount, largest first, ties by member id in UTF-16 code unit order. Repeatedly move the smaller of the two amounts from the first debtor to the first creditor.",
+  "cases": [
+    {
+      "name": "One person paid for two others",
+      "net": {
+        "a": 3000,
+        "b": -1000,
+        "c": -2000
+      },
+      "expectedTransfers": [
+        {
+          "from": "c",
+          "to": "a",
+          "amountMinor": 2000
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "amountMinor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Two creditors with equal balances, tie goes to the id that sorts first",
+      "net": {
+        "a": 500,
+        "b": 500,
+        "c": -1000
+      },
+      "expectedTransfers": [
+        {
+          "from": "c",
+          "to": "a",
+          "amountMinor": 500
+        },
+        {
+          "from": "c",
+          "to": "b",
+          "amountMinor": 500
+        }
+      ]
+    },
+    {
+      "name": "Everyone is square",
+      "net": {
+        "a": 0,
+        "b": 0
+      },
+      "expectedTransfers": []
+    },
+    {
+      "name": "One debt",
+      "net": {
+        "a": 100,
+        "b": -100
+      },
+      "expectedTransfers": [
+        {
+          "from": "b",
+          "to": "a",
+          "amountMinor": 100
+        }
+      ]
+    },
+    {
+      "name": "Four friends after the flight and the train",
+      "net": {
+        "aiiyan": 2226666,
+        "ankit": -1113333,
+        "pranay": 0,
+        "utkarsh": -1113333
+      },
+      "expectedTransfers": [
+        {
+          "from": "ankit",
+          "to": "aiiyan",
+          "amountMinor": 1113333
+        },
+        {
+          "from": "utkarsh",
+          "to": "aiiyan",
+          "amountMinor": 1113333
+        }
+      ]
+    }
+  ]
+}

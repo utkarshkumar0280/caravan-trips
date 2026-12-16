@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: caravan-api
+  threads:
+    virtual:
+      # ADR-004: each request runs on a cheap virtual thread, so blocking
+      # MongoDB calls do not tie up a scarce platform thread.
+      enabled: true
+  mvc:
+    problemdetails:
+      # Errors come back as RFC 9457 "problem details" JSON.
+      enabled: true
+  mongodb:
+    # Every address comes from the environment (ADR-009), so moving to the
+    # cloud later is a configuration change, not a code change.
+    uri: ${MONGODB_URI:mongodb://localhost:27017/caravan?directConnection=true}
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+caravan:
+  demo:
+    enabled: ${CARAVAN_DEMO_ENABLED:true}

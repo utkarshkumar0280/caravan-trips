@@ -1,0 +1,70 @@
+{
+  "description": "Convert an amount into the trip's home currency with the rate stored when the expense was entered.",
+  "rule": "converted = amountMinor * rate * 10^(toExponent - fromExponent), rounded to a whole minor unit with round-half-even (banker's rounding). The rate is a decimal string, never a floating point number.",
+  "cases": [
+    {
+      "name": "Thai baht to rupees",
+      "amountMinor": 123450,
+      "from": "THB",
+      "to": "INR",
+      "rate": "2.4512",
+      "expectedMinor": 302601
+    },
+    {
+      "name": "Half a cent rounds to the even neighbour, 0",
+      "amountMinor": 1,
+      "from": "USD",
+      "to": "EUR",
+      "rate": "0.5",
+      "expectedMinor": 0
+    },
+    {
+      "name": "One and a half cents rounds to the even neighbour, 2",
+      "amountMinor": 3,
+      "from": "USD",
+      "to": "EUR",
+      "rate": "0.5",
+      "expectedMinor": 2
+    },
+    {
+      "name": "Yen have no minor unit",
+      "amountMinor": 1000,
+      "from": "JPY",
+      "to": "INR",
+      "rate": "0.5612",
+      "expectedMinor": 56120
+    },
+    {
+      "name": "Rupees to yen rounds to a whole yen",
+      "amountMinor": 12345,
+      "from": "INR",
+      "to": "JPY",
+      "rate": "1.7819",
+      "expectedMinor": 220
+    },
+    {
+      "name": "Bahraini dinar has three decimals",
+      "amountMinor": 100000,
+      "from": "INR",
+      "to": "BHD",
+      "rate": "0.0044",
+      "expectedMinor": 4400
+    },
+    {
+      "name": "2.5 rounds down to 2",
+      "amountMinor": 250,
+      "from": "USD",
+      "to": "EUR",
+      "rate": "0.01",
+      "expectedMinor": 2
+    },
+    {
+      "name": "3.5 rounds up to 4",
+      "amountMinor": 350,
+      "from": "USD",
+      "to": "EUR",
+      "rate": "0.01",
+      "expectedMinor": 4
+    }
+  ]
+}
