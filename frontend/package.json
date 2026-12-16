@@ -1,0 +1,14 @@
+{
+  "name": "caravan-trips-frontend",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @caravan/web dev",
+    "build": "pnpm --filter @caravan/web build",
+    "test": "pnpm --filter @caravan/web test",
+    "typecheck": "pnpm --filter @caravan/web typecheck"
+  }
+}
