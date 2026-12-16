@@ -11,35 +11,57 @@ import type { Expense, Settlement, Split } from '../types/trip'
 export type Shares = Record<string, number>
 
 /**
- * Divides `total` by weight, giving leftover paise to the largest remainders.
- * Ties break on name so the same input always produces the same output.
+ * Sort order shared with the Java engine: plain UTF-16 code-unit order, the
+ * same as Java's String.compareTo. `localeCompare` is not used because it
+ * depends on the browser's language and would let two machines disagree.
+ */
+export function byCodeUnits(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0
+}
+
+/**
+ * Divides `total` by weight with the largest-remainder rule (ADR-002).
+ *
+ * Every share starts as floor(total * weight / sum). The paise left over go
+ * one each to the people with the largest remainders; ties go to the id that
+ * sorts first. The maths is done in BigInt so nothing is ever a float, and the
+ * result always adds up to `total` exactly. The same rule runs in Java and is
+ * checked against the shared golden vectors in `test-vectors/`.
  */
 export function allocate(total: number, weights: Record<string, number>): Shares {
-  const names = Object.keys(weights)
+  const names = Object.keys(weights).sort(byCodeUnits)
   if (names.length === 0) return {}
+  if (!Number.isSafeInteger(total) || total < 0) {
+    throw new Error('The total must be a whole, non-negative number of minor units')
+  }
+  if (names.some((name) => !Number.isSafeInteger(weights[name]) || weights[name] < 0)) {
+    throw new Error('Split weights must be whole numbers and cannot be negative')
+  }
 
-  const weightSum = names.reduce((sum, name) => sum + weights[name], 0)
-  if (weightSum <= 0) {
+  const weightSum = names.reduce((sum, name) => sum + BigInt(weights[name]), 0n)
+  if (weightSum <= 0n) {
     throw new Error('Split weights must add up to more than zero')
   }
-  if (names.some((name) => weights[name] < 0)) {
-    throw new Error('Split weights cannot be negative')
-  }
 
-  const exact: Record<string, number> = {}
+  const big = BigInt(total)
   const shares: Shares = {}
+  const remainders: Record<string, bigint> = {}
+  let given = 0n
   for (const name of names) {
-    exact[name] = (total * weights[name]) / weightSum
-    shares[name] = Math.floor(exact[name])
+    const product = big * BigInt(weights[name])
+    const share = product / weightSum
+    remainders[name] = product % weightSum
+    shares[name] = Number(share)
+    given += share
   }
 
-  // Every share was rounded down, so the leftover is always 0 to names.length - 1.
-  const leftover = total - names.reduce((sum, name) => sum + shares[name], 0)
-  const byRemainder = [...names].sort(
-    (a, b) => exact[b] - shares[b] - (exact[a] - shares[a]) || a.localeCompare(b),
+  // Every share was rounded down, so fewer than names.length paise are left.
+  const leftover = Number(big - given)
+  const byRemainder = [...names].sort((a, b) =>
+    remainders[a] === remainders[b] ? byCodeUnits(a, b) : remainders[a] > remainders[b] ? -1 : 1,
   )
   for (let i = 0; i < leftover; i += 1) {
-    shares[byRemainder[i % byRemainder.length]] += 1
+    shares[byRemainder[i]] += 1
   }
 
   return shares
@@ -142,12 +164,12 @@ export function settleUp(net: Record<string, number>): Transfer[] {
   const creditors = Object.entries(net)
     .filter(([, value]) => value > 0)
     .map(([id, value]) => ({ id, amount: value }))
-    .sort((a, b) => b.amount - a.amount || a.id.localeCompare(b.id))
+    .sort((a, b) => b.amount - a.amount || byCodeUnits(a.id, b.id))
 
   const debtors = Object.entries(net)
     .filter(([, value]) => value < 0)
     .map(([id, value]) => ({ id, amount: -value }))
-    .sort((a, b) => b.amount - a.amount || a.id.localeCompare(b.id))
+    .sort((a, b) => b.amount - a.amount || byCodeUnits(a.id, b.id))
 
   const transfers: Transfer[] = []
   let ci = 0

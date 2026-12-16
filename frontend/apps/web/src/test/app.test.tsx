@@ -26,7 +26,9 @@ function renderPage(page: ReactElement, path = '/') {
 }
 
 beforeEach(() => {
-  act(() => useTripStore.getState().resetToSeed())
+  act(() => {
+    useTripStore.getState().resetToSeed()
+  })
 })
 
 describe('pages render', () => {
@@ -144,7 +146,9 @@ describe('store actions', () => {
   })
 
   it('records a per-person tick against one traveller only', () => {
-    act(() => useTripStore.getState().toggleCheck('cl-pack-1', 'pranay'))
+    act(() => {
+      useTripStore.getState().toggleCheck('cl-pack-1', 'pranay')
+    })
     const { checks } = useTripStore.getState()
     expect(checks['cl-pack-1::pranay']?.done).toBe(true)
     expect(checks['cl-pack-1::utkarsh']).toBeUndefined()
@@ -162,12 +166,16 @@ describe('store actions', () => {
 
   it('ignores an empty comment', () => {
     const before = useTripStore.getState().comments.length
-    act(() => useTripStore.getState().addComment('general', 'wall', '   '))
+    act(() => {
+      useTripStore.getState().addComment('general', 'wall', '   ')
+    })
     expect(useTripStore.getState().comments.length).toBe(before)
   })
 
   it('turns a planned estimate into a real paid expense', () => {
-    act(() => useTripStore.getState().markExpensePaid('ex-est-kasol', 1680000, 'ankit'))
+    act(() => {
+      useTripStore.getState().markExpensePaid('ex-est-kasol', 1680000, 'ankit')
+    })
     const expense = useTripStore.getState().expenses.find((e) => e.id === 'ex-est-kasol')
     expect(expense?.status).toBe('paid')
     expect(expense?.amount).toBe(1680000)

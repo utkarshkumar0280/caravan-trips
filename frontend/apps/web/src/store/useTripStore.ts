@@ -11,9 +11,15 @@ import type {
   TripData,
 } from '../types/trip'
 import { SCHEMA_VERSION } from '../types/trip'
-import { activeAdapter, createPersistStorage } from './storage'
+import {
+  activeAdapter,
+  createPersistStorage,
+  LEGACY_LOCAL_STORAGE_KEY,
+  withLocalStorageMigration,
+} from './storage'
+import { expenseEvents } from '../sync/events'
 
-const STORAGE_KEY = 'the-himalayan/trip'
+const STORAGE_KEY = 'caravan-trips/trip'
 
 /** Per-person checklist items are tracked per traveller; shared ones once. */
 export function checkKey(itemId: string, travellerId?: string | null): string {
@@ -91,19 +97,17 @@ export const useTripStore = create<TripState>()(
       setTheme: (theme) => set({ theme }),
 
       addExpense: (expense) => {
-        const id = makeId('ex')
-        set((state) => ({
-          expenses: [
-            ...state.expenses,
-            {
-              ...expense,
-              id,
-              createdBy: state.currentUserId,
-              createdAt: new Date().toISOString(),
-            },
-          ],
-        }))
-        return id
+        const created: Expense = {
+          ...expense,
+          id: makeId('ex'),
+          createdBy: get().currentUserId,
+          createdAt: new Date().toISOString(),
+        }
+        set((state) => ({ expenses: [...state.expenses, created] }))
+        // The screen updates first; the sync outbox (if switched on) hears
+        // about it afterwards and sends it to the server when it can.
+        expenseEvents.emitCreated(created)
+        return created.id
       },
 
       updateExpense: (id, patch) =>
@@ -214,7 +218,9 @@ export const useTripStore = create<TripState>()(
     {
       name: STORAGE_KEY,
       version: SCHEMA_VERSION,
-      storage: createPersistStorage<PersistedTripState>(activeAdapter),
+      storage: createPersistStorage<PersistedTripState>(
+        withLocalStorageMigration(activeAdapter, { [STORAGE_KEY]: LEGACY_LOCAL_STORAGE_KEY }),
+      ),
       partialize: (state) => ({
         currentUserId: state.currentUserId,
         expenses: state.expenses,

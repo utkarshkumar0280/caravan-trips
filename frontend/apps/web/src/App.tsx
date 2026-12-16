@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { Overview } from './pages/Overview'
 import { Checklists } from './pages/Checklists'
@@ -13,12 +13,14 @@ const Itinerary = lazy(() => import('./pages/Itinerary').then((m) => ({ default:
 const Expenses = lazy(() => import('./pages/Expenses').then((m) => ({ default: m.Expenses })))
 
 /**
- * HashRouter rather than BrowserRouter: GitHub Pages serves static files and
- * would 404 on a deep link like /expenses after a refresh.
+ * Clean URLs such as /expenses (ADR-005). A refresh on a deep link works
+ * because the server answers every unknown path with index.html: nginx does
+ * it with try_files, and the build writes a 404.html copy for GitHub Pages.
+ * The basename follows Vite's `base`, so the app also works under a sub-path.
  */
 export default function App() {
   return (
-    <HashRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<Overview />} />
@@ -52,7 +54,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-    </HashRouter>
+    </BrowserRouter>
   )
 }
 
