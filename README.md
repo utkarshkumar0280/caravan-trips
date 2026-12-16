@@ -1,2 +1,80 @@
-# caravan-trips
-Caravan Trips is a group trip planner where friends plan the itinerary, split expenses and chat in one place, with an AI assistant that helps plan the trip. It's built with Java, Spring Boot, MongoDB and Angular.
+# Caravan Trips
+
+Caravan Trips is a group trip planner: friends plan the itinerary, split
+expenses and settle up in one place, even with no signal in the mountains.
+It is a learning project built to show full-stack skills, so the decisions
+behind it are written down in [docs/adr](docs/adr).
+
+The demo trip is a week in Himachal Pradesh, 21 to 28 December 2026.
+
+## What is in the repo
+
+| Folder | What it is |
+| --- | --- |
+| `frontend/apps/web` | React 19 + Vite + TypeScript web app, installable as a PWA, works offline |
+| `backend` | Java 21 + Spring Boot 4 API, Gradle modules `domain`, `persistence`, `api` |
+| `test-vectors` | JSON examples of the money maths that both Java and TypeScript tests must pass |
+| `infra/compose` | Docker Compose file that runs MongoDB, the API and the web app together |
+| `docs/adr` | Architecture decision records |
+
+## Run it locally
+
+You need Docker. For the pieces on their own you also need Java 21 and
+Node 22 with pnpm (`corepack enable` sets pnpm up).
+
+### Everything in Docker
+
+```bash
+docker compose -f infra/compose/docker-compose.yml up --build
+```
+
+Then open http://localhost:3000. The API is on http://localhost:8080, for
+example http://localhost:8080/api/trips/himalayan-2026/balances.
+
+### The pieces on their own
+
+```bash
+# 1. MongoDB only
+docker compose -f infra/compose/docker-compose.yml up mongo
+
+# 2. The API (another terminal)
+cd backend
+./gradlew :api:bootRun
+
+# 3. The web app (another terminal)
+cd frontend
+pnpm install
+VITE_API_BASE_URL=/ pnpm dev
+```
+
+Open http://localhost:5173. Vite forwards `/api` to the API on port 8080.
+Leave out `VITE_API_BASE_URL` to run the web app with no server at all; it
+keeps everything on the device.
+
+### Try the API
+
+```bash
+curl -X POST localhost:8080/api/trips/himalayan-2026/expenses \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: my-first-expense' \
+  -d '{"description":"Flight","category":"travel","date":"2026-12-21",
+       "status":"paid","paidBy":"utkarsh",
+       "amount":{"amountMinor":3340000,"currency":"INR"},
+       "split":{"mode":"equal","participants":["utkarsh","ankit","aiiyan"]}}'
+```
+
+Run it twice: the second answer has `Idempotent-Replayed: true` and nothing
+is saved twice. ₹33,400 split three ways gives one person the extra paisa.
+
+## Tests
+
+```bash
+cd backend && ./gradlew test     # needs Docker running, for Testcontainers
+cd frontend && pnpm test && pnpm typecheck && pnpm build
+```
+
+## Private booking details
+
+PNRs and confirmation codes never go in git. Copy
+`frontend/apps/web/src/data/private.local.example.json` to
+`private.local.json` next to it; that file is in `.gitignore`.
