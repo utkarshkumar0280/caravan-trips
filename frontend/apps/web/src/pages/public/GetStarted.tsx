@@ -52,14 +52,15 @@ export function GetStarted() {
       <section className="grid items-center gap-10 py-10 lg:grid-cols-[1.1fr_1fr] lg:py-16">
         <div>
           <p className="text-sm font-semibold tracking-wide text-bonfire-600 uppercase dark:text-bonfire-400">
-            Group trips, without the spreadsheet
+            Solo or group trips, without the spreadsheet
           </p>
           <h1 className="font-display mt-3 text-4xl leading-tight font-bold sm:text-5xl">
-            Plan the trip together. Split the bill fairly.
+            Plan the trip, on your own or together.
           </h1>
           <p className="mt-4 max-w-xl text-lg text-slate-600 dark:text-slate-300">
-            Caravan Trips keeps the plan, the money and the packing list in one place, so the whole
-            crew sees the same trip, even in the mountains with no signal.
+            Caravan Trips keeps the plan, the money and the packing list in one place. Travelling with
+            friends? Everyone sees the same trip and the bill is split fairly. Going alone? You get
+            safety check-ins, a budget for one and people to meet.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link

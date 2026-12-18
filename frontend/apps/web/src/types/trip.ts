@@ -223,7 +223,15 @@ export interface Budgets {
   group: number | null
 }
 
+/**
+ * Solo or group (ADR-0021). Both are the same kind of trip: a solo trip is a
+ * trip with a crew of one. Inviting a friend later turns it into a group trip
+ * without moving any data. Missing means "group", so older saved trips still load.
+ */
+export type TripKind = 'solo' | 'group'
+
 export interface TripMeta {
+  kind?: TripKind
   name: string
   tagline: string
   startDate: string
