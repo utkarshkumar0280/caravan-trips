@@ -12,14 +12,16 @@ The demo trip is a week in Himachal Pradesh, 21 to 28 December 2026.
 | Folder | What it is |
 | --- | --- |
 | `frontend/apps/web` | React 19 + Vite + TypeScript web app, installable as a PWA, works offline |
-| `backend` | Java 21 + Spring Boot 4 API, Gradle modules `domain`, `persistence`, `api` |
-| `test-vectors` | JSON examples of the money maths that both Java and TypeScript tests must pass |
+| `backend` | Python 3.13 + FastAPI API, packages `caravan.domain`, `caravan.persistence`, `caravan.api` |
+| `test-vectors` | JSON examples of the money maths that both Python and TypeScript tests must pass |
 | `infra/compose` | Docker Compose file that runs MongoDB, the API and the web app together |
 | `docs/adr` | Architecture decision records |
+| `docs/PYTHON_BACKEND_ROADMAP.md` | The plan from today's backend to the AI features |
 
 ## Run it locally
 
-You need Docker. For the pieces on their own you also need Java 21 and
+You need Docker. For the pieces on their own you also need
+[uv](https://docs.astral.sh/uv/) (it installs Python 3.13 for you) and
 Node 22 with pnpm (`corepack enable` sets pnpm up).
 
 ### Everything in Docker
@@ -39,7 +41,8 @@ docker compose -f infra/compose/docker-compose.yml up mongo
 
 # 2. The API (another terminal)
 cd backend
-./gradlew :api:bootRun
+uv sync
+uv run uvicorn caravan.api.app:create_app --factory --reload --port 8080
 
 # 3. The web app (another terminal)
 cd frontend
@@ -47,7 +50,8 @@ pnpm install
 VITE_API_BASE_URL=/ pnpm dev
 ```
 
-Open http://localhost:5173. Vite forwards `/api` to the API on port 8080.
+Open http://localhost:5173. The API's own docs are at
+http://localhost:8080/docs. Vite forwards `/api` to the API on port 8080.
 Leave out `VITE_API_BASE_URL` to run the web app with no server at all; it
 keeps everything on the device.
 
@@ -69,7 +73,7 @@ is saved twice. ₹33,400 split three ways gives one person the extra paisa.
 ## Tests
 
 ```bash
-cd backend && ./gradlew test     # needs Docker running, for Testcontainers
+cd backend && uv run pytest && uv run ruff check . && uv run mypy   # pytest needs Docker, for Testcontainers
 cd frontend && pnpm test && pnpm typecheck && pnpm build
 ```
 

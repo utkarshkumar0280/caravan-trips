@@ -9,8 +9,12 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0001](0001-money-as-integer-minor-units.md) | Money as whole minor units, exact FX rates | Proposed, built |
 | [0002](0002-store-the-split-rule-and-the-shares.md) | Store the split rule and the computed shares | Proposed, built |
 | [0003](0003-local-first-with-an-outbox.md) | Local-first web app with an outbox and idempotency keys | Proposed, built |
-| [0004](0004-java-21-and-spring-boot-4.md) | Java 21 and Spring Boot 4, a modular monolith | Accepted (Java 21); Boot 4 amendment proposed |
+| [0004](0004-java-21-and-spring-boot-4.md) | Java 21 and Spring Boot 4, a modular monolith | Superseded by 0018 |
 | [0005](0005-react-vite-pwa.md) | Keep the React and Vite web app, as a PWA | Proposed, built |
+| [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Proposed, built |
 
 "Proposed, built" means the code in this repo follows the ADR but the ADR
 still needs Utkarsh's sign-off. If it changes, the code changes with it.
+
+Numbers 0006 to 0017 are kept for the other ADRs proposed in the founding
+architecture, so the new backend ADR is 0018.

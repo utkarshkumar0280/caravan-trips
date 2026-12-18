@@ -1,0 +1,203 @@
+"""What a trip and an expense look like inside MongoDB.
+
+The field names are the same camelCase names the Java version wrote, so a
+database filled by the old backend keeps working with this one. Two details
+are on purpose:
+
+* Money and shares are written as ``Int64``. PyMongo would store a small
+  Python ``int`` as a 32-bit number; forcing 64 bits keeps every amount the
+  same BSON type, as ADR-0001 says (``NumberLong`` in the shell).
+* A calendar date is stored as midnight UTC, because BSON has no date-only
+  type. It is turned back into a plain date when read.
+"""
+
+import datetime as dt
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+
+from bson.int64 import Int64
+
+from caravan.domain.money import Money
+from caravan.domain.ordering import sorted_by_id
+from caravan.domain.split import Equal, Exact, SplitRule, Weighted
+
+PAID = "paid"
+PLANNED = "planned"
+
+type Bson = dict[str, Any]
+
+
+def date_to_bson(day: dt.date) -> datetime:
+    return datetime(day.year, day.month, day.day, tzinfo=UTC)
+
+
+def date_from_bson(value: datetime) -> dt.date:
+    return value.astimezone(UTC).date()
+
+
+def money_to_bson(money: Money) -> Bson:
+    return {"amountMinor": Int64(money.minor_units), "currency": money.currency}
+
+
+def money_from_bson(doc: Mapping[str, Any]) -> Money:
+    return Money(int(doc["amountMinor"]), str(doc["currency"]))
+
+
+def _longs(values: Mapping[str, int]) -> dict[str, Int64]:
+    return {key: Int64(value) for key, value in values.items()}
+
+
+def _ints(values: Mapping[str, Any]) -> dict[str, int]:
+    return sorted_by_id({str(key): int(value) for key, value in values.items()})
+
+
+def split_to_bson(rule: SplitRule) -> Bson:
+    """Only the field for the rule's own mode is written. Mode names match the API and the web app."""
+    match rule:
+        case Equal(participants=participants):
+            return {"mode": "equal", "participants": list(participants)}
+        case Weighted(weights=weights):
+            return {"mode": "weighted", "weights": _longs(weights)}
+        case Exact(amounts_minor=amounts):
+            return {"mode": "exact", "amountsMinor": _longs(amounts)}
+
+
+def split_from_bson(doc: Mapping[str, Any]) -> SplitRule:
+    match doc["mode"]:
+        case "equal":
+            return Equal(tuple(doc["participants"]))
+        case "weighted":
+            return Weighted(_ints(doc["weights"]))
+        case "exact":
+            return Exact(_ints(doc["amountsMinor"]))
+        case other:
+            raise ValueError(f"Unknown split mode in the database: {other}")
+
+
+@dataclass(frozen=True, slots=True)
+class MemberDocument:
+    """A traveller, embedded in the trip because the list is small and edited with it."""
+
+    id: str
+    name: str
+
+
+@dataclass(frozen=True, slots=True)
+class TripDocument:
+    """A trip and its members. Step 2 (the data model) decides what else is embedded here."""
+
+    SCHEMA_VERSION = 1
+
+    id: str
+    name: str
+    home_currency: str
+    start_date: dt.date
+    end_date: dt.date
+    members: tuple[MemberDocument, ...]
+    schema_version: int = SCHEMA_VERSION
+
+    def has_member(self, member_id: str) -> bool:
+        return any(member.id == member_id for member in self.members)
+
+    def to_bson(self) -> Bson:
+        return {
+            "_id": self.id,
+            "name": self.name,
+            "homeCurrency": self.home_currency,
+            "startDate": date_to_bson(self.start_date),
+            "endDate": date_to_bson(self.end_date),
+            "members": [{"id": m.id, "name": m.name} for m in self.members],
+            "schemaVersion": self.schema_version,
+        }
+
+    @staticmethod
+    def from_bson(doc: Mapping[str, Any]) -> "TripDocument":
+        return TripDocument(
+            id=doc["_id"],
+            name=doc["name"],
+            home_currency=doc["homeCurrency"],
+            start_date=date_from_bson(doc["startDate"]),
+            end_date=date_from_bson(doc["endDate"]),
+            members=tuple(MemberDocument(m["id"], m["name"]) for m in doc["members"]),
+            schema_version=int(doc.get("schemaVersion", 1)),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class ExpenseDocument:
+    """One expense. Expenses get their own collection, not an array inside the trip,
+    because they grow without limit and four people add them at once.
+
+    * ``original`` is what was paid, in the currency it was paid in.
+    * ``fx_rate`` is the exact rate used to convert it, as a string, or None
+      when it was already in the trip's home currency (ADR-0001).
+    * ``amount`` is the same expense in the trip's home currency.
+    * ``split`` is the rule; ``shares`` is what the domain worked out from it,
+      stored beside it for cheap reads (ADR-0002).
+    * ``idempotency_key`` and ``request_hash`` make a retried request safe:
+      the same key never creates a second expense (ADR-0003).
+    """
+
+    SCHEMA_VERSION = 1
+
+    id: str
+    trip_id: str
+    idempotency_key: str
+    request_hash: str
+    description: str
+    category: str
+    date: dt.date
+    status: str
+    paid_by: str
+    original: Money
+    fx_rate: str | None
+    amount: Money
+    split: SplitRule
+    shares: Mapping[str, int] = field(hash=False)
+    created_at: datetime
+    schema_version: int = SCHEMA_VERSION
+
+    def to_bson(self) -> Bson:
+        doc: Bson = {
+            "_id": self.id,
+            "tripId": self.trip_id,
+            "idempotencyKey": self.idempotency_key,
+            "requestHash": self.request_hash,
+            "description": self.description,
+            "category": self.category,
+            "date": date_to_bson(self.date),
+            "status": self.status,
+            "paidBy": self.paid_by,
+            "original": money_to_bson(self.original),
+            "amount": money_to_bson(self.amount),
+            "split": split_to_bson(self.split),
+            "shares": _longs(self.shares),
+            "createdAt": self.created_at,
+            "schemaVersion": self.schema_version,
+        }
+        if self.fx_rate is not None:
+            doc["fxRate"] = self.fx_rate
+        return doc
+
+    @staticmethod
+    def from_bson(doc: Mapping[str, Any]) -> "ExpenseDocument":
+        return ExpenseDocument(
+            id=doc["_id"],
+            trip_id=doc["tripId"],
+            idempotency_key=doc["idempotencyKey"],
+            request_hash=doc["requestHash"],
+            description=doc["description"],
+            category=doc["category"],
+            date=date_from_bson(doc["date"]),
+            status=doc["status"],
+            paid_by=doc["paidBy"],
+            original=money_from_bson(doc["original"]),
+            fx_rate=doc.get("fxRate"),
+            amount=money_from_bson(doc["amount"]),
+            split=split_from_bson(doc["split"]),
+            shares=_ints(doc["shares"]),
+            created_at=doc["createdAt"].astimezone(UTC),
+            schema_version=int(doc.get("schemaVersion", 1)),
+        )

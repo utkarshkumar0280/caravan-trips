@@ -149,6 +149,18 @@
         "d": 1,
         "e": 1
       }
+    },
+    {
+      "name": "Tie between an emoji and a halfwidth character goes to the emoji, the first in UTF-16 order",
+      "totalMinor": 1,
+      "weights": {
+        "｡": 1,
+        "😀": 1
+      },
+      "expectedShares": {
+        "😀": 1,
+        "｡": 0
+      }
     }
   ]
 }

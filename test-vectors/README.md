@@ -1,8 +1,8 @@
 # Golden test vectors
 
-These JSON files are the shared answer key for money maths. The Java domain
-tests (`backend/domain`) and the web app tests (`frontend/apps/web`) both read
-them, so if the two engines ever disagree by a single paisa, a build fails.
+These JSON files are the shared answer key for money maths. The Python domain
+tests (`backend/tests/domain`) and the web app tests (`frontend/apps/web`) both
+read them, so if the two engines ever disagree by a single paisa, a build fails.
 
 | File | What it checks |
 | --- | --- |
