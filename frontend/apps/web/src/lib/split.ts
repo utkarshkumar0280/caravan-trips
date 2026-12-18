@@ -11,8 +11,8 @@ import type { Expense, Settlement, Split } from '../types/trip'
 export type Shares = Record<string, number>
 
 /**
- * Sort order shared with the Java engine: plain UTF-16 code-unit order, the
- * same as Java's String.compareTo. `localeCompare` is not used because it
+ * Sort order shared with the Python engine: plain UTF-16 code-unit order
+ * (the server sorts with `utf16_key` to match). `localeCompare` is not used because it
  * depends on the browser's language and would let two machines disagree.
  */
 export function byCodeUnits(a: string, b: string): number {
@@ -25,7 +25,7 @@ export function byCodeUnits(a: string, b: string): number {
  * Every share starts as floor(total * weight / sum). The paise left over go
  * one each to the people with the largest remainders; ties go to the id that
  * sorts first. The maths is done in BigInt so nothing is ever a float, and the
- * result always adds up to `total` exactly. The same rule runs in Java and is
+ * result always adds up to `total` exactly. The same rule runs in Python and is
  * checked against the shared golden vectors in `test-vectors/`.
  */
 export function allocate(total: number, weights: Record<string, number>): Shares {

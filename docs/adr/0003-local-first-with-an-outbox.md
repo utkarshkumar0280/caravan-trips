@@ -2,7 +2,7 @@
 
 - Status: Proposed, built (accepted with changes in review, Dec 16 2026)
 - Code: `frontend/apps/web/src/store/storage.ts`, `src/sync/`,
-  `backend/api/.../expense/ExpenseService.java`
+  `backend/src/caravan/api/expenses.py`
 
 ## Context
 Half the trip is in the mountains with no signal. Adding an expense must work

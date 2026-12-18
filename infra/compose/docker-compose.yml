@@ -27,6 +27,7 @@ services:
       start_period: 10s
 
   api:
+    # The Python FastAPI app in backend/ (ADR-0018).
     build: ../../backend
     environment:
       MONGODB_URI: mongodb://mongo:27017/caravan?replicaSet=rs0
@@ -36,6 +37,12 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+    healthcheck:
+      # UP once the API can reach MongoDB. The slim image has Python but no curl.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   web:
     build:
@@ -44,7 +51,8 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
 volumes:
   mongo-data:

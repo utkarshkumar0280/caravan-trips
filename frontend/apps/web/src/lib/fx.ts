@@ -4,7 +4,7 @@
  * The rate is a string such as "2.4512", never a JavaScript number, because
  * 0.1 + 0.2 is not 0.3 in floating point. We turn the string into a whole
  * number and a scale, multiply in BigInt, and round once at the end with
- * round-half-even, the same rule Java's BigDecimal uses on the server.
+ * round-half-even, the same rule Python's Decimal uses on the server.
  */
 
 /** How many digits after the point a currency has: INR 2, JPY 0, BHD 3. */

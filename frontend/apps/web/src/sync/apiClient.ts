@@ -42,7 +42,7 @@ export function classify(status: number): SendResult {
   return 'rejected'
 }
 
-/** Sends outbox entries to the Spring Boot API. */
+/** Sends outbox entries to the Python API. */
 export function apiSender(baseUrl: string, fetchImpl: typeof fetch = fetch): Sender {
   const root = baseUrl.replace(/\/+$/, '')
   return async (entry: OutboxEntry) => {

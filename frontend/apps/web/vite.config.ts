@@ -9,7 +9,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // BASE_PATH=/caravan-trips/ to publish under a GitHub Pages project path.
 const base = process.env.BASE_PATH ?? '/'
 
-// Where the Spring Boot API runs during `pnpm dev`.
+// Where the Python API runs during `pnpm dev`.
 const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8080'
 
 /**

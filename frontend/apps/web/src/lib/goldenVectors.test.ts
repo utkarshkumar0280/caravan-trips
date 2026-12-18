@@ -5,7 +5,7 @@ import { allocate, settleUp } from './split'
 import { convertMinor } from './fx'
 
 /**
- * The same JSON files are read by the Java tests in backend/domain. If either
+ * The same JSON files are read by the Python tests in backend/tests/domain. If either
  * side changes the maths, one of the two test suites goes red.
  */
 function load<T>(name: string): { cases: T[] } {
@@ -36,7 +36,7 @@ interface FxCase {
   expectedMinor: number
 }
 
-describe('golden vectors shared with the Java engine', () => {
+describe('golden vectors shared with the Python engine', () => {
   it.each(load<AllocationCase>('allocation.json').cases)('allocation: $name', (c) => {
     expect(allocate(c.totalMinor, c.weights)).toEqual(c.expectedShares)
   })

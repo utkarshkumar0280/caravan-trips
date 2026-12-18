@@ -5,7 +5,7 @@ import { expenseEvents } from './events'
 import { createOutbox, type Outbox, type Sender } from './outbox'
 
 /**
- * The trip the API seeds on start-up (see DemoTripSeeder.java). Real trip ids
+ * The trip the API seeds on start-up (see backend/src/caravan/api/demo.py). Real trip ids
  * arrive with step 2 of the roadmap, when trips are created on the server.
  */
 export const DEMO_TRIP_ID = 'himalayan-2026'

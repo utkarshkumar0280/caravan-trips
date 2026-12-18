@@ -1,8 +1,10 @@
 # ADR-0004: Java 21 and Spring Boot 4, a modular monolith
 
-- Status: Accepted by Utkarsh on Dec 14 2026 (Java 21, Spring Boot). The move
-  from Spring Boot 3 to 4 is a proposed amendment from the Dec 16 review.
-- Code: `backend/`
+- Status: Superseded by [ADR-0018](0018-python-3-13-and-fastapi.md) on Dec 18
+  2026, when Utkarsh moved the backend to Python. Before that it was accepted
+  on Dec 14 2026 (Java 21, Spring Boot), with Spring Boot 4 from the Dec 16
+  review.
+- Code: none now. The Java backend is in git history, at commit `2329fc8`.
 
 ## Context
 Java and Spring Boot are the skills the project should show. Open source

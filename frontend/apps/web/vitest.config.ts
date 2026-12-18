@@ -10,7 +10,7 @@ export default defineConfig({
     globals: false,
     css: false,
     env: {
-      // Golden vectors shared with the Java tests live at the repo root.
+      // Golden vectors shared with the Python tests live at the repo root.
       TEST_VECTORS_DIR: fileURLToPath(new URL('../../../test-vectors', import.meta.url)),
     },
   },

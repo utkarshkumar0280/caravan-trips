@@ -18,3 +18,11 @@ frontend/apps/web/src/data/private.local.json
 .vscode/
 *.iml
 .DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

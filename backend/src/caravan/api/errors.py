@@ -1,0 +1,70 @@
+"""Errors as RFC 9457 "problem details" JSON, the same shape the Java API sent:
+
+    {"type": "about:blank", "title": "Trip not found", "status": 404,
+     "detail": "There is no trip with id x", "instance": "/api/trips/x"}
+
+A bad request shape is a 400, as before. FastAPI would answer 422 by default,
+but 422 here already means "the shape is fine, a trip rule is broken", and
+the web app's outbox relies on that difference being stable.
+"""
+
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from caravan.domain.errors import DomainError
+
+PROBLEM_JSON = "application/problem+json"
+
+
+class TripNotFound(Exception):
+    def __init__(self, trip_id: str) -> None:
+        super().__init__(f"There is no trip with id {trip_id}")
+
+
+class IdempotencyKeyReused(Exception):
+    def __init__(self) -> None:
+        super().__init__(
+            "This Idempotency-Key was already used for a different request. Send a new key for a new expense."
+        )
+
+
+def problem(request: Request, status: int, title: str, detail: str, **extra: Any) -> JSONResponse:
+    body = {"type": "about:blank", "title": title, "status": status, "detail": detail}
+    body["instance"] = request.url.path
+    body.update(extra)
+    return JSONResponse(body, status_code=status, media_type=PROBLEM_JSON)
+
+
+def _where(location: tuple[int | str, ...]) -> str:
+    # ("body", "amount", "currency") -> "amount.currency"; ("header", "idempotency-key") -> "Idempotency-Key"
+    if location and location[0] == "header":
+        return "-".join(part.capitalize() for part in str(location[-1]).split("-"))
+    return ".".join(str(part) for part in location[1:]) or str(location[0])
+
+
+def install(app: FastAPI) -> None:
+    @app.exception_handler(TripNotFound)
+    async def trip_not_found(request: Request, e: TripNotFound) -> JSONResponse:
+        return problem(request, 404, "Trip not found", str(e))
+
+    @app.exception_handler(IdempotencyKeyReused)
+    async def key_reused(request: Request, e: IdempotencyKeyReused) -> JSONResponse:
+        return problem(request, 422, "Idempotency key reused", str(e))
+
+    @app.exception_handler(DomainError)
+    async def rule_broken(request: Request, e: DomainError) -> JSONResponse:
+        return problem(request, 422, "The request breaks a trip rule", e.message)
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_shape(request: Request, e: RequestValidationError) -> JSONResponse:
+        errors = [{"field": _where(tuple(err["loc"])), "message": err["msg"]} for err in e.errors()]
+        return problem(request, 400, "Bad Request", "Invalid request content.", errors=errors)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, e: StarletteHTTPException) -> JSONResponse:
+        titles = {404: "Not Found", 405: "Method Not Allowed"}
+        return problem(request, e.status_code, titles.get(e.status_code, "Error"), str(e.detail))
