@@ -11,6 +11,9 @@ import { cx } from '../lib/cx'
 import { Button } from '../components/ui/Button'
 import { CommentThread } from '../components/CommentThread'
 import { ExportMenu } from '../components/ExportMenu'
+import { CrewRoles } from '../components/crew/CrewRoles'
+import { RoleBadge } from '../components/RoleBadge'
+import { roleOf } from '../lib/roles'
 
 export function Crew() {
   return (
@@ -46,6 +49,7 @@ export function Crew() {
         </Card>
 
         <div className="space-y-5">
+          <CrewRoles />
           <CommentFeed />
           <DangerZone />
         </div>
@@ -58,6 +62,7 @@ function TravellerCard({ travellerId }: { travellerId: string }) {
   const traveller = getTraveller(travellerId)
   const ledger = useLedger()
   const budgets = useTripStore((s) => s.budgets)
+  const role = useTripStore((s) => roleOf(s.roles, travellerId))
   const commentCount = useTripStore(
     (s) => s.comments.filter((comment) => comment.authorId === travellerId).length,
   )
@@ -72,7 +77,10 @@ function TravellerCard({ travellerId }: { travellerId: string }) {
       <div className="flex items-start gap-3">
         <Avatar travellerId={travellerId} size="lg" />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{traveller.name}</p>
+          <p className="flex flex-wrap items-center gap-2 font-semibold">
+            {traveller.name}
+            <RoleBadge role={role} />
+          </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">travelling from {traveller.from}</p>
           {traveller.note ? (
             <Badge tone="alpine" className="mt-1.5">

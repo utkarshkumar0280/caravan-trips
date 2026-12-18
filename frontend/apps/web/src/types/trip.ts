@@ -231,6 +231,8 @@ export interface TripMeta {
   currency: string
   crewSize: number
   summary: string
+  /** Traveller id of whoever created the trip. They are its first admin (ADR-0020). */
+  createdBy: string
 }
 
 export interface TripData {
@@ -251,3 +253,15 @@ export interface TripData {
 
 /** Shape of the gitignored `src/data/private.local.json`. */
 export type PrivateRefs = Record<string, BookingDetail[]>
+
+/**
+ * Someone an admin has added who has not joined yet. They always join as
+ * crew (ADR-0020). Real invites, by link or phone number, come with onboarding.
+ */
+export interface Invite {
+  id: string
+  name: string
+  invitedBy: string
+  invitedAt: string
+  role: 'crew'
+}

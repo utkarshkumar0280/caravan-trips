@@ -45,4 +45,5 @@ globalThis.matchMedia ??= ((query: string) => ({
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  sessionStorage.clear()
 })

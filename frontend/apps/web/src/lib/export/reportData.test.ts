@@ -4,6 +4,7 @@ import { buildReport, reportFileName } from './reportData'
 
 beforeEach(() => {
   useTripStore.getState().resetToSeed()
+  useTripStore.getState().setCurrentUser('utkarsh')
 })
 
 const table = (scope: Parameters<typeof buildReport>[0], title: string) =>

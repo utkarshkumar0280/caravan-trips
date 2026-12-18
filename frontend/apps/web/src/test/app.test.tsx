@@ -28,6 +28,8 @@ function renderPage(page: ReactElement, path = '/') {
 beforeEach(() => {
   act(() => {
     useTripStore.getState().resetToSeed()
+    // The trip pages sit behind sign-in, so the page tests sign in first.
+    useTripStore.getState().setCurrentUser('utkarsh')
   })
 })
 

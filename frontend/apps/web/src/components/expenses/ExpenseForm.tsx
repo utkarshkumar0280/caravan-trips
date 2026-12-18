@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import type { Expense, ExpenseCategory, ExpenseStatus, Split } from '../../types/trip'
 import { trip, useTripStore } from '../../store/useTripStore'
+import { useSignedInId } from '../../store/selectors'
 import { CATEGORIES } from '../../lib/categories'
 import { exactSplitError } from '../../lib/split'
 import { formatMoney, paiseToRupees, rupeesToPaise } from '../../lib/money'
@@ -20,7 +21,7 @@ interface ExpenseFormProps {
 }
 
 export function ExpenseForm({ expense, onDone }: ExpenseFormProps) {
-  const currentUserId = useTripStore((s) => s.currentUserId)
+  const currentUserId = useSignedInId()
   const addExpense = useTripStore((s) => s.addExpense)
   const updateExpense = useTripStore((s) => s.updateExpense)
 
