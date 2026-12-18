@@ -111,6 +111,9 @@ plumbing every AI feature will stand on.
 - Done when: a test can ask the local model to turn "Ankit paid 1,200 for
   dinner for all four" into a checked `DraftExpense`.
 
+The order of the first AI PRs, and how the AI runs on free hosting, is in
+[Free hosting and the first AI build](FREE_HOSTING_AND_FIRST_AI_BUILD.md).
+
 ## Phase 6: AI features people use
 
 Each one proposes; a person approves. Nothing changes the trip silently.
@@ -148,8 +151,10 @@ Each one proposes; a person approves. Nothing changes the trip silently.
   in a local Grafana stack (all free).
 - A load test (Locust, in Python) that shows how many expense creates a
   second the API takes and where it slows down.
-- Deployment stays optional: the Docker image already runs as a non-root
-  user, so any free tier that runs containers can host it later.
+- Deployment: the plan to host for free (Vercel, Render, MongoDB Atlas
+  Free, Gemini free tier behind one AI switch) is in
+  [Free hosting and the first AI build](FREE_HOSTING_AND_FIRST_AI_BUILD.md).
+  It can happen before this phase, as soon as its PR A is merged.
 
 ## "Our own LLM", said honestly
 
