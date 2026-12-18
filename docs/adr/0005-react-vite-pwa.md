@@ -1,6 +1,6 @@
 # ADR-0005: Keep the React and Vite web app, as a PWA
 
-- Status: Proposed, built (accepted in review, Dec 16 2026)
+- Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 1), built
 - Code: `frontend/apps/web`
 
 ## Context

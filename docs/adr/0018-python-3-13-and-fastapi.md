@@ -1,6 +1,6 @@
 # ADR-0018: Python 3.13 and FastAPI, a modular monolith
 
-- Status: Proposed by Utkarsh on Dec 18 2026, built. Replaces
+- Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 2), built. Replaces
   [ADR-0004](0004-java-21-and-spring-boot-4.md), which picked Java 21 and
   Spring Boot.
 - Code: `backend/`

@@ -1,6 +1,6 @@
 # ADR-0003: Local-first web app with an outbox and idempotency keys
 
-- Status: Proposed, built (accepted with changes in review, Dec 16 2026)
+- Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 1), built
 - Code: `frontend/apps/web/src/store/storage.ts`, `src/sync/`,
   `backend/src/caravan/api/expenses.py`
 

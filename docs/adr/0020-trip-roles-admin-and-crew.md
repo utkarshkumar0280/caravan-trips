@@ -1,7 +1,7 @@
 # ADR-0020: Trip roles, admin and crew (like a WhatsApp group)
 
-- Status: Proposed by Utkarsh on Dec 18 2026. Built in the web app, not yet in
-  the backend.
+- Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 5). Built in the
+  web app, not yet in the backend.
 - Code: `frontend/apps/web/src/lib/roles.ts` (the rules),
   `frontend/apps/web/src/components/crew/CrewRoles.tsx` (the screen)
 
