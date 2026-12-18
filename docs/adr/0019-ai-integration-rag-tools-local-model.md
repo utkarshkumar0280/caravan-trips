@@ -1,7 +1,7 @@
 # ADR-0019: How AI works in Caravan Trips (RAG, tools and a local model)
 
-- Status: Proposed on Dec 18 2026, not built yet. For Utkarsh and the friends
-  working on Caravan Trips to discuss.
+- Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 4), not built yet.
+  For Utkarsh and the friends working on Caravan Trips to build from.
 - Code: `backend/src/caravan/ai/` (phase 5), `caravan/worker/` (phase 4),
   `caravan/mcp/` (phase 6). Nothing in this ADR exists in code today.
 - Builds on: [ADR-0018](0018-python-3-13-and-fastapi.md) (Python and FastAPI),
