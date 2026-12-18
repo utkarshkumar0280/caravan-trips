@@ -16,7 +16,7 @@ The demo trip is a week in Himachal Pradesh, 21 to 28 December 2026.
 | `test-vectors` | JSON examples of the money maths that both Python and TypeScript tests must pass |
 | `infra/compose` | Docker Compose file that runs MongoDB, the API and the web app together |
 | `docs/adr` | Architecture decision records |
-| `docs/PYTHON_BACKEND_ROADMAP.md` | The plan from today's backend to the AI features |
+| `prototype` | Clickable React prototype of the AI chat for the web app (fake data, see its README) |
 
 ## Run it locally
 
