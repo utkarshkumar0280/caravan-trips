@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { MessageCircle, Pencil, Send, Trash2, X } from 'lucide-react'
 import type { CommentTarget } from '../types/trip'
 import { relativeTime } from '../lib/dates'
-import { getTraveller, useComments } from '../store/selectors'
+import { getTraveller, useComments, useSignedInId } from '../store/selectors'
 import { useTripStore } from '../store/useTripStore'
 import { Avatar } from './ui/Avatar'
 import { Button } from './ui/Button'
@@ -86,7 +86,7 @@ function CommentComposer({
   targetId: string
   placeholder: string
 }) {
-  const currentUserId = useTripStore((s) => s.currentUserId)
+  const currentUserId = useSignedInId()
   const addComment = useTripStore((s) => s.addComment)
   const [text, setText] = useState('')
 
@@ -127,7 +127,7 @@ function CommentComposer({
 
 function CommentRow({ commentId }: { commentId: string }) {
   const comment = useTripStore((s) => s.comments.find((c) => c.id === commentId))
-  const currentUserId = useTripStore((s) => s.currentUserId)
+  const currentUserId = useSignedInId()
   const editComment = useTripStore((s) => s.editComment)
   const removeComment = useTripStore((s) => s.removeComment)
   const toggleReaction = useTripStore((s) => s.toggleReaction)

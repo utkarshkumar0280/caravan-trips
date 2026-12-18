@@ -55,6 +55,11 @@ http://localhost:8080/docs. Vite forwards `/api` to the API on port 8080.
 Leave out `VITE_API_BASE_URL` to run the web app with no server at all; it
 keeps everything on the device.
 
+The web app opens signed out, on the Get started page. Press **Get started**,
+then **Continue as** one of the four friends to explore the demo trip. This is
+a pretend sign-in that lasts while the tab is open; the menu at the top right
+switches person or signs out. Real accounts come with onboarding.
+
 ### Try the API
 
 ```bash

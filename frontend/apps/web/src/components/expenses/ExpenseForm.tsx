@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import type { Expense, ExpenseCategory, ExpenseStatus, Split } from '../../types/trip'
 import { trip, useTripStore } from '../../store/useTripStore'
+import { useSignedInId } from '../../store/selectors'
 import { CATEGORIES } from '../../lib/categories'
 import { exactSplitError } from '../../lib/split'
 import { formatMoney, paiseToRupees, rupeesToPaise } from '../../lib/money'
@@ -20,7 +21,7 @@ interface ExpenseFormProps {
 }
 
 export function ExpenseForm({ expense, onDone }: ExpenseFormProps) {
-  const currentUserId = useTripStore((s) => s.currentUserId)
+  const currentUserId = useSignedInId()
   const addExpense = useTripStore((s) => s.addExpense)
   const updateExpense = useTripStore((s) => s.updateExpense)
 
@@ -34,14 +35,23 @@ export function ExpenseForm({ expense, onDone }: ExpenseFormProps) {
   const [note, setNote] = useState(expense?.note ?? '')
   const [mode, setMode] = useState<SplitMode>(expense?.split.mode ?? 'equal')
 
+  // A new expense is shared by the people still in the trip. Someone an admin
+  // removed keeps their old expenses, but is not added to new ones.
+  const removed = useTripStore((s) => s.removed)
   const [participants, setParticipants] = useState<string[]>(() =>
-    expense?.split.mode === 'equal' ? expense.split.participants : trip.travellers.map((t) => t.id),
+    expense?.split.mode === 'equal'
+      ? expense.split.participants
+      : trip.travellers.map((t) => t.id).filter((id) => !removed.includes(id)),
   )
   const [weights, setWeights] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       trip.travellers.map((t) => [
         t.id,
-        expense?.split.mode === 'weighted' ? String(expense.split.weights[t.id] ?? '') : '1',
+        expense?.split.mode === 'weighted'
+          ? String(expense.split.weights[t.id] ?? '')
+          : removed.includes(t.id)
+            ? '0'
+            : '1',
       ]),
     ),
   )

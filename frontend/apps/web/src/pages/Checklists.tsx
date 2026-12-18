@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Backpack, CalendarCheck, FileText, Luggage, Ticket } from 'lucide-react'
 import type { ChecklistGroupId } from '../types/trip'
-import { trip, useTripStore } from '../store/useTripStore'
-import { useChecklistProgress } from '../store/selectors'
+import { trip } from '../store/useTripStore'
+import { useChecklistProgress, useSignedInId } from '../store/selectors'
 import { ChecklistRow } from '../components/ChecklistRow'
 import { Card, SectionHeader } from '../components/ui/Card'
 import { cx } from '../lib/cx'
@@ -44,7 +44,7 @@ const GROUPS: { id: ChecklistGroupId; label: string; blurb: string; icon: React.
 
 export function Checklists() {
   const [onlyMine, setOnlyMine] = useState(false)
-  const currentUserId = useTripStore((s) => s.currentUserId)
+  const currentUserId = useSignedInId()
   const overall = useChecklistProgress()
 
   const visible = useMemo(() => {

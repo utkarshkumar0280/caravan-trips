@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import type { ChecklistItem } from '../types/trip'
 import { trip, useTripStore, checkKey } from '../store/useTripStore'
-import { getTraveller } from '../store/selectors'
+import { getTraveller, useSignedInId } from '../store/selectors'
 import { formatShortDate } from '../lib/dates'
 import { Avatar } from './ui/Avatar'
 import { Badge } from './ui/Card'
@@ -14,7 +14,7 @@ import { cx } from '../lib/cx'
 export function ChecklistRow({ item }: { item: ChecklistItem }) {
   const checks = useTripStore((s) => s.checks)
   const toggleCheck = useTripStore((s) => s.toggleCheck)
-  const currentUserId = useTripStore((s) => s.currentUserId)
+  const currentUserId = useSignedInId()
 
   const sharedState = checks[item.id]
   const done = item.perPerson ? checks[checkKey(item.id, currentUserId)]?.done : sharedState?.done

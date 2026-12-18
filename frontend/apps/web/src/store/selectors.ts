@@ -36,9 +36,16 @@ export const getDay = (id?: string | null): Day | undefined => (id ? dayById.get
 export const getBooking = (id?: string | null): Booking | undefined =>
   id ? bookingById.get(id) : undefined
 
+/**
+ * The signed-in traveller's id. Pages only render behind RequireSignIn, so
+ * the empty-string fallback is never seen; it just keeps the types honest.
+ */
+export function useSignedInId(): string {
+  return useTripStore((s) => s.currentUserId) ?? ''
+}
+
 export function useCurrentUser(): Traveller {
-  const id = useTripStore((s) => s.currentUserId)
-  return getTraveller(id)
+  return getTraveller(useSignedInId())
 }
 
 export interface LedgerView {
