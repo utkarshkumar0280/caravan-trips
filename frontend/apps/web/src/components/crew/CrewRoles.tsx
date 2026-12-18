@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
-import { Shield, UserPlus } from "lucide-react";
-import { trip, useTripStore } from "../../store/useTripStore";
-import { getTraveller, useSignedInId } from "../../store/selectors";
+import { useState, type FormEvent } from 'react'
+import { Shield, UserPlus } from 'lucide-react'
+import { trip, useTripStore } from '../../store/useTripStore'
+import { getTraveller, useSignedInId } from '../../store/selectors'
 import {
   adminCount,
   canAddBack,
@@ -10,13 +10,13 @@ import {
   canRemoveAdmin,
   canRemoveMember,
   roleOf,
-} from "../../lib/roles";
-import { relativeTime } from "../../lib/dates";
-import { Avatar } from "../ui/Avatar";
-import { Button } from "../ui/Button";
-import { Card, SectionHeader } from "../ui/Card";
-import { TextInput } from "../ui/Field";
-import { RoleBadge } from "../RoleBadge";
+} from '../../lib/roles'
+import { relativeTime } from '../../lib/dates'
+import { Avatar } from '../ui/Avatar'
+import { Button } from '../ui/Button'
+import { Card, SectionHeader } from '../ui/Card'
+import { TextInput } from '../ui/Field'
+import { RoleBadge } from '../RoleBadge'
 
 /**
  * Who is in the crew and who manages it (ADR-0020), WhatsApp style.
@@ -25,15 +25,15 @@ import { RoleBadge } from "../RoleBadge";
  * the list and a note saying who to ask. The rules live in lib/roles.ts.
  */
 export function CrewRoles() {
-  const me = useSignedInId();
-  const roles = useTripStore((s) => s.roles);
-  const invites = useTripStore((s) => s.invites);
-  const removed = useTripStore((s) => s.removed);
-  const cancelInvite = useTripStore((s) => s.cancelInvite);
-  const iAmAdmin = canAddMembers(roles, me);
-  const members = trip.travellers.filter((t) => !removed.includes(t.id));
-  const gone = trip.travellers.filter((t) => removed.includes(t.id));
-  const admins = members.filter((t) => roleOf(roles, t.id) === "admin");
+  const me = useSignedInId()
+  const roles = useTripStore((s) => s.roles)
+  const invites = useTripStore((s) => s.invites)
+  const removed = useTripStore((s) => s.removed)
+  const cancelInvite = useTripStore((s) => s.cancelInvite)
+  const iAmAdmin = canAddMembers(roles, me)
+  const members = trip.travellers.filter((t) => !removed.includes(t.id))
+  const gone = trip.travellers.filter((t) => removed.includes(t.id))
+  const admins = members.filter((t) => roleOf(roles, t.id) === 'admin')
 
   return (
     <Card className="p-5">
@@ -42,8 +42,8 @@ export function CrewRoles() {
         title="Members and admins"
         subtitle={
           iAmAdmin
-            ? "You are an admin. You can add and remove people, and choose who else is an admin."
-            : `Only admins can add or remove people or change who is an admin. Ask ${admins.map((a) => a.shortName).join(" or ")}.`
+            ? 'You are an admin. You can add and remove people, and choose who else is an admin.'
+            : `Only admins can add or remove people or change who is an admin. Ask ${admins.map((a) => a.shortName).join(' or ')}.`
         }
       />
 
@@ -57,21 +57,15 @@ export function CrewRoles() {
               {invite.name.slice(0, 2).toUpperCase()}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">
-                {invite.name}
-              </span>
+              <span className="block truncate text-sm font-medium">{invite.name}</span>
               <span className="block text-xs text-slate-500 dark:text-slate-400">
-                Added by {getTraveller(invite.invitedBy).shortName}{" "}
-                {relativeTime(invite.invitedAt)} · has not joined yet
+                Added by {getTraveller(invite.invitedBy).shortName} {relativeTime(invite.invitedAt)}{' '}
+                · has not joined yet
               </span>
             </span>
             <RoleBadge role="crew" />
             {iAmAdmin ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => cancelInvite(invite.id)}
-              >
+              <Button size="sm" variant="ghost" onClick={() => cancelInvite(invite.id)}>
                 Cancel invite
               </Button>
             ) : null}
@@ -79,10 +73,10 @@ export function CrewRoles() {
         ))}
       </ul>
 
-      {iAmAdmin && adminCount(roles) === 1 && roleOf(roles, me) === "admin" ? (
+      {iAmAdmin && adminCount(roles) === 1 && roleOf(roles, me) === 'admin' ? (
         <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-          You are the only admin. A trip always keeps one, so make someone else
-          an admin before you step down.
+          You are the only admin. A trip always keeps one, so make someone else an admin before you
+          step down.
         </p>
       ) : null}
 
@@ -101,42 +95,42 @@ export function CrewRoles() {
 
       {iAmAdmin ? <AddMemberForm /> : null}
     </Card>
-  );
+  )
 }
 
-type Pending = "promote" | "demote" | "remove" | null;
+type Pending = 'promote' | 'demote' | 'remove' | null
 
 function MemberRow({ travellerId }: { travellerId: string }) {
-  const me = useSignedInId();
-  const roles = useTripStore((s) => s.roles);
-  const removed = useTripStore((s) => s.removed);
-  const promoteToAdmin = useTripStore((s) => s.promoteToAdmin);
-  const demoteAdmin = useTripStore((s) => s.demoteAdmin);
-  const removeMember = useTripStore((s) => s.removeMember);
-  const [pending, setPending] = useState<Pending>(null);
-  const traveller = getTraveller(travellerId);
-  const isCreator = travellerId === trip.trip.createdBy;
-  const isMe = travellerId === me;
-  const name = traveller.shortName;
+  const me = useSignedInId()
+  const roles = useTripStore((s) => s.roles)
+  const removed = useTripStore((s) => s.removed)
+  const promoteToAdmin = useTripStore((s) => s.promoteToAdmin)
+  const demoteAdmin = useTripStore((s) => s.demoteAdmin)
+  const removeMember = useTripStore((s) => s.removeMember)
+  const [pending, setPending] = useState<Pending>(null)
+  const traveller = getTraveller(travellerId)
+  const isCreator = travellerId === trip.trip.createdBy
+  const isMe = travellerId === me
+  const name = traveller.shortName
 
   const question: Record<Exclude<Pending, null>, string> = {
     promote: `Make ${name} an admin? They will be able to do everything an admin can, including removing people.`,
     demote: isMe
-      ? "Step down as admin? You stay in the trip as crew."
+      ? 'Step down as admin? You stay in the trip as crew.'
       : `Take admin away from ${name}? They stay in the trip as crew.`,
     remove: `Remove ${name} from the trip? They can no longer sign in to it. Their expenses and balances stay, so the money still adds up.`,
-  };
+  }
   const confirmLabel: Record<Exclude<Pending, null>, string> = {
-    promote: "Yes, make admin",
-    demote: isMe ? "Yes, step down" : "Yes, take admin away",
-    remove: "Yes, remove",
-  };
+    promote: 'Yes, make admin',
+    demote: isMe ? 'Yes, step down' : 'Yes, take admin away',
+    remove: 'Yes, remove',
+  }
   const run = (action: Exclude<Pending, null>) => {
-    if (action === "promote") promoteToAdmin(travellerId);
-    if (action === "demote") demoteAdmin(travellerId);
-    if (action === "remove") removeMember(travellerId);
-    setPending(null);
-  };
+    if (action === 'promote') promoteToAdmin(travellerId)
+    if (action === 'demote') demoteAdmin(travellerId)
+    if (action === 'remove') removeMember(travellerId)
+    setPending(null)
+  }
 
   return (
     <li className="py-2.5">
@@ -157,21 +151,17 @@ function MemberRow({ travellerId }: { travellerId: string }) {
         {pending === null ? (
           <span className="flex gap-1.5">
             {canMakeAdmin(roles, me, travellerId) ? (
-              <Button size="sm" onClick={() => setPending("promote")}>
+              <Button size="sm" onClick={() => setPending('promote')}>
                 Make admin
               </Button>
             ) : null}
             {canRemoveAdmin(roles, me, travellerId) ? (
-              <Button size="sm" onClick={() => setPending("demote")}>
-                {isMe ? "Step down" : "Remove admin"}
+              <Button size="sm" onClick={() => setPending('demote')}>
+                {isMe ? 'Step down' : 'Remove admin'}
               </Button>
             ) : null}
             {canRemoveMember(roles, removed, me, travellerId) ? (
-              <Button
-                size="sm"
-                variant="danger"
-                onClick={() => setPending("remove")}
-              >
+              <Button size="sm" variant="danger" onClick={() => setPending('remove')}>
                 Remove
               </Button>
             ) : null}
@@ -184,7 +174,7 @@ function MemberRow({ travellerId }: { travellerId: string }) {
           <div className="mt-2 flex gap-2">
             <Button
               size="sm"
-              variant={pending === "remove" ? "danger" : "primary"}
+              variant={pending === 'remove' ? 'danger' : 'primary'}
               onClick={() => run(pending)}
             >
               {confirmLabel[pending]}
@@ -196,15 +186,15 @@ function MemberRow({ travellerId }: { travellerId: string }) {
         </div>
       ) : null}
     </li>
-  );
+  )
 }
 
 function RemovedRow({ travellerId }: { travellerId: string }) {
-  const me = useSignedInId();
-  const roles = useTripStore((s) => s.roles);
-  const removed = useTripStore((s) => s.removed);
-  const addBackMember = useTripStore((s) => s.addBackMember);
-  const traveller = getTraveller(travellerId);
+  const me = useSignedInId()
+  const roles = useTripStore((s) => s.roles)
+  const removed = useTripStore((s) => s.removed)
+  const addBackMember = useTripStore((s) => s.addBackMember)
+  const traveller = getTraveller(travellerId)
 
   return (
     <li className="flex items-center gap-3 py-2 opacity-70">
@@ -216,17 +206,17 @@ function RemovedRow({ travellerId }: { travellerId: string }) {
         </Button>
       ) : null}
     </li>
-  );
+  )
 }
 
 function AddMemberForm() {
-  const addMember = useTripStore((s) => s.addMember);
-  const [name, setName] = useState("");
+  const addMember = useTripStore((s) => s.addMember)
+  const [name, setName] = useState('')
 
   const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (addMember(name)) setName("");
-  };
+    event.preventDefault()
+    if (addMember(name)) setName('')
+  }
 
   return (
     <form
@@ -243,14 +233,9 @@ function AddMemberForm() {
           placeholder="Their name"
         />
       </label>
-      <Button
-        type="submit"
-        variant="primary"
-        icon={<UserPlus size={15} />}
-        disabled={!name.trim()}
-      >
+      <Button type="submit" variant="primary" icon={<UserPlus size={15} />} disabled={!name.trim()}>
         Add
       </Button>
     </form>
-  );
+  )
 }
