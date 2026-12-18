@@ -63,6 +63,7 @@ function TravellerCard({ travellerId }: { travellerId: string }) {
   const ledger = useLedger()
   const budgets = useTripStore((s) => s.budgets)
   const role = useTripStore((s) => roleOf(s.roles, travellerId))
+  const wasRemoved = useTripStore((s) => s.removed.includes(travellerId))
   const commentCount = useTripStore(
     (s) => s.comments.filter((comment) => comment.authorId === travellerId).length,
   )
@@ -79,7 +80,7 @@ function TravellerCard({ travellerId }: { travellerId: string }) {
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 font-semibold">
             {traveller.name}
-            <RoleBadge role={role} />
+            {wasRemoved ? <Badge tone="neutral">Removed</Badge> : <RoleBadge role={role} />}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">travelling from {traveller.from}</p>
           {traveller.note ? (

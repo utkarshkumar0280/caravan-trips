@@ -19,13 +19,36 @@ Every member of a trip has one role: **admin** or **crew**.
 3. **Only an admin can make a crew member an admin.** A trip can have many
    admins, and a new admin can make more, but crew can never make anyone an
    admin, themselves included.
+4. **An admin can do everything the app lets a trip member do** (Utkarsh,
+   Dec 18). That includes removing people and taking admin away from another
+   admin. "Admin" means admin of this one trip, as a user. It never means a
+   maintainer of the whole app.
+5. **A trip always keeps at least one admin.**
 
 Crew can still do everything else: edit the plan, add expenses, tick
 checklists and comment. Roles are only about who is in the group.
 
+### Edge cases and what we chose
+These follow from rule 4 and 5. They are proposals for Utkarsh's OK.
+
+| Situation | What happens | Why |
+| --- | --- | --- |
+| The last admin tries to step down | Not allowed. The screen says "make someone else an admin first". | Rule 5. WhatsApp picks a new admin by itself, but a quiet surprise admin is worse than one clear message. |
+| An admin removes another admin | Allowed. | WhatsApp allows it, and rule 4 says admins can do it all. The admin doing it stays, so the trip still has one. |
+| An admin removes themselves | Not offered on this screen. | That is "leave the trip", which needs its own rules (see below). |
+| The creator loses admin | Allowed, like anyone else. | WhatsApp does the same. The creator is only the first admin. |
+| A removed person had expenses or owes money | Their expenses and balances stay, and they can still be settled with. New expenses no longer include them by default. | Money must always add up. Deleting their share would change everyone else's balance. |
+| A removed person is signed in | They are signed out and cannot pick themselves on the demo sign-in. | They are no longer in the trip. |
+| An admin changes their mind | "Add back" returns the person as crew. Their old money history is still there. | Removing is not deleting. |
+| A pending invite | An admin can cancel it. | Same as removing someone who never joined. |
+| Two admins act at once | In the web app everything is on one device, so this cannot happen yet. The backend must check rule 5 inside the same database write. | Otherwise two admins could each take admin from the other and leave none. |
+
 On screen (the Crew page, "Members and admins"):
-- Admins see an "Add someone" box and a "Make admin" button next to each crew
-  member. Making someone an admin asks "are you sure?" first.
+- Admins see an "Add someone" box, and next to each person the buttons that
+  apply: "Make admin" for crew, "Remove admin" for other admins, "Step down"
+  for themselves when another admin exists, and "Remove" for everyone but
+  themselves. Each one asks "are you sure?" first. Removed people show under
+  "Removed from the trip" with "Add back". Invites have "Cancel invite".
 - Crew see the same list with Admin and Crew badges, no buttons, and a line
   that says which admins to ask.
 
@@ -34,11 +57,12 @@ They become a real member, with a place in the money split, once onboarding
 lets them sign up and join.
 
 ## Not decided yet (questions for Utkarsh)
-- Can an admin take admin away from another admin, or remove a member?
-  WhatsApp says yes to both. We left both out for now.
-- What happens if the last admin leaves? WhatsApp picks a new admin itself.
-- Can the trip's creator ever lose admin?
+- Leaving a trip: can crew leave by themselves, and what if the last admin
+  wants to leave? Our suggestion: the last admin must pick a new admin first.
 - How does someone join: a link, a code, or a phone number?
+
+Answered on Dec 18: admins can remove people and take admin away (rule 4),
+and the creator can lose admin like anyone else.
 
 ## The backend today
 The Python backend has no roles yet. A trip's members are only `{id, name}`
@@ -51,12 +75,16 @@ brings real sign-in:
   (a numbered migration sets the creator to admin and everyone else to crew).
 - Copy `roles.ts` into `caravan.domain.roles` as plain functions, with the
   same tests, so the web app and the server can never disagree.
-- `POST /api/trips/{id}/members` and `POST /api/trips/{id}/members/{memberId}/admin`
-  check the caller is an admin and answer 403 if not. The web app hides the
+- `POST /api/trips/{id}/members`, `PUT` and `DELETE /api/trips/{id}/members/{memberId}/admin`,
+  and `DELETE /api/trips/{id}/members/{memberId}` check the caller is an admin
+  and answer 403 if not. Removing marks the member as removed instead of
+  deleting them, so the money still adds up. The last-admin check (rule 5)
+  runs inside the same database update, so two admins acting at once can
+  never leave a trip with none. The web app hides the
   buttons, but only the server can really enforce the rule.
 
 ## Consequences
-- The rules are three small functions with tests, so they are easy to read and
+- The rules are a handful of small functions with tests, so they are easy to read and
   easy to port.
 - Hiding buttons in the web app is only a convenience. Real protection comes
   when the backend checks roles.
