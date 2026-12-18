@@ -27,6 +27,8 @@ export interface SoloSetup {
   wantsCompany: boolean
   dailyBudgetRupees: number
   contactName: string
+  /** Alerts go by email only, to registered Caravan users (decided Dec 18). */
+  contactEmail: string
   checkInTimes: ('morning' | 'evening')[]
 }
 

@@ -7,11 +7,11 @@ const noon: CheckIn = { id: 'noon', at: at('13:00'), label: 'After lunch' }
 const night: CheckIn = { id: 'night', at: at('21:00'), label: 'Back at the stay' }
 
 describe('checkInStatus', () => {
-  it('is upcoming before the time, due inside the 30 minute grace, then missed', () => {
+  it('is upcoming before the time, due inside the 15 minute grace, then missed', () => {
     expect(checkInStatus(noon, new Date(at('12:59')))).toBe('upcoming')
     expect(checkInStatus(noon, new Date(at('13:00')))).toBe('due')
-    expect(checkInStatus(noon, new Date(at('13:30')))).toBe('due')
-    expect(checkInStatus(noon, new Date(at('13:31')))).toBe('missed')
+    expect(checkInStatus(noon, new Date(at('13:15')))).toBe('due')
+    expect(checkInStatus(noon, new Date(at('13:16')))).toBe('missed')
   })
 
   it('is done once you tap, even after the grace', () => {
@@ -36,13 +36,13 @@ describe('next and missed', () => {
 })
 
 describe('escalationSteps', () => {
-  const mom: TrustedContact = { id: 'c1', name: 'Mom', relation: 'Mother', channel: 'whatsapp', seesPlan: true }
+  const mom: TrustedContact = { id: 'c1', name: 'Mom', relation: 'Mother', email: 'mom@example.com', seesPlan: true }
 
   it('reminds you twice before anyone else is told', () => {
     const steps = escalationSteps(noon, [mom])
     expect(steps.map((s) => s.who)).toEqual(['you', 'you', 'contacts'])
-    expect(Date.parse(steps[2].at) - Date.parse(noon.at)).toBe(30 * 60_000)
-    expect(steps[2].text).toContain('Mom')
+    expect(Date.parse(steps[2].at) - Date.parse(noon.at)).toBe(15 * 60_000)
+    expect(steps[2].text).toContain('Caravan emails Mom')
   })
 
   it('says so when there is nobody to tell', () => {

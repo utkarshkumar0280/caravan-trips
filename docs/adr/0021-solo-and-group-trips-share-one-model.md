@@ -56,14 +56,16 @@ trip, or the same thing with one person in it?
 | Choice | What the prototype does | Why |
 | --- | --- | --- |
 | Where the question sits | Get started, then "solo or group?", then the start page for that kind | The question changes what we ask next, so it comes first |
-| Sign-in for solo | The solo demo needs none yet | The demo sign-in only knows the four friends on the group trip |
+| Sign-in for solo | A real solo trip needs an account (decided Dec 18); the demo needs none | People can try it first; real check-ins need a real person behind them |
 | Demo data | In memory, resets on reload, sends nothing | It is a prototype; real check-ins need a sending service |
-| Check-in grace | 30 minutes. You get two reminders before contacts are told | A late lunch should not scare your mother |
+| Check-in grace | 15 minutes at most (decided Dec 18, was 30). Reminders at 0 and 5 minutes, then contacts are emailed | As close to instant as we can, without scaring people over a late lunch |
+| Alert channel | Email only, to registered Caravan users on the trip (decided Dec 18) | Free to send, and only people with an account get trip details |
+| Meet people | Plans run by hostels and guides only (decided Dec 18) | Traveller-to-traveller meetups need much more safety work |
 | AI ideas | Shown as a draft; nothing changes until you press Confirm | Same rule as ADR-0019 |
 
 ## Later
 - Backend: add `kind` to the trip document and the extras as their own
   collections keyed by trip id (check-ins and contacts change often and
   should not rewrite the whole trip).
-- Sending check-in alerts needs a messaging service (SMS or WhatsApp). That
-  costs money and needs care with people's numbers, so it is its own ADR.
+- Sending check-in alerts needs an email service (decided Dec 18: email only,
+  no SMS or WhatsApp). Picking a free email sender is its own small ADR.

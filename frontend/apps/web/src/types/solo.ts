@@ -17,8 +17,11 @@ export interface TrustedContact {
   id: string
   name: string
   relation: string
-  /** How they would be told. The real app needs a sending service for this. */
-  channel: 'sms' | 'whatsapp' | 'email'
+  /**
+   * Alerts go by email only, and only to registered Caravan users (decided
+   * Dec 18), so a contact is a person with an account. Made up in the demo.
+   */
+  email: string
   /** Can see your day plan and where you are staying. */
   seesPlan: boolean
 }

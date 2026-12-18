@@ -28,6 +28,17 @@ describe('solo or group choice (ADR-0021)', () => {
     expect(useTripStore.getState().currentUserId).toBeNull()
   })
 
+  it('says a real solo trip needs an account, and keeps a demo to try (decided Dec 18)', () => {
+    render(<App />)
+    fireEvent.click(screen.getAllByRole('link', { name: /Get started/ })[0])
+    fireEvent.click(screen.getByRole('link', { name: /A solo trip/ }))
+    const create = screen.getByRole('button', { name: /Create an account/ }) as HTMLButtonElement
+    expect(create.disabled).toBe(true)
+    expect(screen.getByRole('button', { name: /Open the solo demo/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Try the setup without an account/ }))
+    expect(window.location.pathname).toBe('/solo/setup')
+  })
+
   it('keeps the group way going to the demo sign-in', () => {
     render(<App />)
     fireEvent.click(screen.getAllByRole('link', { name: /Get started/ })[0])
@@ -47,7 +58,7 @@ describe('solo demo', () => {
   it('shows a missed check-in after the grace time, and clears it with one tap', () => {
     openSoloDemo()
     fireEvent.click(screen.getAllByRole('link', { name: 'Safety' })[0])
-    fireEvent.click(screen.getByRole('button', { name: /jump 35 minutes ahead/ }))
+    fireEvent.click(screen.getByRole('button', { name: /jump 20 minutes ahead/ }))
     expect(screen.getByText(/You missed a check-in/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: "I'm OK, tell them" }))
     expect(screen.queryByText(/You missed a check-in/)).toBeNull()

@@ -45,7 +45,8 @@ it is [ADR-0021](adr/0021-solo-and-group-trips-share-one-model.md).
 ### For solo travellers
 1. **Safety circle and check-ins** (in the prototype). Pick one or two people.
    Promise to tap "I'm OK" by a time. Miss it and you get two reminders first;
-   only after 30 minutes are your people told, with today's plan and stay.
+   after 15 minutes at most your people are emailed, with today's plan and
+   stay. Alerts go by email only, to registered Caravan users.
 2. **Plan sharing you control** (in the prototype). Each contact either sees
    your plan or only gets alerts.
 3. **Emergency card** (in the prototype). Local emergency number, your stay,
@@ -55,8 +56,8 @@ it is [ADR-0021](adr/0021-solo-and-group-trips-share-one-model.md).
    there. One button sends your ride to your contacts.
 5. **Budget for one and the solo tax** (in the prototype). "How much can I
    spend today?" plus what being alone cost you, with tips to cut it.
-6. **Meet people safely** (in the prototype). Small open plans in public
-   places, first names only, never phone numbers.
+6. **Meet people safely** (in the prototype). Small open plans run by hostels
+   and guides, in public places, first names only, never phone numbers.
 7. **Eating alone helpers** (in the prototype, as tips). Cafes with shared
    tables, communal dinners.
 8. **AI drafts, you confirm** (in the prototype). Caravan suggests, for
@@ -66,11 +67,13 @@ it is [ADR-0021](adr/0021-solo-and-group-trips-share-one-model.md).
    a group trip. You stay admin.
 
 ### For groups
-1. **Private budget comfort range.** Everyone enters a range privately; the
-   group only sees the overlap, so nobody has to say "I can't afford that".
-2. **A money agreement before booking.** Split rule, who pays own extras,
-   deposit and opt-out date, ticked by everyone.
-3. **Dropout rules.** What happens to a booked share if someone leaves.
+1. **A money agreement before booking** (build first, decided Dec 18). Split
+   rule, who pays own extras, deposit and opt-out date, ticked by everyone.
+2. **Dropout rules**, part of the agreement. What happens to a booked share if
+   someone leaves.
+3. **Private budget comfort range** (after the agreement). Everyone enters a
+   range privately; the group only sees the overlap, so nobody has to say "I
+   can't afford that".
 4. **Polls with a deadline.** Decide dates and stays without endless chat.
 5. **Share the planning.** Give each job an owner (stays, transport, food).
 6. **Free time blocks.** Time off from the group, built into the plan.
@@ -79,16 +82,25 @@ it is [ADR-0021](adr/0021-solo-and-group-trips-share-one-model.md).
 - **Check-ins when someone splits off** from the group for a day.
 - **The emergency card** for every traveller.
 
-## Questions to decide together
-1. Should solo trips need an account from the start, or can people try them
-   without one, as the demo does?
-2. Who should check-in alerts reach, and how? SMS and WhatsApp cost money and
-   need care with people's numbers.
-3. Should "Meet people" stay as hostel and guide-run plans, or allow
-   traveller-to-traveller meetups? The second needs much more safety work.
-4. Is 30 minutes the right wait before contacts are told?
-5. For groups, which comes first: private budget ranges or the money
-   agreement?
+## Decided by Utkarsh (Dec 18)
+1. **Accounts:** a real solo trip needs an account from the start. The demo
+   stays, so people can try it without one.
+2. **Check-in alerts:** by email only (no SMS, no WhatsApp), and only to the
+   email addresses of registered Caravan users on the trip: every member of a
+   group, or the solo traveller's contacts.
+3. **Meet people:** stays as plans run by hostels and guides. No
+   traveller-to-traveller meetups for now.
+4. **Wait before contacts are told:** as close to instant as possible, 15
+   minutes at most (was 30). The prototype uses 15, with reminders at 0 and 5
+   minutes.
+5. **Groups:** build the money agreement first (with dropout rules), private
+   budgets after.
+
+## Still open
+- Should a solo trip be stored as a group of one (ADR-0021's suggestion)?
+- Must a solo traveller's contact (for example Mom) make a Caravan account to
+  get alerts? Rule 2 says alerts go only to registered users, so the
+  suggestion is yes.
 
 ## More sources read
 - [Roammate statistics](https://roammate.com/statistics/) (cites TravelBoom,

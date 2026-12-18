@@ -104,8 +104,8 @@ export function SoloSafety() {
             })}
           </ul>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button size="sm" icon={<FastForward size={14} />} onClick={() => skipAhead(35)}>
-              Demo: jump 35 minutes ahead
+            <Button size="sm" icon={<FastForward size={14} />} onClick={() => skipAhead(20)}>
+              Demo: jump 20 minutes ahead
             </Button>
             <Button size="sm" variant="ghost" onClick={resetDemo}>
               Reset the demo
@@ -135,7 +135,7 @@ export function SoloSafety() {
             <p className="text-sm text-slate-500 dark:text-slate-400">No check-ins left on this trip.</p>
           )}
           <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-            The 30 minutes of grace are there because a phone in a bag or no signal on a trek is normal.
+            If you do not tap "I'm OK", you get two reminders and your contacts are emailed 15 minutes after the check-in time. Alerts go only by email, to registered Caravan users.
           </p>
         </Card>
       </div>
@@ -149,7 +149,7 @@ export function SoloSafety() {
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{c.name}</span>
                   <span className="block text-xs text-slate-500 dark:text-slate-400">
-                    {c.relation} · told by {c.channel === 'whatsapp' ? 'WhatsApp' : c.channel === 'sms' ? 'SMS' : 'email'}
+                    {c.relation} · emailed at {c.email}
                   </span>
                 </span>
                 <Button

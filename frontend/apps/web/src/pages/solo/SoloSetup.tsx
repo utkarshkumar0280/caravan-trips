@@ -41,6 +41,7 @@ const initial: Setup = {
   wantsCompany: true,
   dailyBudgetRupees: 3000,
   contactName: '',
+  contactEmail: '',
   checkInTimes: ['morning', 'evening'],
 }
 
@@ -169,8 +170,8 @@ export function SoloSetup() {
           <div className="mt-4 space-y-5">
             <p className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
               <ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              Pick one person. They see your plan and where you sleep, and Caravan tells them only if you
-              miss a check-in and do not answer the reminders.
+              Pick one person. They see your plan and where you sleep, and Caravan emails them only if you
+              miss a check-in and do not answer the reminders, 15 minutes after the check-in time.
             </p>
             <Field label="Their name" hint="You can add more people later.">
               {(id) => (
@@ -179,6 +180,17 @@ export function SoloSetup() {
                   placeholder="For example, Mom"
                   value={answers.contactName}
                   onChange={(e) => update({ contactName: e.target.value })}
+                />
+              )}
+            </Field>
+            <Field label="Their email" hint="Alerts go by email only, to people with a Caravan account.">
+              {(id) => (
+                <TextInput
+                  id={id}
+                  type="email"
+                  placeholder="name@example.com"
+                  value={answers.contactEmail}
+                  onChange={(e) => update({ contactEmail: e.target.value })}
                 />
               )}
             </Field>
@@ -219,7 +231,7 @@ export function SoloSetup() {
               label="Safety"
               value={
                 answers.contactName.trim()
-                  ? `${answers.contactName.trim()} · check-ins ${answers.checkInTimes.join(' and ') || 'off'}`
+                  ? `${answers.contactName.trim()}${answers.contactEmail.trim() ? ` (${answers.contactEmail.trim()})` : ''} · check-ins ${answers.checkInTimes.join(' and ') || 'off'}`
                   : 'Nobody yet. You can add someone on the Safety page.'
               }
             />

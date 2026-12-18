@@ -2,14 +2,18 @@
  * Safety check-ins, explained simply:
  *
  * You promise to tap "I'm OK" by a time, say 1 PM. Until 1 PM the check-in is
- * "upcoming". From 1 PM you have a grace period (30 minutes) where it is
- * "due": Caravan nudges YOU, nobody else. Only if the grace period ends with
+ * "upcoming". From 1 PM you have a short grace period (15 minutes) where it
+ * is "due": Caravan nudges YOU, nobody else. Only if the grace period ends with
  * no tap is it "missed", and then your trusted contacts are told where you
  * were meant to be.
  *
  * Why the grace period: a phone in a bag or no signal on a trek is normal.
  * Scaring your mother because you were on a bus would make people turn the
- * feature off, and then it protects nobody.
+ * feature off, and then it protects nobody. Utkarsh decided (Dec 18) that
+ * contacts should know as close to instantly as possible, 15 minutes at most.
+ *
+ * Alerts go by email only (no SMS or WhatsApp), and only to email addresses of
+ * registered Caravan users (decided Dec 18).
  *
  * Plain functions with no React, so the backend can copy them later (the real
  * alerts must be sent by a server, because a phone that is lost or flat
@@ -18,7 +22,7 @@
 
 import type { CheckIn, TrustedContact } from '../types/solo'
 
-export const GRACE_MINUTES = 30
+export const GRACE_MINUTES = 15
 
 export type CheckInStatus = 'done' | 'upcoming' | 'due' | 'missed'
 
@@ -73,17 +77,17 @@ export function escalationSteps(
   graceMinutes: number = GRACE_MINUTES,
 ): EscalationStep[] {
   const at = Date.parse(checkIn.at)
-  const halfway = new Date(at + (graceMinutes / 2) * MINUTE).toISOString()
+  const second = new Date(at + (graceMinutes / 3) * MINUTE).toISOString()
   const end = new Date(at + graceMinutes * MINUTE).toISOString()
   const names = contacts.map((c) => c.name)
   const who = names.length === 0 ? 'nobody yet (add a contact)' : names.join(' and ')
   return [
     { at: checkIn.at, who: 'you', text: 'A reminder on your phone: tap "I\'m OK".' },
-    { at: halfway, who: 'you', text: 'A louder second reminder.' },
+    { at: second, who: 'you', text: 'A louder second reminder.' },
     {
       at: end,
       who: 'contacts',
-      text: `Caravan tells ${who} that you missed a check-in, with your plan for today and where you are staying.`,
+      text: `Caravan emails ${who} that you missed a check-in, with your plan for today and where you are staying.`,
     },
   ]
 }

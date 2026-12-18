@@ -15,6 +15,9 @@ import { formatShortDate } from '../../lib/dates'
   walk, a shared taxi, a communal dinner) rather than a dating-style
   "find a buddy" profile, which raises safety questions we are not ready for.
 
+  Decided by Utkarsh on Dec 18: Meet people stays as plans run by hostels and
+  guides. No traveller-to-traveller meetups for now.
+
   At the bottom: invite a friend. This is the bridge between the two kinds of
   trip. The moment you invite someone, this trip becomes a group trip and you
   are its admin (ADR-0020, ADR-0021). Nothing is copied or moved.
@@ -40,7 +43,7 @@ export function SoloMeet() {
       <div>
         <h1 className="font-display text-3xl font-bold">Meet people</h1>
         <p className="mt-1 text-slate-600 dark:text-slate-300">
-          Small plans you can join, in public places. Only first names are shared, never phone numbers.
+          Small plans you can join, run by hostels and guides, in public places. Only first names are shared, never phone numbers.
         </p>
       </div>
 

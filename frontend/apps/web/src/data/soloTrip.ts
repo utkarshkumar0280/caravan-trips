@@ -22,8 +22,8 @@ export const soloTripSeed: SoloTripData = {
   dailyBudget: rs(3000),
 
   contacts: [
-    { id: 'c-mom', name: 'Mom', relation: 'Family', channel: 'whatsapp', seesPlan: true },
-    { id: 'c-ankit', name: 'Ankit', relation: 'Friend', channel: 'sms', seesPlan: true },
+    { id: 'c-mom', name: 'Mom', relation: 'Family', email: 'mom@example.com', seesPlan: true },
+    { id: 'c-ankit', name: 'Ankit', relation: 'Friend', email: 'ankit@example.com', seesPlan: true },
   ],
 
   checkIns: [

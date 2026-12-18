@@ -9,8 +9,9 @@ import { PublicShell } from './PublicShell'
 /*
   Where "A solo trip" leads. Same two doors as the group side:
 
-  1. New here: account sign-up is not built yet (onboarding comes later), but
-     you can already walk through the solo setup questions.
+  1. New here: a real solo trip needs an account (decided Dec 18), so the
+     plan, contacts and email alerts are saved. Sign-up comes with onboarding;
+     until then the setup questions can be tried without saving.
   2. Try the solo demo: five days in Rishikesh, so every solo screen has
      something real-looking to show.
 */
@@ -40,16 +41,16 @@ export function SoloStart() {
           <UserPlus size={24} className="text-alpine-600 dark:text-alpine-300" />
           <h2 className="mt-3 text-lg font-semibold">Plan a new solo trip</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            A few quick questions: where, when, your pace, where you like to sleep, your budget, and who
-            should know you are safe. Accounts come with onboarding, so for now your answers stay in
-            this tab.
+            You need an account to plan a real solo trip, so your plan and contacts are saved and
+            check-in alerts can be emailed. Sign-up comes with onboarding. Until then you can try the
+            few setup questions without saving anything.
           </p>
           <div className="flex-1" />
-          <Button variant="primary" className="mt-6 self-start" onClick={() => navigate('/solo/setup')}>
-            Start the solo setup
-          </Button>
-          <Button variant="ghost" className="mt-2 self-start" disabled>
+          <Button variant="primary" className="mt-6 self-start" disabled>
             Create an account (coming with onboarding)
+          </Button>
+          <Button variant="ghost" className="mt-2 self-start" onClick={() => navigate('/solo/setup')}>
+            Try the setup without an account
           </Button>
         </Card>
 
