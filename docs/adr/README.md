@@ -12,6 +12,8 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0004](0004-java-21-and-spring-boot-4.md) | Java 21 and Spring Boot 4, a modular monolith | Superseded by 0018 |
 | [0005](0005-react-vite-pwa.md) | Keep the React and Vite web app, as a PWA | Proposed, built |
 | [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Proposed, built |
+| [0020](0020-trip-roles-admin-and-crew.md) | Trip roles: admin and crew, like a WhatsApp group | Proposed, built in the web app |
+| [0021](0021-solo-and-group-trips-share-one-model.md) | Solo and group trips share one trip model | Proposed, prototype in the web app |
 | [0019](0019-ai-integration-rag-tools-local-model.md) | How AI works: a local model, RAG for words, tools for numbers, proposals a person confirms | Proposed, not built |
 
 "Proposed, built" means the code in this repo follows the ADR but the ADR

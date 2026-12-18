@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "trip": {
+    "kind": "group",
     "name": "The Himalayan",
     "tagline": "Parvati Valley & Manali, winter 2026",
     "startDate": "2026-12-21",

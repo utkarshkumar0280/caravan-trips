@@ -28,7 +28,8 @@ export function Start() {
   return (
     <PublicShell>
       <Link
-        to="/welcome"
+        to="/start"
+        state={location.state}
         className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-alpine-800 dark:text-slate-400 dark:hover:text-white"
       >
         <ArrowLeft size={15} />
