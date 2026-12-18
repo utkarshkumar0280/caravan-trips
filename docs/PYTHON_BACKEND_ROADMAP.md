@@ -91,6 +91,9 @@ already enforces this for the first three and grows with each new package.
 
 ## Phase 5: the AI foundation (`caravan.ai`)
 
+The full AI design for phases 5 to 8 (models, RAG, tools, proposals, evals,
+tracing) is in [ADR-0019](adr/0019-ai-integration-rag-tools-local-model.md).
+
 This is the part that made us pick Python. Nothing user-facing yet: the
 plumbing every AI feature will stand on.
 

@@ -14,9 +14,12 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Proposed, built |
 | [0020](0020-trip-roles-admin-and-crew.md) | Trip roles: admin and crew, like a WhatsApp group | Proposed, built in the web app |
 | [0021](0021-solo-and-group-trips-share-one-model.md) | Solo and group trips share one trip model | Proposed, prototype in the web app |
+| [0019](0019-ai-integration-rag-tools-local-model.md) | How AI works: a local model, RAG for words, tools for numbers, proposals a person confirms | Proposed, not built |
 
 "Proposed, built" means the code in this repo follows the ADR but the ADR
 still needs Utkarsh's sign-off. If it changes, the code changes with it.
+"Proposed, not built" means it is a plan for the team to discuss; no code
+follows it yet.
 
 Numbers 0006 to 0017 are kept for the other ADRs proposed in the founding
 architecture, so the new backend ADR is 0018.
