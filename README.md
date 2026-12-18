@@ -55,10 +55,18 @@ http://localhost:8080/docs. Vite forwards `/api` to the API on port 8080.
 Leave out `VITE_API_BASE_URL` to run the web app with no server at all; it
 keeps everything on the device.
 
-The web app opens signed out, on the Get started page. Press **Get started**,
-then **Continue as** one of the four friends to explore the demo trip. This is
-a pretend sign-in that lasts while the tab is open; the menu at the top right
-switches person or signs out. Real accounts come with onboarding.
+The web app opens signed out, on the Get started page. Press **Get started**
+and it asks whether you are planning a solo trip or a group trip.
+
+- **A group trip:** press **Continue as** one of the four friends to explore
+  the demo trip. This is a pretend sign-in that lasts while the tab is open;
+  the menu at the top right switches person or signs out.
+- **A solo trip:** press **Open the solo demo** to explore a pretend solo trip
+  to Rishikesh: safety check-ins, a budget for one, arrival plans and people to
+  meet. Its data lives in memory and resets when you reload. See
+  [docs/SOLO_AND_GROUP_TRAVEL.md](docs/SOLO_AND_GROUP_TRAVEL.md) for why.
+
+Real accounts come with onboarding.
 
 ### Try the API
 
