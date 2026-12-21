@@ -14,12 +14,18 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Accepted, built |
 | [0020](0020-trip-roles-admin-and-crew.md) | Trip roles: admin and crew, like a WhatsApp group | Accepted, built in the web app |
 | [0019](0019-ai-integration-rag-tools-local-model.md) | How AI works: a local model, RAG for words, tools for numbers, proposals a person confirms | Accepted, not built |
+| 0021 | Solo and group trips share one trip model ("a solo trip is a group of one") | Proposed, in PR 8 (still open). Not in `main` yet |
+| [0022](0022-sign-in-with-a-single-use-emailed-link.md) | Sign in with a single-use emailed link, no passwords | Proposed, built on Utkarsh's laptop (not in git yet) |
+| [0023](0023-onboarding-forks-on-solo-or-group.md) | Onboarding forks on solo or group; the money agreement is part of creating a group trip | Proposed, built on Utkarsh's laptop (not in git yet) |
 
 "Accepted" means Utkarsh signed it off (he accepted every ADR above on
 Dec 18 2026, once their PRs were merged). "Accepted, built" means the code in
 this repo follows it; if the ADR changes, the code changes with it.
 "Accepted, not built" means it is the agreed plan, but no code follows it yet.
 "Proposed" means a plan for the team to discuss, not yet signed off.
+"Built on Utkarsh's laptop" means he built it in his own copy of the web app
+(Dec 18 to 21), but that copy is not under git yet, so the code is not in
+this repository.
 
 Numbers 0006 to 0017 are kept for the other ADRs proposed in the founding
 architecture, so the new backend ADR is 0018.

@@ -83,6 +83,16 @@ brings real sign-in:
   never leave a trip with none. The web app hides the
   buttons, but only the server can really enforce the rule.
 
+## Update, Dec 21 2026 (Utkarsh's own build, not in this repository yet)
+- Every "are you sure?" on the Crew page now uses the shared `ConfirmDialog`:
+  a real dialog that traps focus, cancels on Escape and gives focus back to
+  the button that opened it. It replaced an inline panel that had neither,
+  which DESIGN.md section 10 rule 9 requires.
+- Creating a group trip (`/trips/new`, ADR-0023) follows rules 1 and 2: the
+  creator is admin, and everyone added there joins as crew.
+- "Copy invite link" exists, but the page that accepts an invite
+  (`/join/:code`) does not, because how someone joins is still open (above).
+
 ## Consequences
 - The rules are a handful of small functions with tests, so they are easy to read and
   easy to port.

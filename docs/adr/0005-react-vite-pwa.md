@@ -22,3 +22,17 @@ in another framework would cost weeks and teach less than building on it.
 
 ## What would change it
 Search engine traffic that needs server rendering.
+
+## Update, Dec 21 2026: every route path in one file
+Utkarsh added `frontend/apps/web/src/routes.ts` on his laptop (not in this
+repository yet). It holds every path in the app, with a `day(dayId)` helper
+for itinerary days and a `routePath` that drops the leading slash for
+`<Route path>`. About ten files that typed paths by hand now import them from
+there. Why: when trips get their own pages under `/trips/:tripId/...`, the
+change happens in one file instead of a hunt through the code. Rule from now
+on: never type a route path as a string in a component; import it from
+`routes.ts`.
+
+Also: the web app needs Node 22.12 or newer (`engines` in
+`frontend/package.json`). On a machine whose default Node is older, run
+`nvm use 22` in each terminal first.
