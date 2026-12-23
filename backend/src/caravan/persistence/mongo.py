@@ -32,6 +32,8 @@ PLANS = "plans"
 BOOKINGS = "bookings"
 CHECKLIST = "checklist"
 COMMENTS = "comments"
+CHECK_INS = "checkIns"
+JOBS = "jobs"
 
 
 def connect(uri: str) -> AsyncMongoClient[dict[str, Any]]:
@@ -63,7 +65,10 @@ async def ensure_indexes(db: Database) -> None:
         partialFilterExpression={"joinLink.code": {"$exists": True}},
         name="join_code_unique",
     )
-    for name in (EXPENSES, SETTLEMENTS, PLANS, BOOKINGS, CHECKLIST, COMMENTS):
+    # A safety contact opens their link, or looks up whom they look out for (ADR-0010).
+    await trips.create_index([("members.personal.contacts.code", ASCENDING)], name="contact_code")
+    await trips.create_index([("members.personal.contacts.accountId", ASCENDING)], name="contact_account")
+    for name in (EXPENSES, SETTLEMENTS, PLANS, BOOKINGS, CHECKLIST, COMMENTS, CHECK_INS):
         # The guard against duplicates: one idempotency key, one item, per trip.
         await db[name].create_index(
             [("tripId", ASCENDING), ("idempotencyKey", ASCENDING)],
@@ -107,6 +112,15 @@ class TripRepository:
     async def find_by_join_code(self, code: str) -> TripDocument | None:
         doc = await self._trips.find_one({"joinLink.code": code})
         return TripDocument.from_bson(doc) if doc else None
+
+    async def find_by_contact_code(self, code: str) -> TripDocument | None:
+        doc = await self._trips.find_one({"members.personal.contacts.code": code})
+        return TripDocument.from_bson(doc) if doc else None
+
+    async def find_by_contact(self, account_id: str) -> list[TripDocument]:
+        """Trips where someone chose this person as their safety contact, and they said yes."""
+        cursor = self._trips.find({"members.personal.contacts.accountId": account_id})
+        return [TripDocument.from_bson(doc) async for doc in cursor.sort([("startDate", ASCENDING)])]
 
     async def save(self, trip: TripDocument) -> bool:
         """Save the parts that can change, but only if nobody changed the trip since it was read.

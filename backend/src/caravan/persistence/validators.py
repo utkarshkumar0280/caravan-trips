@@ -18,6 +18,7 @@ from pymongo.errors import CollectionInvalid
 
 from caravan.persistence.mongo import (
     BOOKINGS,
+    CHECK_INS,
     CHECKLIST,
     COMMENTS,
     EXPENSES,
@@ -138,6 +139,7 @@ VALIDATORS: dict[str, Schema] = {
             "ticks": {"bsonType": "object", "additionalProperties": WHEN},
         }
     ),
+    CHECK_INS: _needs({**LABEL, "addedBy": TEXT, "date": WHEN, "due": WHEN, "zone": TEXT, "label": TEXT}),
     COMMENTS: _needs(
         {
             **LABEL,

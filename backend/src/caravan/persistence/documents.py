@@ -92,12 +92,44 @@ def split_from_bson(doc: Mapping[str, Any]) -> SplitRule:
 
 @dataclass(frozen=True, slots=True)
 class ContactDocument:
-    """Someone to email if this traveller goes quiet. Alerts need a Caravan account (ADR-0023)."""
+    """Someone to email if this traveller goes quiet.
+
+    They must say yes first, with a Caravan account (ADR-0010). ``code`` is in the link the
+    traveller sends them. Once they said yes, ``account_id`` and ``account_email`` are theirs,
+    and that address, the one we know works, is where alerts go.
+    """
 
     name: str
     email: str
     relation: str = ""
     sees_plan: bool = True
+    code: str = ""
+    account_id: str | None = None
+    account_email: str | None = None
+
+    def to_bson(self) -> Bson:
+        doc: Bson = {
+            "name": self.name,
+            "email": self.email,
+            "relation": self.relation,
+            "seesPlan": self.sees_plan,
+            "code": self.code,
+        }
+        if self.account_id is not None and self.account_email is not None:
+            doc |= {"accountId": self.account_id, "accountEmail": self.account_email}
+        return doc
+
+    @staticmethod
+    def from_bson(doc: Mapping[str, Any]) -> "ContactDocument":
+        return ContactDocument(
+            name=doc["name"],
+            email=doc["email"],
+            relation=doc["relation"],
+            sees_plan=doc["seesPlan"],
+            code=doc["code"],
+            account_id=doc.get("accountId"),
+            account_email=doc.get("accountEmail"),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,12 +154,7 @@ class PersonalDocument:
     contacts: tuple[ContactDocument, ...] = ()
 
     def to_bson(self) -> Bson:
-        doc: Bson = {
-            "contacts": [
-                {"name": c.name, "email": c.email, "relation": c.relation, "seesPlan": c.sees_plan}
-                for c in self.contacts
-            ]
-        }
+        doc: Bson = {"contacts": [c.to_bson() for c in self.contacts]}
         if self.style is not None:
             doc["style"] = {
                 "pace": self.style.pace,
@@ -147,9 +174,7 @@ class PersonalDocument:
             if style
             else None,
             check_in=doc.get("checkIn"),
-            contacts=tuple(
-                ContactDocument(c["name"], c["email"], c["relation"], c["seesPlan"]) for c in doc["contacts"]
-            ),
+            contacts=tuple(ContactDocument.from_bson(c) for c in doc["contacts"]),
         )
 
 
