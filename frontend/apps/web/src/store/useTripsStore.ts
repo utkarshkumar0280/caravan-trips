@@ -226,8 +226,8 @@ export function connectTrips(next: TripsServer): () => void {
     if (now.account?.email !== before.account?.email || now.checking !== before.checking)
       void refreshTrips()
   })
-  // A friend may have joined while this tab was in the background. Live updates
-  // (step 9 of the build plan) will make this instant.
+  // A friend may have joined while this tab was in the background. Inside a trip,
+  // live updates tell us at once (`useLiveTrip`).
   const refresh = () => void refreshTrips()
   globalThis.addEventListener?.('online', refresh)
   globalThis.addEventListener?.('focus', refresh)

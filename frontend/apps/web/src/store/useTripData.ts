@@ -73,7 +73,8 @@ export type Answer =
   | { is: 'later' }
 
 export interface TripDataServer {
-  load(tripId: string): Promise<Lists>
+  /** Only these lists, so a friend's new plan does not fetch every expense again. */
+  load(tripId: string, kinds: readonly Kind[]): Promise<Partial<Lists>>
   send(change: AnyChange): Promise<Answer>
 }
 
@@ -95,6 +96,7 @@ const NOTHING: Lists = {
   comments: [],
   checkIns: [],
 }
+export const ALL_KINDS = Object.keys(NOTHING) as Kind[]
 
 export const useTripData = create<TripDataState>()(
   persist((): TripDataState => ({ books: {}, loaded: {}, stalled: false }), {
@@ -305,8 +307,34 @@ function talksAbout(change: AnyChange, key: string, id: string): AnyChange {
   return { ...change, item: { ...change.item, targetId: id } }
 }
 
-/** Ask the server for one trip's things. With no signal, the copy we have stays. */
-export async function loadTripData(tripId: string): Promise<void> {
+const wanted = new Map<string, Set<Kind>>()
+const loading = new Map<string, Promise<void>>()
+
+/**
+ * Ask the server for one trip's things. With no signal, the copy we have stays.
+ *
+ * One round at a time for each trip. Asking again meanwhile adds one more round, so
+ * ten quick changes by a friend cost two, and a slow old answer never lands on top of
+ * a newer one.
+ */
+export function loadTripData(tripId: string, kinds: readonly Kind[] = ALL_KINDS): Promise<void> {
+  wanted.set(tripId, new Set([...(wanted.get(tripId) ?? []), ...kinds]))
+  const running = loading.get(tripId)
+  if (running) return running
+  const rounds = async () => {
+    for (let next = wanted.get(tripId); next; next = wanted.get(tripId)) {
+      wanted.delete(tripId)
+      await loadOnce(tripId, [...next])
+    }
+  }
+  const round = rounds().finally(() => {
+    if (loading.get(tripId) === round) loading.delete(tripId)
+  })
+  loading.set(tripId, round)
+  return round
+}
+
+async function loadOnce(tripId: string, kinds: readonly Kind[]): Promise<void> {
   const owner = me()
   const from = server
   if (!owner || !from) return
@@ -318,10 +346,12 @@ export async function loadTripData(tripId: string): Promise<void> {
   for (let again = 0; again < 5; again += 1) {
     const before = changes
     try {
-      const lists = await from.load(tripId)
+      const lists = await from.load(tripId, kinds)
       if (server !== from || me() !== owner) return
       if (changes !== before) continue // something was saved meanwhile, so this list is old
-      edit(owner, (book) => ({ trips: { ...book.trips, [tripId]: lists } }))
+      edit(owner, (book) => ({
+        trips: { ...book.trips, [tripId]: { ...listsOf(book, tripId), ...lists } },
+      }))
       return say('ready')
     } catch {
       return say('offline')
@@ -332,6 +362,7 @@ export async function loadTripData(tripId: string): Promise<void> {
 /** Let the server own what is inside the trips. Returns "disconnect". */
 export function connectTripData(next: TripDataServer): () => void {
   server = next
+  loading.clear()
   const wake = () => {
     nudged = true
     void sendPile().then(() => {

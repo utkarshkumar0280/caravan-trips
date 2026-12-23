@@ -5,6 +5,7 @@ Set ``MONGODB_URI_FOR_TESTS`` to point at a MongoDB you already run instead.
 
 import os
 import re
+import time
 from collections.abc import Callable, Iterator
 from typing import Any
 
@@ -27,11 +28,27 @@ def mongodb_uri() -> Iterator[str]:
     if existing:
         yield existing
         return
-    from testcontainers.community.mongodb import MongoDbContainer
+    from testcontainers.core.container import DockerContainer
 
-    with MongoDbContainer("mongo:8.0") as mongo:
-        # The test database is ours alone; the container is thrown away afterwards.
-        yield mongo.get_connection_url().rstrip("/") + "/caravan_test?authSource=admin"
+    # A replica set of one, like in Docker Compose. Change streams need it (ADR-0011).
+    # The test database is ours alone; the container is thrown away afterwards.
+    mongo = DockerContainer("mongo:8.0").with_exposed_ports(27017).with_command("--replSet rs0 --bind_ip_all")
+    with mongo:
+        host = f"{mongo.get_container_host_ip()}:{mongo.get_exposed_port(27017)}"
+        uri = f"mongodb://{host}/caravan_test?directConnection=true"
+        _start_replica_set(uri)
+        yield uri
+
+
+def _start_replica_set(uri: str) -> None:
+    with MongoClient[dict[str, Any]](uri, serverSelectionTimeoutMS=60_000) as client:
+        members = [{"_id": 0, "host": "localhost:27017"}]
+        client.admin.command("replSetInitiate", {"_id": "rs0", "members": members})
+        for _ in range(300):
+            if client.admin.command("hello")["isWritablePrimary"]:
+                return
+            time.sleep(0.1)
+    raise RuntimeError("The test database did not become a replica set")
 
 
 @pytest.fixture(scope="session")

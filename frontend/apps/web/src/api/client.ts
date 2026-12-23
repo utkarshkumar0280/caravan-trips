@@ -52,6 +52,9 @@ function fill(path: string, params: Record<string, string> = {}): string {
   })
 }
 
+/** A free server that slept needs about a minute to wake up. After this it is a dead line. */
+const TOO_LONG_MS = 90_000
+
 /** With no connection, `fetch` itself throws. That is not an ApiProblem, so callers can tell. */
 export function createApi(
   baseUrl: string,
@@ -67,7 +70,12 @@ export function createApi(
         method,
         credentials: 'same-origin',
         headers,
+        signal: AbortSignal.timeout(TOO_LONG_MS),
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      }).catch((error: unknown) => {
+        // To everyone who asks, a line that went dead is the same as no signal.
+        const gaveUp = error instanceof DOMException && error.name === 'TimeoutError'
+        throw gaveUp ? new TypeError('No answer in time') : error
       }),
     )
     if (response.status === 204) return undefined as Answer

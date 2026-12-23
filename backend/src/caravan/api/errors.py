@@ -26,6 +26,7 @@ from caravan.services.errors import (
     JoinLinkNotValid,
     NotAllowed,
     NotSignedIn,
+    TooManyScreens,
     TripIsBusy,
     TripNotFound,
 )
@@ -64,6 +65,10 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(NotAllowed)
     async def not_allowed(request: Request, e: NotAllowed) -> JSONResponse:
         return problem(request, 403, "You cannot do this", str(e))
+
+    @app.exception_handler(TooManyScreens)
+    async def too_many_screens(request: Request, e: TooManyScreens) -> JSONResponse:
+        return problem(request, 429, "Too many screens", str(e))
 
     @app.exception_handler(TripIsBusy)
     async def trip_is_busy(request: Request, e: TripIsBusy) -> JSONResponse:

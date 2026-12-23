@@ -34,6 +34,8 @@ CHECKLIST = "checklist"
 COMMENTS = "comments"
 CHECK_INS = "checkIns"
 JOBS = "jobs"
+IN_A_TRIP = (EXPENSES, SETTLEMENTS, PLANS, BOOKINGS, CHECKLIST, COMMENTS, CHECK_INS)
+"""Everything that has a ``tripId``."""
 
 
 def connect(uri: str) -> AsyncMongoClient[dict[str, Any]]:
@@ -68,7 +70,7 @@ async def ensure_indexes(db: Database) -> None:
     # A safety contact opens their link, or looks up whom they look out for (ADR-0010).
     await trips.create_index([("members.personal.contacts.code", ASCENDING)], name="contact_code")
     await trips.create_index([("members.personal.contacts.accountId", ASCENDING)], name="contact_account")
-    for name in (EXPENSES, SETTLEMENTS, PLANS, BOOKINGS, CHECKLIST, COMMENTS, CHECK_INS):
+    for name in IN_A_TRIP:
         # The guard against duplicates: one idempotency key, one item, per trip.
         await db[name].create_index(
             [("tripId", ASCENDING), ("idempotencyKey", ASCENDING)],

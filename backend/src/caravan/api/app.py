@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from caravan.api import auth, contract, crew, errors, expenses, joining, planning, safety, trips
+from caravan.api import auth, contract, crew, errors, expenses, joining, live, planning, safety, trips
 from caravan.api.demo import DEMO_TRIP_ID, seed_if_missing
 from caravan.api.origin import check_origin
 from caravan.api.settings import Settings
@@ -23,10 +23,13 @@ from caravan.persistence.accounts import (
     ThrottleRepository,
     ensure_account_indexes,
 )
+from caravan.persistence.changes import ChangeFeed
 from caravan.persistence.check_ins import CheckInRepository, ensure_check_in_indexes
 from caravan.persistence.jobs import JobRepository, ensure_job_indexes
 from caravan.persistence.migrations import migrate
 from caravan.persistence.mongo import (
+    IN_A_TRIP,
+    TRIPS,
     BookingRepository,
     ChecklistRepository,
     CommentRepository,
@@ -44,6 +47,7 @@ from caravan.services.accounts import AccountService
 from caravan.services.clockwork import Clockwork
 from caravan.services.expenses import ExpenseService
 from caravan.services.joining import JoinService
+from caravan.services.live import LiveUpdates
 from caravan.services.mail import Mail
 from caravan.services.planning import BookingService, ChecklistService, CommentService, PlanService
 from caravan.services.safety import CheckInService, ContactService
@@ -104,19 +108,22 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
             mail=postman,
             web_url=settings.caravan_web_url,
         )
-        ticking = None
+        app.state.live_updates = LiveUpdates(ChangeFeed(db, [TRIPS, *IN_A_TRIP]))
+        # What goes on by itself, next to answering people.
+        background = [asyncio.create_task(app.state.live_updates.run_forever())]
         if settings.caravan_clock_seconds > 0:
-            ticking = asyncio.create_task(app.state.clockwork.run_forever(settings.caravan_clock_seconds))
+            ticking = app.state.clockwork.run_forever(settings.caravan_clock_seconds)
+            background.append(asyncio.create_task(ticking))
         yield
-        if ticking is not None:
-            ticking.cancel()
+        for task in background:
+            task.cancel()
             with suppress(asyncio.CancelledError):
-                await ticking
+                await task
         await client.close()
 
     app = FastAPI(
         title="Caravan Trips API",
-        version="0.7.0",
+        version="0.8.0",
         lifespan=lifespan,
         dependencies=[Depends(check_origin)],  # every route, so a new one cannot forget it
     )
@@ -129,6 +136,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
     app.include_router(planning.router)
     app.include_router(safety.router)
     app.include_router(crew.router)
+    app.include_router(live.router)
     app.include_router(joining.router)
 
     @app.get("/health", tags=["health"])

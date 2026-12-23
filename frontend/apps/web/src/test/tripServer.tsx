@@ -7,6 +7,7 @@ import { apiSignIn } from '../sync/signInServer'
 import { apiTripData } from '../sync/tripDataServer'
 import { apiTrips } from '../sync/tripsServer'
 import { connectSignIn, useAuthStore } from '../store/useAuthStore'
+import { connectLive } from '../store/useLiveTrip'
 import { connectTripData, useTripData } from '../store/useTripData'
 import { connectTrips, useTripsStore } from '../store/useTripsStore'
 
@@ -92,6 +93,11 @@ export const world = {
   /** The key of every change that came in. */
   keys: [] as string[],
   shelf: {} as Shelf,
+  /** Every request, in order. */
+  asks: [] as string[],
+  /** Someone took you out of the group trip. */
+  removed: false,
+  group: {} as Partial<Schemas['TripResponse']>,
   /** What is different about the solo trip. */
   solo: {} as Partial<Schemas['TripResponse']>,
   lookingOutFor: [] as Schemas['LookingOutFor'][],
@@ -103,14 +109,40 @@ let disconnect: () => void
 const say = (body: unknown, status = 200) =>
   new Response(status === 204 ? null : JSON.stringify(body), { status })
 
+/** Every line the app opened, newest last. A test rings the bell itself. */
+export class FakeLine extends EventTarget {
+  static all: FakeLine[] = []
+  static open = (url: string) => new FakeLine(url) as unknown as EventSource
+  readyState = 1
+  readonly url: string
+  constructor(url: string) {
+    super()
+    this.url = url
+    FakeLine.all.push(this)
+  }
+  close() {
+    this.readyState = 2
+  }
+  say(event: 'look' | 'gone', what: string[] = []) {
+    act(() => void this.dispatchEvent(new MessageEvent(event, { data: JSON.stringify({ what }) })))
+  }
+  breaks(forGood: boolean) {
+    this.readyState = forGood ? 2 : 0
+    act(() => void this.dispatchEvent(new Event('error')))
+  }
+}
+/** The lines that are open now. */
+export const lines = () => FakeLine.all.filter((l) => l.readyState !== 2)
+
 export const server = (async (url: string, init: RequestInit) => {
   if (!world.signal) throw new TypeError('Failed to fetch')
   const { pathname: path, searchParams } = new URL(url, 'http://localhost')
   const body = init.body ? JSON.parse(init.body as string) : {}
   if (path === '/api/auth/me') return say(ME)
+  world.asks.push(`${init.method} ${path}`)
   if (path === '/api/trips')
     return say([
-      { ...group, you: world.you },
+      ...(world.removed ? [] : [{ ...group, ...world.group, you: world.you }]),
       { ...solo, ...world.solo },
     ])
   if (path === '/api/safety') return say(world.lookingOutFor)
@@ -173,6 +205,7 @@ function connect(to: typeof fetch) {
     connectSignIn(apiSignIn(api)),
     connectTrips(apiTrips(api)),
     connectTripData(apiTripData(api)),
+    connectLive('', FakeLine.open),
   ]
   disconnect = () => offs.reverse().forEach((off) => off())
 }
@@ -188,6 +221,10 @@ export function freshServer(shelf: Partial<Shelf> = {}) {
   world.you = 'm1'
   world.keys = []
   world.solo = {}
+  world.group = {}
+  world.asks = []
+  world.removed = false
+  FakeLine.all = []
   world.lookingOutFor = []
   world.shelf = {
     expenses: [],

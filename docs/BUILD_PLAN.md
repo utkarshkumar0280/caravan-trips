@@ -37,8 +37,8 @@ anyone's money.
 | 0007 | MongoDB rules: migrations, validators | Built | - |
 | 0008 | Identity and sign-in | Built. Its Keycloak idea is replaced by your emailed links (0022) | - |
 | 0009 | Free runtime | Built. It goes online when you open the accounts | 11 |
-| 0010 | Background jobs | Not built | 8 |
-| 0011 | Live updates | Not built | 9 |
+| 0010 | Background jobs | Built | 8 |
+| 0011 | Live updates | Built | 9 |
 | 0012 | No cache until we measure a need | Nothing to build | - |
 | 0013 | AI layer | Replaced by 0019 | 12 |
 | 0014 | MCP server | Not built | 13 |
@@ -84,7 +84,7 @@ changed. Each line is one or more pull requests.
 | 2, built | 7. Money on your own trips | Add, change, delete and settle, even with no signal | Optimistic locking, conflicts, database validation, offline queues | A look at the choices in the PR |
 | 3, built | 7. Days, bookings, checklists, comments | A whole trip that is yours, not the demo | Data modelling: when to embed, when to keep apart | A look at the choices in the PR |
 | 4, built | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
-| 5 | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
+| 5, built | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
 | 6 | 10. Monitoring | One request followed through the whole app | Traces, metrics, logs without private data | Nothing |
 | 7 | 12. AI | "Who still owes Vikas?" answered, and an expense made from a sentence | Tools, structured output, evaluation, then RAG | A free Gemini key for the hosted app |
 | 8 | 13. MCP server | Claude or Cursor can read your trip | The Model Context Protocol, scoped access | Nothing |
@@ -193,7 +193,7 @@ Two pull requests:
 - **Builds:** a friend adds an expense, your screen updates by itself.
 - **Tests:** drop the connection, reconnect, and miss nothing. A removed
   person's stream closes.
-- **Waits on:** step 7.
+- **Waits on:** step 7. Built.
 
 ### Step 10. Monitoring (ADR-0015)
 - **Builds:** follow one request through the whole app; logs that never hold

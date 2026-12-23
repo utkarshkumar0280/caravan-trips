@@ -164,14 +164,15 @@ function WhoAgreed({ trip, agreement }: { trip: SavedTrip; agreement: MoneyAgree
 function EditAgreement({ trip, onClose }: { trip: SavedTrip; onClose: () => void }) {
   const { change, busy, problem } = useTripChange()
   const [draft, setDraft] = useState(trip.agreement ? draftFrom(trip.agreement) : blankDraft)
+  // The version these numbers came from. If an admin saves another one meanwhile, the page
+  // behind this form follows, and saving here must still be a clash.
+  const [version] = useState(trip.agreement?.version ?? 0)
   const wrong = problemWith(draft, trip.endDate)
 
   const save = async (event: FormEvent) => {
     event.preventDefault()
     if (wrong || busy) return
-    const saved = await change((server) =>
-      server.setAgreement(trip.id, termsFrom(draft), trip.agreement?.version ?? 0),
-    )
+    const saved = await change((server) => server.setAgreement(trip.id, termsFrom(draft), version))
     if (saved) onClose()
   }
 

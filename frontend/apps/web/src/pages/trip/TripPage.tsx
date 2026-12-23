@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { Compass } from 'lucide-react'
 import { ButtonLink } from '../../components/ui/ButtonLink'
 import { EmptyState } from '../../components/ui/Card'
+import { useLiveTrip } from '../../store/useLiveTrip'
 import { useTrips, useTripsStore, type SavedTrip } from '../../store/useTripsStore'
 import { routes, soloPages } from '../../routes'
 import { PublicShell } from '../public/PublicShell'
@@ -99,6 +100,8 @@ function WithTrip({ children }: { children: (trip: SavedTrip) => React.ReactNode
   const { tripId } = useParams()
   const trip = useTrips().find((t) => t.id === tripId)
   const loading = useTripsStore((s) => s.status === 'loading')
+  // Every page of your own trip hears it when a friend changes something.
+  useLiveTrip(trip?.members ? trip.id : undefined)
 
   if (trip) return children(trip)
   return (

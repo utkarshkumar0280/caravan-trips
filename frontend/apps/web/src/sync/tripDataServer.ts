@@ -270,7 +270,6 @@ const ROUTES: { [K in Kind]: Route<K> } = {
     mark: { path: `${trip}/check-ins/{item_id}/ok` },
   },
 }
-const KINDS = Object.keys(ROUTES) as Kind[]
 
 /** One change on the wire. What a change sends differs from an "add" only in naming its version. */
 function bodyOf(change: AnyChange): object {
@@ -316,16 +315,16 @@ export function apiTripData(call: CallApi): TripDataServer {
   }
 
   return {
-    load: async (tripId) => {
+    load: async (tripId, kinds) => {
       const params = { trip_id: tripId }
       const lists = await Promise.all(
-        KINDS.map(async (kind) => {
+        kinds.map(async (kind) => {
           const { list, fromApi } = ROUTES[kind]
           const found = await call<never[]>('GET', list, undefined, { params })
           return [kind, found.map((item) => fromApi(item))]
         }),
       )
-      return Object.fromEntries(lists) as Lists
+      return Object.fromEntries(lists) as Partial<Lists>
     },
     send: async (change) => {
       try {

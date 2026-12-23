@@ -125,15 +125,15 @@ Use two windows: a normal one (you) and a private one (your friend).
       friend to sign in, and then come back to the invite.
 - [ ] Your friend joins, and ticks "I agree".
 - [ ] In your window, make your friend an admin, then remove them. In their
-      window the trip is gone.
+      window the trip is gone, without a click.
 - [ ] Open the old invite link again. It should not let them back in.
 
 **Money, and two people at once**
-- [ ] Open Expenses in both windows. Add a dinner in one, then click on the other
-      window. The dinner is there, and the balances match.
+- [ ] Put both windows side by side and open Expenses in both. Add a dinner in one. It shows
+      up in the other by itself, and the balances match.
 - [ ] Open the dinner in your friend's window, while they are crew. Edit and Delete are
-      not there, and it says who can change it. Make your friend an admin, click on their
-      window again, and the buttons appear.
+      not there, and it says who can change it. Make your friend an admin, and
+      the buttons appear in their window by themselves.
 - [ ] In both windows press Edit on that dinner and type a different amount. Save
       one, then the other. The second one should ask you: keep mine, or the other one?
 - [ ] Tick "Only I can see this" on a new expense. Your friend should not see it.
@@ -191,6 +191,5 @@ A screenshot is best. Then send it in the chat.
 
 ## What does not work yet
 
-Seeing a friend's change without clicking back into the window, notifications on your
-phone, and the AI. The order they arrive in is in
+Notifications on your phone, and the AI. The order they arrive in is in
 [the build plan](BUILD_PLAN.md).
