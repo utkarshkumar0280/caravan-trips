@@ -21,6 +21,7 @@ from bson.int64 import Int64
 
 from caravan.domain.money import Money
 from caravan.domain.ordering import sorted_by_id
+from caravan.domain.roles import Role
 from caravan.domain.split import Equal, Exact, SplitRule, Weighted
 
 PAID = "paid"
@@ -78,17 +79,71 @@ def split_from_bson(doc: Mapping[str, Any]) -> SplitRule:
 
 @dataclass(frozen=True, slots=True)
 class MemberDocument:
-    """A traveller, embedded in the trip because the list is small and edited with it."""
+    """A traveller, embedded in the trip because the list is small and edited with it.
+
+    ``account_id`` links the traveller to the person who signs in. The demo's four
+    friends have none. ``removed`` people stay in the list, so old expenses still
+    add up (ADR-0020).
+    """
 
     id: str
     name: str
+    role: Role = "crew"
+    account_id: str | None = None
+    removed: bool = False
+
+    def to_bson(self) -> Bson:
+        doc: Bson = {"id": self.id, "name": self.name, "role": self.role, "removed": self.removed}
+        if self.account_id is not None:
+            doc["accountId"] = self.account_id
+        return doc
+
+    @staticmethod
+    def from_bson(doc: Mapping[str, Any]) -> "MemberDocument":
+        return MemberDocument(
+            id=doc["id"],
+            name=doc["name"],
+            role=doc.get("role", "crew"),
+            account_id=doc.get("accountId"),
+            removed=bool(doc.get("removed", False)),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class InviteDocument:
+    """Someone an admin asked along who has not joined yet. They have no share in the money."""
+
+    id: str
+    name: str
+    invited_by: str
+    invited_at: datetime
+
+    def to_bson(self) -> Bson:
+        return {"id": self.id, "name": self.name, "invitedBy": self.invited_by, "invitedAt": self.invited_at}
+
+    @staticmethod
+    def from_bson(doc: Mapping[str, Any]) -> "InviteDocument":
+        return InviteDocument(doc["id"], doc["name"], doc["invitedBy"], doc["invitedAt"])
+
+
+@dataclass(frozen=True, slots=True)
+class CreationKey:
+    """Which request made this trip, so a retry finds it instead of making a second one (ADR-0003)."""
+
+    account_id: str
+    key: str
+    request_hash: str
 
 
 @dataclass(frozen=True, slots=True)
 class TripDocument:
-    """A trip and its members. Step 2 (the data model) decides what else is embedded here."""
+    """A trip and its crew. Step 7 of the build plan adds days, bookings and checklists.
 
-    SCHEMA_VERSION = 1
+    ``version`` goes up by one with every change to the crew. A change says which
+    version it started from, so two admins acting at once cannot undo each other.
+    """
+
+    SCHEMA_VERSION = 2
 
     id: str
     name: str
@@ -96,32 +151,71 @@ class TripDocument:
     start_date: dt.date
     end_date: dt.date
     members: tuple[MemberDocument, ...]
+    created_by: str
+    destination: str | None = None
+    invites: tuple[InviteDocument, ...] = ()
+    created_from: CreationKey | None = None
+    version: int = 1
     schema_version: int = SCHEMA_VERSION
 
     def has_member(self, member_id: str) -> bool:
+        """Removed people count: an expense from before they left must still save."""
         return any(member.id == member_id for member in self.members)
 
+    def member_for(self, account_id: str) -> MemberDocument | None:
+        """The traveller this signed-in person is, unless they were removed."""
+        for member in self.members:
+            if member.account_id == account_id and not member.removed:
+                return member
+        return None
+
+    @property
+    def roles(self) -> dict[str, Role]:
+        return {member.id: member.role for member in self.members}
+
+    @property
+    def removed(self) -> frozenset[str]:
+        return frozenset(member.id for member in self.members if member.removed)
+
     def to_bson(self) -> Bson:
-        return {
+        doc: Bson = {
             "_id": self.id,
             "name": self.name,
             "homeCurrency": self.home_currency,
             "startDate": date_to_bson(self.start_date),
             "endDate": date_to_bson(self.end_date),
-            "members": [{"id": m.id, "name": m.name} for m in self.members],
+            "createdBy": self.created_by,
+            "members": [m.to_bson() for m in self.members],
+            "invites": [i.to_bson() for i in self.invites],
+            "version": self.version,
             "schemaVersion": self.schema_version,
         }
+        if self.destination is not None:
+            doc["destination"] = self.destination
+        if self.created_from is not None:
+            doc["createdFrom"] = {
+                "accountId": self.created_from.account_id,
+                "key": self.created_from.key,
+                "requestHash": self.created_from.request_hash,
+            }
+        return doc
 
     @staticmethod
     def from_bson(doc: Mapping[str, Any]) -> "TripDocument":
+        made = doc.get("createdFrom")
         return TripDocument(
             id=doc["_id"],
             name=doc["name"],
             home_currency=doc["homeCurrency"],
             start_date=date_from_bson(doc["startDate"]),
             end_date=date_from_bson(doc["endDate"]),
-            members=tuple(MemberDocument(m["id"], m["name"]) for m in doc["members"]),
-            schema_version=int(doc.get("schemaVersion", 1)),
+            members=tuple(MemberDocument.from_bson(m) for m in doc["members"]),
+            created_by=doc["createdBy"],
+            destination=doc.get("destination"),
+            invites=tuple(InviteDocument.from_bson(i) for i in doc.get("invites", ())),
+            created_from=CreationKey(made["accountId"], made["key"], made["requestHash"]) if made else None,
+            version=int(doc["version"]),
+            schema_version=int(doc["schemaVersion"]),
         )
 
 
@@ -157,6 +251,8 @@ class ExpenseDocument:
     split: SplitRule
     shares: Mapping[str, int] = field(hash=False)
     created_at: datetime
+    added_by: str | None = None
+    """The member who typed it in. ``None`` for a visitor to the demo and for older expenses."""
     schema_version: int = SCHEMA_VERSION
 
     def to_bson(self) -> Bson:
@@ -179,6 +275,8 @@ class ExpenseDocument:
         }
         if self.fx_rate is not None:
             doc["fxRate"] = self.fx_rate
+        if self.added_by is not None:
+            doc["addedBy"] = self.added_by
         return doc
 
     @staticmethod
@@ -199,5 +297,6 @@ class ExpenseDocument:
             split=split_from_bson(doc["split"]),
             shares=_ints(doc["shares"]),
             created_at=doc["createdAt"].astimezone(UTC),
+            added_by=doc.get("addedBy"),
             schema_version=int(doc.get("schemaVersion", 1)),
         )

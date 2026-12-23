@@ -1,0 +1,204 @@
+{
+  "description": "Who may do what in a trip's crew (ADR-0020). 'actor' is the person pressing the button, 'target' is the person it is about.",
+  "rule": "Only an admin may add, promote, demote, remove or add back. Nobody removes themselves. A trip always keeps at least one admin.",
+  "cases": [
+    {
+      "name": "The only admin looks at a crew member",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "crew",
+        "pranay": "crew"
+      },
+      "removed": [],
+      "actor": "utkarsh",
+      "target": "ankit",
+      "can": {
+        "addMembers": true,
+        "makeAdmin": true,
+        "removeAdmin": false,
+        "removeMember": true,
+        "addBack": false
+      }
+    },
+    {
+      "name": "The last admin cannot step down, and nobody removes themselves",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "crew",
+        "pranay": "crew"
+      },
+      "removed": [],
+      "actor": "utkarsh",
+      "target": "utkarsh",
+      "can": {
+        "addMembers": true,
+        "makeAdmin": false,
+        "removeAdmin": false,
+        "removeMember": false,
+        "addBack": false
+      }
+    },
+    {
+      "name": "With a second admin, the first may step down",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "admin",
+        "pranay": "crew"
+      },
+      "removed": [],
+      "actor": "utkarsh",
+      "target": "utkarsh",
+      "can": {
+        "addMembers": true,
+        "makeAdmin": false,
+        "removeAdmin": true,
+        "removeMember": false,
+        "addBack": false
+      }
+    },
+    {
+      "name": "An admin may demote or remove another admin, even the creator",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "admin",
+        "pranay": "crew"
+      },
+      "removed": [],
+      "actor": "ankit",
+      "target": "utkarsh",
+      "can": {
+        "addMembers": true,
+        "makeAdmin": false,
+        "removeAdmin": true,
+        "removeMember": true,
+        "addBack": false
+      }
+    },
+    {
+      "name": "Crew can do nothing to other crew",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "crew",
+        "pranay": "crew"
+      },
+      "removed": [],
+      "actor": "ankit",
+      "target": "pranay",
+      "can": {
+        "addMembers": false,
+        "makeAdmin": false,
+        "removeAdmin": false,
+        "removeMember": false,
+        "addBack": false
+      }
+    },
+    {
+      "name": "Crew cannot make themselves an admin",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "crew",
+        "pranay": "crew"
+      },
+      "removed": [],
+      "actor": "ankit",
+      "target": "ankit",
+      "can": {
+        "addMembers": false,
+        "makeAdmin": false,
+        "removeAdmin": false,
+        "removeMember": false,
+        "addBack": false
+      }
+    },
+    {
+      "name": "Crew cannot touch an admin",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "admin",
+        "pranay": "crew"
+      },
+      "removed": [],
+      "actor": "pranay",
+      "target": "utkarsh",
+      "can": {
+        "addMembers": false,
+        "makeAdmin": false,
+        "removeAdmin": false,
+        "removeMember": false,
+        "addBack": false
+      }
+    },
+    {
+      "name": "A removed person can only be added back",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "crew",
+        "pranay": "crew"
+      },
+      "removed": [
+        "pranay"
+      ],
+      "actor": "utkarsh",
+      "target": "pranay",
+      "can": {
+        "addMembers": true,
+        "removeMember": false,
+        "addBack": true
+      }
+    },
+    {
+      "name": "Crew cannot add a removed person back",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "crew",
+        "pranay": "crew"
+      },
+      "removed": [
+        "pranay"
+      ],
+      "actor": "ankit",
+      "target": "pranay",
+      "can": {
+        "addMembers": false,
+        "removeMember": false,
+        "addBack": false
+      }
+    },
+    {
+      "name": "Nobody signed in can do nothing",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "admin",
+        "pranay": "crew"
+      },
+      "removed": [
+        "pranay"
+      ],
+      "actor": null,
+      "target": "pranay",
+      "can": {
+        "addMembers": false,
+        "removeMember": false,
+        "addBack": false
+      }
+    },
+    {
+      "name": "A stranger who is not in the trip can do nothing",
+      "roles": {
+        "utkarsh": "admin",
+        "ankit": "admin",
+        "pranay": "crew"
+      },
+      "removed": [],
+      "actor": "mallory",
+      "target": "ankit",
+      "can": {
+        "addMembers": false,
+        "makeAdmin": false,
+        "removeAdmin": false,
+        "removeMember": false,
+        "addBack": false
+      }
+    }
+  ]
+}

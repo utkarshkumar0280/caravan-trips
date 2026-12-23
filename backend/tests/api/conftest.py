@@ -5,9 +5,10 @@ Set ``MONGODB_URI_FOR_TESTS`` to point at a MongoDB you already run instead.
 
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any
 
+import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -62,6 +63,7 @@ def inbox() -> Inbox:
 def app(mongodb_uri: str, db: Database[dict[str, Any]], inbox: Inbox) -> FastAPI:
     for name in ("expenses", "accounts", "signInLinks", "sessions", "throttles"):
         db[name].delete_many({})
+    db["trips"].delete_many({"_id": {"$ne": "himalayan-2026"}})
     return create_app(Settings(mongodb_uri=mongodb_uri, caravan_demo_enabled=True), mail=inbox)
 
 
@@ -69,3 +71,27 @@ def app(mongodb_uri: str, db: Database[dict[str, Any]], inbox: Inbox) -> FastAPI
 def client(app: FastAPI) -> Iterator[TestClient]:
     with TestClient(app) as test_client:  # "with" runs start-up: indexes and the demo trip
         yield test_client
+
+
+class Person:
+    """Someone signed in. Several people can use the same running app in one test."""
+
+    def __init__(self, client: TestClient, inbox: Inbox, name: str) -> None:
+        self._client = client
+        client.post("/api/auth/links", json={"email": f"{name.lower()}@example.com", "name": name})
+        signed_in = client.post("/api/auth/session", json={"token": inbox.last_token()})
+        self.account_id: str = signed_in.json()["account"]["id"]
+        self._cookie = f"caravan_session={client.cookies['caravan_session']}"
+        client.cookies.clear()
+
+    def ask(self, method: str, path: str, **more: Any) -> httpx.Response:
+        headers = {"Cookie": self._cookie, **more.pop("headers", {})}
+        return self._client.request(method, path, headers=headers, **more)
+
+
+type SignIn = Callable[[str], Person]
+
+
+@pytest.fixture
+def sign_in(client: TestClient, inbox: Inbox) -> SignIn:
+    return lambda name: Person(client, inbox, name)

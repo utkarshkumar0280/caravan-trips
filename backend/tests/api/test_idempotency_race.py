@@ -11,9 +11,10 @@ from typing import Any
 
 from pymongo.database import Database
 
-from caravan.api.expenses import ExpenseService
-from caravan.api.schemas import CreateExpenseRequest
 from caravan.persistence.mongo import ExpenseRepository, TripRepository, connect, database_of, ensure_indexes
+from caravan.services.access import TripDoor
+from caravan.services.expenses import ExpenseService
+from caravan.services.schemas import CreateExpenseRequest
 
 REQUEST = CreateExpenseRequest.model_validate_json(
     """{"description": "Taxi", "category": "travel", "date": "2026-12-22", "status": "paid",
@@ -32,11 +33,10 @@ def test_ten_copies_at_once_save_one_expense(
         mongo = connect(mongodb_uri)
         database = database_of(mongo)
         await ensure_indexes(database)
-        service = ExpenseService(TripRepository(database), ExpenseRepository(database))
+        service = ExpenseService(ExpenseRepository(database))
+        visitor = await TripDoor(TripRepository(database), "himalayan-2026").open("himalayan-2026", None)
         try:
-            results = await asyncio.gather(
-                *(service.create("himalayan-2026", key, REQUEST) for _ in range(10))
-            )
+            results = await asyncio.gather(*(service.create(visitor, key, REQUEST) for _ in range(10)))
         finally:
             await mongo.close()
         assert len({r.expense.id for r in results}) == 1

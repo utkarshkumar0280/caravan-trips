@@ -20,8 +20,9 @@ DEMO_TRIP = TripDocument(
     home_currency="INR",
     start_date=date(2026, 12, 21),
     end_date=date(2026, 12, 28),
+    created_by="utkarsh",
     members=(
-        MemberDocument("utkarsh", "Utkarsh Kumar"),
+        MemberDocument("utkarsh", "Utkarsh Kumar", role="admin"),
         MemberDocument("ankit", "Ankit Kumar"),
         MemberDocument("aiiyan", "Aiiyan"),
         MemberDocument("pranay", "Pranay Verma"),

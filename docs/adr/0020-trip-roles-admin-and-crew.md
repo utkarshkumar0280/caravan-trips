@@ -1,7 +1,7 @@
 # ADR-0020: Trip roles, admin and crew (like a WhatsApp group)
 
 - Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 5). Built in the
-  web app, not yet in the backend.
+  web app, and in the backend since Dec 23. The two are not connected yet.
 - Code: `frontend/apps/web/src/lib/roles.ts` (the rules),
   `frontend/apps/web/src/components/crew/CrewRoles.tsx` (the screen)
 
@@ -64,24 +64,31 @@ lets them sign up and join.
 Answered on Dec 18: admins can remove people and take admin away (rule 4),
 and the creator can lose admin like anyone else.
 
-## The backend today
-The Python backend has no roles yet. A trip's members are only `{id, name}`
-(`caravan.persistence.documents.MemberDocument`), and the API has no sign-in,
-so it cannot tell who is asking. Adding roles there is not a small change, so
-this ADR does not change the backend. The proposal, for after onboarding
-brings real sign-in:
+## The backend (built on Dec 23 2026, step 4 of the build plan)
+Code: `caravan/domain/roles.py` (the rules), `caravan/services/trips.py`,
+`caravan/api/crew.py`.
 
-- Store `createdBy` on the trip and `role: "admin" | "crew"` on each member
-  (a numbered migration sets the creator to admin and everyone else to crew).
-- Copy `roles.ts` into `caravan.domain.roles` as plain functions, with the
-  same tests, so the web app and the server can never disagree.
-- `POST /api/trips/{id}/members`, `PUT` and `DELETE /api/trips/{id}/members/{memberId}/admin`,
-  and `DELETE /api/trips/{id}/members/{memberId}` check the caller is an admin
-  and answer 403 if not. Removing marks the member as removed instead of
-  deleting them, so the money still adds up. The last-admin check (rule 5)
-  runs inside the same database update, so two admins acting at once can
-  never leave a trip with none. The web app hides the
-  buttons, but only the server can really enforce the rule.
+| Address | What it does |
+| --- | --- |
+| `GET /api/trips`, `POST /api/trips` | Your trips; start one and become its admin |
+| `POST /api/trips/{id}/invites`, `DELETE .../invites/{inviteId}` | Ask someone along, or cancel it |
+| `PUT` and `DELETE /api/trips/{id}/members/{memberId}/admin` | Make admin, take admin away, step down |
+| `DELETE /api/trips/{id}/members/{memberId}` | Remove someone |
+| `POST /api/trips/{id}/members/{memberId}/add-back` | Bring them back, as crew |
+
+- **The same rules on both sides.** `test-vectors/roles.json` holds examples
+  with the right answers, and both the Python and the TypeScript tests must
+  match them.
+- **Two admins pressing at once.** Think of one notebook with a page number on
+  it. You read page 7, decide, and write "changes page 7". If someone turned the
+  page meanwhile, your change is refused, you read page 8, and every rule is
+  checked again. So two admins can never take admin from each other at the same
+  moment and leave nobody in charge.
+- **A removed person cannot be made an admin** until they are added back.
+  Otherwise the last real admin could step down and leave only someone who is
+  gone.
+- **Joining is not built.** An invite is only a name until Utkarsh picks how
+  people join (step 6).
 
 ## Update, Dec 21 2026 (Utkarsh's own build, in this repository since Dec 23)
 - Every "are you sure?" on the Crew page now uses the shared `ConfirmDialog`:

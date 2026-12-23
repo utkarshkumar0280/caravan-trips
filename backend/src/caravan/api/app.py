@@ -11,8 +11,8 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from caravan.api import auth, errors, expenses, trips
-from caravan.api.demo import seed_if_missing
+from caravan.api import auth, crew, errors, expenses, trips
+from caravan.api.demo import DEMO_TRIP_ID, seed_if_missing
 from caravan.api.origin import check_origin
 from caravan.api.settings import Settings
 from caravan.persistence.accounts import (
@@ -22,6 +22,7 @@ from caravan.persistence.accounts import (
     ThrottleRepository,
     ensure_account_indexes,
 )
+from caravan.persistence.migrations import migrate
 from caravan.persistence.mongo import (
     ExpenseRepository,
     TripRepository,
@@ -29,8 +30,11 @@ from caravan.persistence.mongo import (
     database_of,
     ensure_indexes,
 )
+from caravan.services.access import TripDoor
 from caravan.services.accounts import AccountService
+from caravan.services.expenses import ExpenseService
 from caravan.services.mail import Mail
+from caravan.services.trips import TripService
 
 
 def create_app(settings: Settings | None = None, mail: Mail | None = None) -> FastAPI:
@@ -39,16 +43,18 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        # Runs once at start: connect, make sure indexes exist, load the demo trip.
+        # Runs once at start: connect, update old data, make sure indexes exist, load the demo trip.
         client = connect(settings.mongodb_uri)
         db = database_of(client)
         trip_repo, expense_repo = TripRepository(db), ExpenseRepository(db)
+        await migrate(db)
         await ensure_indexes(db)
         await ensure_account_indexes(db)
         await seed_if_missing(trip_repo, settings.caravan_demo_enabled)
         app.state.db = db
-        app.state.trip_service = trips.TripService(trip_repo, expense_repo)
-        app.state.expense_service = expenses.ExpenseService(trip_repo, expense_repo)
+        app.state.trip_service = TripService(trip_repo, expense_repo)
+        app.state.trip_door = TripDoor(trip_repo, DEMO_TRIP_ID if settings.caravan_demo_enabled else None)
+        app.state.expense_service = ExpenseService(expense_repo)
         app.state.account_service = AccountService(
             AccountRepository(db),
             SignInLinkRepository(db),
@@ -71,6 +77,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
     app.include_router(auth.router)
     app.include_router(trips.router)
     app.include_router(expenses.router)
+    app.include_router(crew.router)
 
     @app.get("/health", tags=["health"])
     async def health(request: Request) -> JSONResponse:

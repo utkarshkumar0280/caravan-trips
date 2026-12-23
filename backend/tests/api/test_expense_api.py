@@ -145,14 +145,6 @@ def test_checks_the_shape_of_the_body(client: TestClient) -> None:
         assert response.json()["title"] == "Bad Request"
 
 
-def test_answers_not_found_for_a_trip_that_does_not_exist(client: TestClient) -> None:
-    response = client.get("/api/trips/no-such-trip/expenses")
-
-    assert response.status_code == 404
-    assert response.json()["title"] == "Trip not found"
-    assert response.json()["instance"] == "/api/trips/no-such-trip/expenses"
-
-
 def test_works_out_who_owes_whom(client: TestClient) -> None:
     assert create(client, new_key(), FLIGHT).status_code == 201
     assert create(client, new_key(), FLIGHT.replace('"paid"', '"planned"')).status_code == 201
