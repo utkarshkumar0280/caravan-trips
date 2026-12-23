@@ -1,9 +1,9 @@
 /**
  * Every path the app knows, in one place.
  *
- * Today a single trip lives at the top level (/expenses, /crew). Once there is
- * more than one real trip these move under /trips/:tripId/..., and this file is
- * the only place that has to change.
+ * Your own trips live under /trips/:tripId. The demo trip still lives at the top
+ * level (/expenses, /crew). Those pages move under /trips/:tripId/... when days,
+ * bookings and expenses are saved on the server (step 7 of docs/BUILD_PLAN.md).
  */
 export const routes = {
   // Open to everyone.
@@ -15,16 +15,19 @@ export const routes = {
   signIn: '/signin',
   checkEmail: '/signin/check-email',
   authCallback: '/auth/callback',
+  join: (code: string) => `/join/${code}`,
 
   // Needs an account.
   trips: '/trips',
   newTrip: '/trips/new',
+  trip: (tripId: string) => `/trips/${tripId}`,
+  agreement: (tripId: string) => `/trips/${tripId}/money-agreement`,
 
   // The solo trip. Open to everyone while it runs on the demo.
   solo: '/solo',
   soloSetup: '/solo/setup',
 
-  // The trip itself.
+  // The demo trip.
   overview: '/',
   itinerary: '/itinerary',
   day: (dayId: string) => `/itinerary/${dayId}`,

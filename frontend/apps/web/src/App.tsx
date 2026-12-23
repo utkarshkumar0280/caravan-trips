@@ -11,8 +11,10 @@ import { SignUp } from './pages/public/SignUp'
 import { SignIn } from './pages/public/SignIn'
 import { CheckEmail } from './pages/public/CheckEmail'
 import { AuthCallback } from './pages/public/AuthCallback'
+import { JoinTrip } from './pages/public/JoinTrip'
 import { MyTrips } from './pages/MyTrips'
 import { CreateTrip } from './pages/CreateTrip'
+import { TripAgreementPage, TripPage } from './pages/trip/TripPage'
 import { SoloSetup } from './pages/solo/SoloSetup'
 import { SoloToday } from './pages/solo/SoloToday'
 import { routePath, routes } from './routes'
@@ -34,12 +36,12 @@ const Expenses = lazy(() => import('./pages/Expenses').then((m) => ({ default: m
  * The basename follows Vite's `base`, so the app also works under a sub-path.
  *
  * Three kinds of pages. The welcome, start and sign-in pages are open to
- * everyone. /trips needs a real account, so it sits behind RequireAccount.
- * Everything else is a trip page behind RequireSignIn, which sends anyone who
- * is not signed in to /welcome (the Get started page).
+ * everyone. /trips needs a real account, so it sits behind RequireAccount, and
+ * your own trips open under it. Everything else is a page of the demo trip
+ * behind RequireSignIn, which sends anyone who is not signed in to /welcome
+ * (the Get started page).
  *
- * Every path comes from routes.ts, so moving the trip pages under
- * /trips/:tripId later is a change in one file.
+ * Every path comes from routes.ts.
  */
 export default function App() {
   return (
@@ -53,6 +55,7 @@ export default function App() {
         <Route path={routePath(routes.signIn)} element={<SignIn />} />
         <Route path={routePath(routes.checkEmail)} element={<CheckEmail />} />
         <Route path={routePath(routes.authCallback)} element={<AuthCallback />} />
+        <Route path={routePath(routes.join(':code'))} element={<JoinTrip />} />
 
         {/* The solo trip runs on demo data, so it needs no account yet. */}
         <Route path={routePath(routes.soloSetup)} element={<SoloSetup />} />
@@ -61,6 +64,8 @@ export default function App() {
         <Route element={<RequireAccount />}>
           <Route path={routePath(routes.trips)} element={<MyTrips />} />
           <Route path={routePath(routes.newTrip)} element={<CreateTrip />} />
+          <Route path={routePath(routes.trip(':tripId'))} element={<TripPage />} />
+          <Route path={routePath(routes.agreement(':tripId'))} element={<TripAgreementPage />} />
         </Route>
         <Route element={<RequireSignIn />}>
           <Route element={<AppLayout />}>

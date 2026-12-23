@@ -16,10 +16,13 @@ export function SoloLayout({
   destination,
   emergencyNumber,
   checkInPill,
+  leaveTo = routes.welcome,
   children,
 }: {
   destination: string
-  emergencyNumber: string
+  /** Left out when we do not know the country: a wrong number is worse than none. */
+  emergencyNumber?: string
+  leaveTo?: string
   /** The next check-in, shown in the top bar on every page. */
   checkInPill: ReactNode
   children: ReactNode
@@ -69,11 +72,15 @@ export function SoloLayout({
       </nav>
 
       <div className="px-5 py-5 text-[11px] leading-relaxed text-slate-400">
-        <span className="flex items-center gap-1.5 font-semibold text-bonfire-700 dark:text-bonfire-300">
-          <PhoneCall size={13} />
-          Emergency {emergencyNumber}
-        </span>
-        Works with no signal
+        {emergencyNumber ? (
+          <>
+            <span className="flex items-center gap-1.5 font-semibold text-bonfire-700 dark:text-bonfire-300">
+              <PhoneCall size={13} />
+              Emergency {emergencyNumber}
+            </span>
+            Works with no signal
+          </>
+        ) : null}
       </div>
     </aside>
   )
@@ -118,7 +125,7 @@ export function SoloLayout({
             </button>
 
             <Link
-              to={routes.welcome}
+              to={leaveTo}
               className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 hover:bg-alpine-50 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               Leave

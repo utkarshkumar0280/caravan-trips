@@ -4,7 +4,13 @@ import { Button } from '../components/ui/Button'
 import { Badge, Card, EmptyState } from '../components/ui/Card'
 import { formatShortDate } from '../lib/dates'
 import { useAuthStore } from '../store/useAuthStore'
-import { useTripsStore, type SavedTrip } from '../store/useTripsStore'
+import {
+  peopleIn,
+  stillToAgree,
+  useTrips,
+  useTripsStore,
+  type SavedTrip,
+} from '../store/useTripsStore'
 import { routes } from '../routes'
 import { PublicShell } from './public/PublicShell'
 
@@ -15,7 +21,8 @@ import { PublicShell } from './public/PublicShell'
 export function MyTrips() {
   const account = useAuthStore((s) => s.account)
   const signOut = useAuthStore((s) => s.signOut)
-  const trips = useTripsStore((s) => s.trips)
+  const trips = useTrips()
+  const status = useTripsStore((s) => s.status)
   const [params] = useSearchParams()
   const justMade = params.get('new')
 
@@ -34,11 +41,26 @@ export function MyTrips() {
 
         {justMade ? (
           <p className="mt-5 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">
-            Trip created. You are its admin, so you can add people and change the money agreement.
+            Trip created. You are its admin, so you can add people and change the money agreement.{' '}
+            <Link to={routes.trip(justMade)} className="font-medium underline">
+              Open it to invite your friends
+            </Link>
+          </p>
+        ) : null}
+        {status === 'offline' ? (
+          <p
+            role="status"
+            className="mt-5 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-900/30 dark:text-amber-200"
+          >
+            We could not reach Caravan, so this may be out of date.
           </p>
         ) : null}
 
-        {trips.length === 0 ? (
+        {trips.length === 0 && status === 'loading' ? (
+          <p role="status" className="py-16 text-center text-sm text-slate-400">
+            Loading...
+          </p>
+        ) : trips.length === 0 ? (
           <Card className="mt-6 p-6">
             <EmptyState
               icon={<Compass size={28} />}
@@ -89,18 +111,15 @@ export function MyTrips() {
 
 function TripCard({ trip, highlight }: { trip: SavedTrip; highlight: boolean }) {
   const solo = trip.kind === 'solo'
-  // The one thing this trip wants from you (DESIGN.md 7.5).
-  const needsAttention = solo
-    ? trip.contacts?.length
-      ? null
-      : 'Nobody knows your plan yet'
-    : trip.agreement
-      ? `${(trip.invited?.length ?? 0) + 1 - Object.keys(trip.agreement.agreedBy).length} still to agree on money`
-      : 'No money agreement yet'
+  const others = peopleIn(trip) - 1
+  const wants = whatItWants(trip)
 
   return (
-    <Link to={solo ? `${routes.solo}?trip=${trip.id}` : routes.overview}>
-      <Card interactive className={highlight ? 'border-emerald-300 p-5 dark:border-emerald-700' : 'p-5'}>
+    <Link to={routes.trip(trip.id)}>
+      <Card
+        interactive
+        className={highlight ? 'border-emerald-300 p-5 dark:border-emerald-700' : 'p-5'}
+      >
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-display min-w-0 truncate text-lg font-bold">{trip.name}</h2>
           <Badge tone={solo ? 'bonfire' : 'alpine'}>{solo ? 'Solo' : 'Group'}</Badge>
@@ -121,29 +140,24 @@ function TripCard({ trip, highlight }: { trip: SavedTrip; highlight: boolean }) 
           </div>
           <div className="flex items-center gap-2">
             <Users size={14} className="shrink-0" />
-            <dd>
-              {solo
-                ? 'Just you'
-                : `You and ${trip.invited?.length ?? 0} ${trip.invited?.length === 1 ? 'other' : 'others'}`}
-            </dd>
+            <dd>{solo ? 'Just you' : `You and ${others} ${others === 1 ? 'other' : 'others'}`}</dd>
           </div>
         </dl>
 
         <div className="mt-4 flex items-center justify-between gap-2">
-          {needsAttention ? (
-            <Badge tone="amber">{needsAttention}</Badge>
-          ) : (
-            <Badge tone="pine">All set</Badge>
-          )}
+          {wants ? <Badge tone="amber">{wants}</Badge> : <Badge tone="pine">All set</Badge>}
           <ArrowRight size={16} className="shrink-0 text-slate-400" />
         </div>
-
-        {!solo ? (
-          <p className="mt-3 text-xs text-slate-400">
-            Opens the demo trip for now; per-trip pages come with the backend.
-          </p>
-        ) : null}
       </Card>
     </Link>
   )
+}
+
+/** The one thing this trip wants from you (DESIGN.md 7.5), or null when all is well. */
+function whatItWants(trip: SavedTrip): string | null {
+  if (trip.kind === 'solo') return trip.contacts?.length ? null : 'Nobody knows your plan yet'
+  if (!trip.agreement) return 'No money agreement yet'
+  if (trip.you && !trip.agreement.agreedBy[trip.you]) return 'You have not agreed on money yet'
+  const waiting = stillToAgree(trip)
+  return waiting > 0 ? `${waiting} still to agree on money` : null
 }

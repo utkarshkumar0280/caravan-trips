@@ -41,6 +41,7 @@ export function SignIn() {
           New to Caravan Trips?{' '}
           <Link
             to={routes.signUp}
+            state={{ from }}
             className="font-medium text-alpine-700 hover:underline dark:text-alpine-300"
           >
             Create an account

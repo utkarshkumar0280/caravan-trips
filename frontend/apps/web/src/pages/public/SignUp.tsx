@@ -45,7 +45,7 @@ export function SignUp() {
       backTo={solo ? routes.startSolo : routes.startGroup}
       footer={
         <>
-          Already have an account? <TextLink to={routes.signIn}>Sign in</TextLink>
+          Already have an account? <TextLink to={routes.signIn} from={from}>Sign in</TextLink>
         </>
       }
     >
@@ -95,9 +95,9 @@ export function SignUp() {
   )
 }
 
-function TextLink({ to, children }: { to: string; children: string }) {
+function TextLink({ to, from, children }: { to: string; from?: string; children: string }) {
   return (
-    <Link to={to} className="font-medium text-alpine-700 hover:underline dark:text-alpine-300">
+    <Link to={to} state={{ from }} className="font-medium text-alpine-700 hover:underline dark:text-alpine-300">
       {children}
     </Link>
   )

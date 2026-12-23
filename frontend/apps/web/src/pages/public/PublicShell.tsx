@@ -10,6 +10,7 @@ import { routes } from '../../routes'
 export function PublicShell({ children }: { children: ReactNode }) {
   const theme = useTripStore((s) => s.theme)
   const setTheme = useTripStore((s) => s.setTheme)
+  const pretend = useAuthStore((s) => s.pretend)
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -39,7 +40,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12">{children}</main>
 
       <footer className="mx-auto w-full max-w-6xl px-4 pt-4 pb-8 text-xs text-slate-400">
-        Caravan Trips · a learning project · everything is saved on this device only
+        Caravan Trips · a learning project{pretend ? ' · everything is saved on this device only' : ''}
       </footer>
     </div>
   )
