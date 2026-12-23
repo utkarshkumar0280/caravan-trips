@@ -31,7 +31,6 @@ Every rule and screen carries one tag, so the assistant knows what is settled.
 | **[Proposed]** | Suggested in this file, not yet agreed by Utkarsh. | Build it this way, but keep it easy to change. |
 | **[Open]** | Not decided. | Do not build past it. Leave a clearly marked placeholder. |
 | **[Built locally]** | Utkarsh built it on his own laptop (18 to 21 Dec). **It is in this repository since 23 Dec**, under `frontend/apps/web/src`. | Reuse it, the same as [Built]. |
-| **[Built in PR 8]** | Built in pull request 8, which was closed without merging. **Not in `main`**; kept on the branch `feat/get-started-and-admin-rules`. | See section 15 before using any of it. |
 
 Everything in the pull requests Utkarsh merged counts as **accepted**, including
 the choices the ADRs listed "for his OK" (Utkarsh, 18 Dec). Questions an ADR
@@ -67,7 +66,7 @@ Demo data:
 - Group demo: **"The Himalayan"**, 4 friends, Kasol and Manali, 21 to 28 Dec
   2026. [Built, `frontend/apps/web/src/data/trip.json`]
 - Solo demo: **Rishikesh**, 5 days, 26 to 30 Dec, demo clock at 1:10 PM on
-  day 2. [Built in PR 8, `frontend/apps/web/src/data/soloTrip.ts`] Utkarsh's
+  day 2. [Built, `frontend/apps/web/src/data/soloTrip.ts`] Utkarsh's
   local solo demo was written fresh without PR 8, so its data may differ
   (section 15).
 
@@ -79,7 +78,7 @@ Demo data:
 | --- | --- | --- |
 | Framework | React 19, TypeScript, Vite | [Built, ADR-0005] |
 | Styling | Tailwind CSS 4 with the tokens in section 5 (`src/index.css` `@theme`) | [Built] |
-| State | Zustand stores (`useTripStore` [Built]; `useSoloStore` [Built in PR 8]; `useAuthStore`, `useTripsStore` [Built locally]) | see each |
+| State | Zustand stores (`useTripStore` [Built]; `useSoloStore` [Built]; `useAuthStore`, `useTripsStore` [Built locally]) | see each |
 | Routing | `react-router-dom` 7, clean URLs (`BrowserRouter`), no `#/`; every path in `src/routes.ts` | [Built, ADR-0005]; `routes.ts` [Built locally] |
 | Node | 22.12 or newer (`nvm use 22` where the default is older), pnpm 10.28 via corepack | [Built] |
 | Icons | `lucide-react` | [Built] |
@@ -185,9 +184,9 @@ flowchart TD
 | Route | Screen | Who can see it | Tag |
 | --- | --- | --- | --- |
 | `/welcome` | Get started (landing) | Everyone | [Built] |
-| `/start` | Solo or group? | Everyone | [Built in PR 8] and [Built locally] |
+| `/start` | Solo or group? | Everyone | [Built] |
 | `/start/group` | Group start: create account or try demo | Everyone | [Built]; account door wired [Built locally] |
-| `/start/solo` | Solo start: create account or try demo | Everyone | [Built in PR 8] and [Built locally] |
+| `/start/solo` | Solo start: create account or try demo | Everyone | [Built] |
 | `/signup` | Create an account | Signed out | [Built locally, ADR-0022] |
 | `/signin` | Sign in | Signed out | [Built locally, ADR-0022] |
 | `/signin/check-email` | "Check your email" | Signed out | [Built locally, ADR-0022] |
@@ -195,9 +194,9 @@ flowchart TD
 | `/join/:inviteCode` | Accept an invite | Anyone with the link | Built [Decided 23 Dec: a link, ADR-0024] |
 | `/trips` | My trips | Signed in | [Built locally, ADR-0023] |
 | `/trips/new` | Create a group trip | Signed in | [Built locally, ADR-0023] |
-| `/solo/setup` | Solo trip setup (4 steps) | Demo: anyone. Real: signed in | [Built in PR 8] and [Built locally] |
-| `/solo` | Solo trip home | Demo: anyone. Real: signed in | [Built in PR 8] and [Built locally] |
-| `/solo/safety`, `/solo/money`, `/solo/getting-around`, `/solo/people` | Solo trip pages | Demo: anyone. Real: signed in | [Built in PR 8] only; the local solo sidebar says "still to build" |
+| `/solo/setup` | Solo trip setup (4 steps) | Demo: anyone. Real: signed in | [Built] |
+| `/solo` | Solo trip home | Demo: anyone. Real: signed in | [Built] |
+| `/solo/safety`, `/solo/money`, `/solo/getting-around`, `/solo/people` | Solo trip pages | Demo: anyone. Real: signed in | [Built] |
 | `/`, `/itinerary`, `/itinerary/:dayId`, `/expenses`, `/checklists`, `/crew`, `/bookings` | Group trip pages | Signed in (demo sign-in today) | [Built] |
 | `/trips/:tripId/money-agreement` | Group money agreement | In the trip | Built [Decided: first group money feature] |
 | `/trips/:tripId` | One trip's own home | In the trip | Built; days, bookings and expenses to come |
@@ -223,8 +222,7 @@ demo trip and says so. Every route path lives in one file, `src/routes.ts`
 - **Solo trip:** same frame, logo tile `bonfire-600`, nav: Today, Safety,
   Money, Getting around, Meet people. Top bar always shows the **next
   check-in pill** (pulsing orange dot when due). Sidebar footer shows the local
-  emergency number. [Built in PR 8, `components/layout/SoloLayout.tsx`; a
-  fresh `SoloLayout` with the same name is also Built locally, see section 15]
+  emergency number. [Built, `components/layout/SoloLayout.tsx`]
 - **Person menu** (top right, signed in): avatar, name, role badge, My trips,
   Account, Sign out. Today it is the demo `TravellerSwitcher`; replace the
   "switch person" list with real account items once sign-in exists.
@@ -370,7 +368,7 @@ leave anything extra out until Utkarsh decides.
    still ticks.
 4. Land on My trips (`/trips`). The card opens the trip's own page.
 
-### 6.4 Solo trip setup [Built in PR 8] and [Built locally]
+### 6.4 Solo trip setup [Built]
 Four steps with a step bar: **Where and when** → **Your style** (pace: slow,
 balanced, packed; sleep: hostel dorm, private room in a hostel, hotel;
 company: happy to meet people or mostly on my own; budget per day in rupees) →
@@ -404,14 +402,13 @@ privately; the group sees only the overlap, never anyone's numbers.
 - If you miss it, Caravan reminds **you** first, then **emails** your people.
 - **As close to instant as possible, 15 minutes at most** before anyone else
   is told. [Decided; was 30 minutes] The prototype reminds you at 0 and 5
-  minutes and emails contacts at 15. [Built in PR 8, `lib/checkIns.ts`
-  `GRACE_MINUTES = 15`; a fresh `lib/checkIns.ts` with the same rule is also
-  Built locally, see section 15]
+  minutes and emails contacts at 15. [Built in the demo,
+  `lib/checkIns.ts`, `GRACE_MINUTES = 15`]
 - **Email only.** No SMS, no WhatsApp. [Decided]
 - **Only to registered Caravan users' emails.** For a group: every member on
   the trip. For a solo traveller: their trusted contacts. [Decided]
 - The email holds today's plan and where the person is staying (only if that
-  contact "sees my plan"). [Built in PR 8]
+  contact "sees my plan"). [Built]
 - [Decided 23 Dec: yes] Must a solo traveller's contact (for example Mom) make a Caravan
   account to get alerts? The rule above suggests yes. Build the "Add contact"
   form so it can show "They'll get an email to join Caravan" if so.
@@ -420,7 +417,7 @@ privately; the group sees only the overlap, never anyone's numbers.
   phase. In the prototype, alerts are only shown on screen, never sent.
 
 Every screen that sets up a check-in shows **"If you go quiet"**: the timeline
-of who is told and when, so nobody is surprised. [Built in PR 8]
+of who is told and when, so nobody is surprised. [Built]
 
 ### 6.7 Meet people (solo) [Decided, 18 Dec]
 Only **plans run by hostels and guides** (walking tours, shared taxis, communal
@@ -460,7 +457,7 @@ Ten states, all from `prototype/` (screens W01 to W10):
 
 Rules: the AI never does money maths itself (it calls the balance tool), and a
 person always presses Confirm. The solo Today page uses the same "AI draft"
-card ("Caravan suggests a shared taxi, saves ₹300"). [Built in PR 8]
+card ("Caravan suggests a shared taxi, saves ₹300"). [Built]
 
 ---
 
@@ -491,7 +488,7 @@ Plan and split together) and the WhatsApp-style admin line. Closing band in
 `alpine-800` with a second Get started button.
 To add: a **Sign in** link in the header for returning users.
 
-### 7.2 Solo or group? `/start` [Built in PR 8, `ChooseTripKind.tsx`; also Built locally]
+### 7.2 Solo or group? `/start` [Built, `ChooseTripKind.tsx`]
 Title "Are you planning a solo trip or a group trip?" and "This only picks
 where you start." Two big clickable cards: **A solo trip** (bonfire icon tile,
 four ticks: check-ins, arrival plan with fair taxi price, budget for one, ways
@@ -499,7 +496,7 @@ to meet travellers) and **A group trip** (alpine icon tile: one shared plan,
 split to the last paisa, admins add people, shared checklists). Back link to
 `/welcome`.
 
-### 7.3 Start pages `/start/group` and `/start/solo` [Built; solo page in PR 8 and Built locally]
+### 7.3 Start pages `/start/group` and `/start/solo` [Built]
 Two cards side by side:
 - **New to Caravan Trips? / Plan a new solo trip:** "Create an account"
   (primary). In `main` it is still disabled with "coming with onboarding".
@@ -580,7 +577,7 @@ Booked and to-book lists, "In the order Rajiv would attack them", offline copy
 hint. Booking references come from a local private file and are never
 committed.
 
-### 7.14 Solo Today `/solo` [Built in PR 8] and [Built locally]
+### 7.14 Solo Today `/solo` [Built]
 Today's title, the **check-in card** at the top ("Check-in due: lunch" with
 "I'm OK" button), today's plan as a timeline, "Money today", **"Caravan
 suggests"** (violet AI draft badge, Confirm / Not now), and the whole trip as
@@ -677,8 +674,8 @@ expect, so the fake stores match what the backend will send later.
 | Member | `{ id, name, shortName, initials, color, role: 'admin' \| 'crew', removed? }` | Roles in the web app [Built], backend later [Decided, ADR-0020] |
 | Money | Integer minor units (paise), with a currency code | [Built, ADR-0001] |
 | Expense | amount, paidBy, split rule (stored) and shares | [Built, ADR-0002] |
-| Check-in | `{ id, at (ISO with offset), label, doneAt? }` | [Built in PR 8] |
-| Trusted contact | `{ id, name, relation, email, seesPlan }` | [Built in PR 8] |
+| Check-in | `{ id, at (ISO with offset), label, doneAt? }` | [Built] |
+| Trusted contact | `{ id, name, relation, email, seesPlan }` | [Built] |
 | Money agreement | `{ splitRule, perPersonEstimate, deposit, depositDue, optOutDate, dropoutRule, agreedBy: {memberId: at}, version }` | To build [Proposed] |
 
 Dates are `YYYY-MM-DD`; instants are ISO strings with an offset. Show times in
@@ -726,14 +723,14 @@ chat panel shows hand-written answers, like `prototype/` does.
 | 6 | **Money agreement with dropout rules** | Groups | P0 | [Decided: first] Written during trip creation [Built locally]; the page to read and edit it to build |
 | 7 | Expenses, splits, settle up | Groups | P0 | [Built] |
 | 8 | Itinerary with Plan B, bookings, checklists | Groups | P0 | [Built] |
-| 9 | Solo setup and solo Today | Solo | P0 | [Built in PR 8] and [Built locally]; reconcile, section 15 |
-| 10 | **Check-ins with email alerts within 15 minutes** | Solo, groups | P0 | [Decided] UI built in PR 8; real sending after the UI phase |
-| 11 | Emergency card | Solo, groups | P1 | [Built in PR 8] |
-| 12 | Arrival plans with fair fares | Solo | P1 | [Built in PR 8] |
-| 13 | Budget for one and the solo tax | Solo | P1 | [Built in PR 8] |
-| 14 | Meet people: hostel and guide-run plans only | Solo | P1 | [Decided] [Built in PR 8] |
+| 9 | Solo setup and solo Today | Solo | P0 | [Built] |
+| 10 | **Check-ins with email alerts within 15 minutes** | Solo, groups | P0 | [Decided] Demo built; real sending is step 8 of `BUILD_PLAN.md` |
+| 11 | Emergency card | Solo, groups | P1 | [Built] |
+| 12 | Arrival plans with fair fares | Solo | P1 | [Built] |
+| 13 | Budget for one and the solo tax | Solo | P1 | [Built] |
+| 14 | Meet people: hostel and guide-run plans only | Solo | P1 | [Decided] [Built] |
 | 15 | Ask Caravan AI chat (drafts, confirm, undo) | Both | P1 | [Decided] prototype built; UI in the real app to build with canned answers |
-| 16 | Bring a friend: solo becomes group | Solo | P1 | [Decided] [Built in PR 8 demo] |
+| 16 | Bring a friend: solo becomes group | Solo | P1 | [Built] |
 | 17 | **Private budget comfort range** | Groups | P2 | [Decided: after the agreement] |
 | 18 | Polls with a deadline | Groups | P2 | Idea |
 | 19 | Share the planning (job owners) | Groups | P2 | Idea |
@@ -791,11 +788,6 @@ a 375 px pass is still owed.
 **In `main` now:** Get started (`/welcome`), group start with demo sign-in,
 admin and crew roles on the Crew page, all group trip pages, the Python
 backend (no accounts or roles yet), the AI chat prototype in `prototype/`.
-
-**In PR 8 (closed without merging, kept on its branch):**
-the solo or group question (`/start`), solo start, solo setup and all solo
-pages (Today, Safety, Money, Getting around, Meet people), check-ins with the
-15 minute rule, ADR-0021, `docs/SOLO_AND_GROUP_TRAVEL.md`.
 
 **Built locally by Utkarsh (18 to 21 Dec), in this repository since 23 Dec:**
 `src/routes.ts`; `ConfirmDialog`, `OfflineBanner`, `StepBar`, `StepForm`,
