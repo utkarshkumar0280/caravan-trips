@@ -348,6 +348,7 @@ def _check(ctx: RunContext[Desk], text: str) -> str:
 # ---- Asking ----
 
 NOT_SURE = "I couldn't work that out. Please ask in another way, or look at the page itself."
+ONLY_A_DRAFT = "Here is a draft. Please check it. Nothing is saved yet."
 
 
 async def ask(model: Model, desk: Desk, question: str, earlier: Sequence[Said]) -> Answer:
@@ -374,7 +375,7 @@ async def ask(model: Model, desk: Desk, question: str, earlier: Sequence[Said]) 
         except (UnexpectedModelBehavior, UsageLimitExceeded):
             # It kept making things up, or went round in circles. Better no answer than a wrong one.
             span.set_attribute("caravan.answer", "not sure")
-            return Answer(NOT_SURE, desk.looked_at, desk.draft)
+            return Answer(ONLY_A_DRAFT if desk.draft else NOT_SURE, desk.looked_at, desk.draft)
         span.set_attribute("gen_ai.usage.input_tokens", run.usage.input_tokens)
         span.set_attribute("gen_ai.usage.output_tokens", run.usage.output_tokens)
     return Answer(run.output, desk.looked_at, desk.draft)

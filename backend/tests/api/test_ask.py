@@ -27,7 +27,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pymongo.database import Database
 
-from caravan.ai.assistant import NOT_SURE
+from caravan.ai.assistant import NOT_SURE, ONLY_A_DRAFT
 from caravan.ai.settings import AiSettings
 from tests.api.conftest import Person, SignIn
 from tests.api.test_trip_permissions import create
@@ -241,6 +241,14 @@ def test_a_sentence_becomes_a_draft_and_nothing_is_saved(model: Model, spiti: Sp
     saved = spiti.utkarsh.ask("POST", f"{spiti.url}/expenses", json=draft["request"], headers=key())
     assert saved.status_code == 201, saved.text
     assert saved.json()["sharesMinor"] == draft["sharesMinor"]
+
+
+def test_a_good_draft_survives_bad_words_around_it(model: Model, spiti: Spiti) -> None:
+    draft = call("draft_expense", category="food", what="Tea", amount="500", paid_by="me", shared_by=[])
+    model.will(draft, *["Everybody owes ₹999."] * 6)
+    answer = spiti.ask("I paid 500 for tea").json()
+    assert answer["text"] == ONLY_A_DRAFT
+    assert answer["draft"]["request"]["amount"]["amountMinor"] == 50000
 
 
 def test_a_name_that_nobody_has_goes_back_to_the_model(model: Model, spiti: Spiti) -> None:
