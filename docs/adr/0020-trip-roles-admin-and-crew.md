@@ -24,9 +24,11 @@ Every member of a trip has one role: **admin** or **crew**.
    admin. "Admin" means admin of this one trip, as a user. It never means a
    maintainer of the whole app.
 5. **A trip always keeps at least one admin.**
+6. **Anyone can add a shared expense. Only whoever added it, or an admin, can
+   change or delete it** (Utkarsh, Dec 23).
 
 Crew can still do everything else: edit the plan, add expenses, tick
-checklists and comment. Roles are only about who is in the group.
+checklists and comment.
 
 ### Edge cases and what we chose
 These follow from rule 4 and 5. They are proposals for Utkarsh's OK.

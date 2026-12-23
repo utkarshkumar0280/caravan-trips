@@ -34,6 +34,10 @@ CHANGED: dict[int | str, dict[str, str]] = {
     409: {"description": "Someone else changed it first. ``current`` is how it looks now"}
 }
 
+NOT_YOURS: dict[int | str, dict[str, str]] = {
+    403: {"description": "Only whoever added it, or an admin, can do this"}
+}
+
 router = APIRouter(prefix="/api/trips/{trip_id}", tags=["money"])
 
 
@@ -47,7 +51,7 @@ def _settlements(request: Request) -> SettlementService:
     return service
 
 
-def _created(item: Wire, location: str, *, replayed: bool) -> JSONResponse:
+def created(item: Wire, location: str, *, replayed: bool) -> JSONResponse:
     return JSONResponse(
         item.model_dump(by_alias=True, exclude_none=True, mode="json"),
         status_code=201,
@@ -69,18 +73,19 @@ async def create_expense(
     and the same key again on a retry."""
     result = await _expenses(request).create(access, idempotency_key, body)
     location = f"/api/trips/{access.trip.id}/expenses/{result.expense.id}"
-    return _created(result.expense, location, replayed=result.replayed)
+    return created(result.expense, location, replayed=result.replayed)
 
 
-@router.put("/expenses/{expense_id}", response_model_exclude_none=True, responses=RULES | CHANGED)
+@router.put("/expenses/{expense_id}", response_model_exclude_none=True, responses=RULES | CHANGED | NOT_YOURS)
 async def change_expense(
     access: Access, expense_id: ItemId, body: ChangeExpenseRequest, request: Request, idempotency_key: Key
 ) -> ExpenseResponse:
-    """Save the whole expense as it should be now. A new key for each change, the same one on a retry."""
+    """Only for whoever added it, or an admin. Save the whole expense as it should be now.
+    A new key for each change, the same one on a retry."""
     return await _expenses(request).change(access, expense_id, idempotency_key, body)
 
 
-@router.delete("/expenses/{expense_id}", status_code=204, responses=CHANGED)
+@router.delete("/expenses/{expense_id}", status_code=204, responses=CHANGED | NOT_YOURS)
 async def delete_expense(
     access: Access, expense_id: ItemId, request: Request, idempotency_key: Key, based_on_version: BasedOn
 ) -> Response:
@@ -100,7 +105,7 @@ async def record_settlement(
     """Note that one traveller paid another back. This app never moves money itself."""
     result = await _settlements(request).record(access, idempotency_key, body)
     location = f"/api/trips/{access.trip.id}/settlements/{result.settlement.id}"
-    return _created(result.settlement, location, replayed=result.replayed)
+    return created(result.settlement, location, replayed=result.replayed)
 
 
 @router.delete("/settlements/{settlement_id}", status_code=204, responses=CHANGED)

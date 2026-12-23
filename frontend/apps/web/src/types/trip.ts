@@ -227,6 +227,8 @@ export interface Comment {
   editedAt?: string
   /** Emoji to the traveller ids who reacted with it. */
   reactions: Record<string, string[]>
+  /** Only on your own trips. */
+  version?: number
 }
 
 export interface Budgets {

@@ -1,7 +1,6 @@
 # ADR-0009: Where it runs, for free
 
-- Status: Proposed on Dec 23 2026. It becomes Accepted when Utkarsh merges the
-  PR that adds it.
+- Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 24). Not deployed yet.
 - Replaces: LocalStack and the all-local cloud of the founding architecture, and
   Vercel in the Dec 18 hosting plan. Utkarsh asked for Cloudflare.
 - Code: `render.yaml`, `frontend/wrangler.jsonc`, `frontend/apps/web/worker/`,
@@ -41,7 +40,7 @@ nothing.
 
 ## What we gave up
 - **The API naps.** After 15 quiet minutes Render stops it, and the next visitor
-  waits about a minute. The web app says so. The timer in step 8 makes it rare.
+  waits about a minute. The web app says so. The timer from ADR-0010 makes it rare.
 - **Emails may land in spam** until we own a domain, because we send from a free
   address through Brevo.
 - **Brevo counts clicks** by swapping links for its own, and that cannot be

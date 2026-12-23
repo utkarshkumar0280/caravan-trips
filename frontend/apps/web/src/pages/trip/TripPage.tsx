@@ -10,6 +10,8 @@ import { SoloToday } from '../solo/SoloToday'
 import type { SoloPageProps } from '../solo/useSoloView'
 import { AgreementPage } from './AgreementPage'
 import { GroupTripHome } from './GroupTripHome'
+import { SoloSafety } from '../solo/SoloSafety'
+import { TripSafety } from './TripSafety'
 
 // It brings the charts, which are heavy.
 const TripExpenses = lazy(() => import('./TripExpenses').then((m) => ({ default: m.TripExpenses })))
@@ -29,6 +31,38 @@ export function SoloTripPage({ page: Page }: { page: (props: SoloPageProps) => R
     <WithTrip>
       {(trip) =>
         trip.kind === 'solo' ? <Page trip={trip} /> : <Navigate to={routes.trip(trip.id)} replace />
+      }
+    </WithTrip>
+  )
+}
+
+/** A page that both kinds of trip have. It needs the server, so not on a trip kept on this device. */
+export function TripInsidePage({
+  page: Page,
+}: {
+  page: (props: { trip: SavedTrip }) => React.ReactNode
+}) {
+  return (
+    <WithTrip>
+      {(trip) =>
+        trip.members ? <Page trip={trip} /> : <Navigate to={routes.trip(trip.id)} replace />
+      }
+    </WithTrip>
+  )
+}
+
+/** With no server behind the trip there are no alerts, and the page says so. */
+export function TripSafetyPage() {
+  return (
+    <WithTrip>
+      {(trip) =>
+        trip.members ? (
+          <TripSafety trip={trip} />
+        ) : trip.kind === 'solo' ? (
+          <SoloSafety trip={trip} />
+        ) : (
+          <Navigate to={routes.trip(trip.id)} replace />
+        )
       }
     </WithTrip>
   )

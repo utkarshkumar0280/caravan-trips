@@ -18,6 +18,8 @@ from pymongo.database import Database
 from caravan.api.app import create_app
 from caravan.api.settings import Settings
 
+IN_TRIPS = ("expenses", "settlements", "plans", "bookings", "checklist", "comments", "checkIns")
+
 
 @pytest.fixture(scope="session")
 def mongodb_uri() -> Iterator[str]:
@@ -61,10 +63,25 @@ def inbox() -> Inbox:
 
 @pytest.fixture
 def app(mongodb_uri: str, db: Database[dict[str, Any]], inbox: Inbox) -> FastAPI:
-    for name in ("expenses", "settlements", "accounts", "signInLinks", "sessions", "throttles"):
+    for name in (
+        "expenses",
+        "settlements",
+        "plans",
+        "bookings",
+        "checklist",
+        "comments",
+        "checkIns",
+        "jobs",
+        "accounts",
+        "signInLinks",
+        "sessions",
+        "throttles",
+    ):
         db[name].delete_many({})
     db["trips"].delete_many({"_id": {"$ne": "himalayan-2026"}})
-    return create_app(Settings(mongodb_uri=mongodb_uri, caravan_demo_enabled=True), mail=inbox)
+    # The clock stands still. A test that needs it calls run_once itself.
+    settings = Settings(mongodb_uri=mongodb_uri, caravan_demo_enabled=True, caravan_clock_seconds=0)
+    return create_app(settings, mail=inbox)
 
 
 @pytest.fixture

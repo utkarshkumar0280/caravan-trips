@@ -221,9 +221,8 @@ export function SoloSetup() {
         <div>
           <ContactList contacts={contacts} onChange={setContacts} />
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            Alerts go by email only, and only to people with a Caravan account. We save your list
-            now. The emails are not switched on yet, so tell your people your plan yourself until
-            they are.
+            Alerts go by email only. After this you get a link for each person. They sign in and say
+            yes first, and then they get your alerts.
           </p>
         </div>
         <ChoiceGroup
