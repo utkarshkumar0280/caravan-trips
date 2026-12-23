@@ -1,4 +1,5 @@
 import type { components, paths } from './schema'
+import { noticeWhenSlow } from './slowServer'
 
 /**
  * One small function to talk to the Python API (ADR-0006).
@@ -56,12 +57,14 @@ export function createApi(
     const headers: Record<string, string> = {}
     if (body !== undefined) headers['Content-Type'] = 'application/json'
     if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
-    const response = await fetchImpl(`${baseUrl}${fill(path, options.params)}`, {
-      method,
-      credentials: 'same-origin',
-      headers,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    })
+    const response = await noticeWhenSlow(
+      fetchImpl(`${baseUrl}${fill(path, options.params)}`, {
+        method,
+        credentials: 'same-origin',
+        headers,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      }),
+    )
     if (response.status === 204) return undefined as Answer
     // A proxy may answer with an HTML error page, so reading it can fail too.
     const answer: unknown = await response.json().catch(() => ({}))

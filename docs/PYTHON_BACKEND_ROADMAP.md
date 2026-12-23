@@ -159,7 +159,7 @@ Each one proposes; a person approves. Nothing changes the trip silently.
   in a local Grafana stack (all free).
 - A load test (Locust, in Python) that shows how many expense creates a
   second the API takes and where it slows down.
-- Deployment: the plan to host for free (Vercel, Render, MongoDB Atlas
+- Deployment: the plan to host for free (Cloudflare, Render, MongoDB Atlas
   Free, Gemini free tier behind one AI switch) is in
   [Free hosting and the first AI build](FREE_HOSTING_AND_FIRST_AI_BUILD.md).
   It can happen before this phase, as soon as its PR A is merged.

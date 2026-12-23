@@ -35,6 +35,10 @@ Then open http://localhost:3000. Sign-in emails arrive in a local test inbox
 at http://localhost:8025. The API is on http://localhost:8080, for
 example http://localhost:8080/api/trips/himalayan-2026/balances.
 
+To check that every piece is up and connected, run
+`bash infra/compose/check.sh` in another terminal. What to click after that is
+in [docs/RUN_AND_TEST.md](docs/RUN_AND_TEST.md).
+
 ### The pieces on their own
 
 ```bash
@@ -80,6 +84,11 @@ curl -X POST localhost:8080/api/trips/himalayan-2026/expenses \
 
 Run it twice: the second answer has `Idempotent-Replayed: true` and nothing
 is saved twice. ₹33,400 split three ways gives one person the extra paisa.
+
+## Put it online
+
+For free, with Cloudflare, Render, MongoDB Atlas and Brevo:
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Tests
 
