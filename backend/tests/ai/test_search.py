@@ -83,9 +83,11 @@ def test_closest_meaning_first() -> None:
     assert by_meaning([1, 0], [[0, 1], [2, 0.1], [1, 1], [0, 0]])[:2] == [1, 2]
 
 
-def test_a_text_on_both_lists_beats_the_first_of_one() -> None:
-    assert together([[7, 1], [2, 1]])[0] == 1
-    assert together([[], []]) == []
+def test_meaning_leads_and_words_keep_two_seats() -> None:
+    meaning = list(range(20))
+    assert together(meaning, [19, 3, 18, 17]) == [0, 1, 2, 3, 4, 5, 19, 18]
+    assert together(meaning, []) == list(range(BEST))
+    assert together([1, 0], [0, 1]) == [1, 0]
 
 
 def test_meaning_finds_what_words_miss() -> None:

@@ -27,6 +27,7 @@ from caravan.ai.search import Meanings, find
 from caravan.ai.words import (
     amounts_in,
     claims,
+    found_nothing,
     means_everybody,
     names,
     numbers_in,
@@ -108,6 +109,7 @@ class Desk:
     looked_at: list[Page] = field(default_factory=list)
     draft: Draft | None = None
     sent_back: bool = False
+    searched: bool = False
 
     def show(self, page: Page, lines: Sequence[str], nothing: str) -> str:
         """Hand the model a page to read, and remember what was on it."""
@@ -287,7 +289,11 @@ async def search_notes(
 ) -> str:
     """Search what people WROTE: comments, and the notes on plans, bookings, expenses and lists. For
     everything else than amounts and times: decisions, opinions, codes, addresses, who said what."""
-    desk = ctx.deps
+    return await _search(ctx.deps, looking_for)
+
+
+async def _search(desk: Desk, looking_for: str) -> str:
+    desk.searched = True
     with step("tool search_notes"):
         written = await _all_written(desk)
         # The model leaves things out when it repeats a question, so we search for both.
@@ -366,7 +372,7 @@ async def draft_expense(
 
 
 @agent.output_validator
-def _check(ctx: RunContext[Desk], text: str) -> str:
+async def _check(ctx: RunContext[Desk], text: str) -> str:
     """Every amount in the answer must be one that we gave, or that the person said."""
     allowed = amounts_in("\n".join(ctx.deps.seen))
     made_up = amounts_in(text) - allowed
@@ -379,6 +385,14 @@ def _check(ctx: RunContext[Desk], text: str) -> str:
     if '"arguments"' in text or "<tool" in text:
         # A small model sometimes writes the call down instead of making it.
         raise ModelRetry("That is the text of a tool call. Call the tool itself, then answer in words.")
+    if found_nothing(text) and not desk.searched:
+        # It gives up before it has searched. So we search, and it reads.
+        found = await _search(desk, "")
+        raise ModelRetry(
+            f"A search in what people wrote found this:\n{found}\n"
+            "If the answer to the question is in there, give it now, and say who wrote it. "
+            "If it is not, say that you couldn't find it."
+        )
     says_no = re.search(r"can('|\u2019)t|cannot", text) is not None
     if not (desk.looked_at or desk.draft or desk.sent_back or says_no):
         # A small model likes to say "I couldn't find that" without having looked.

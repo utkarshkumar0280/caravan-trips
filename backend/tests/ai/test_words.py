@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from caravan.ai.words import amounts_in, claims, numbers_in, read_money, say_money, who
+from caravan.ai.words import amounts_in, claims, found_nothing, numbers_in, read_money, say_money, who
 from caravan.domain.errors import DomainError
 from caravan.persistence.documents import MemberDocument, TripDocument
 
@@ -76,6 +76,13 @@ def test_amounts_in_a_sentence() -> None:
 )
 def test_it_may_not_claim_what_it_did_not_do(text: str, drafted: bool, claimed: bool) -> None:
     assert claims(text, drafted=drafted) is claimed
+
+
+def test_it_says_that_it_found_nothing() -> None:
+    assert found_nothing("I couldn\u2019t find that in your trip.")
+    assert found_nothing("There was no mention of driving at night.")
+    assert found_nothing("The password is not recorded.")
+    assert not found_nothing("The jeep is not booked. I can't delete things.")
 
 
 def test_numbers_somebody_typed() -> None:

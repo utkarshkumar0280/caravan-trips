@@ -206,6 +206,19 @@ def test_it_finds_what_somebody_wrote_and_says_where(model: Model, spiti: Spiti)
     assert sorted(answer["lookedAt"]) == ["crew", "plan"]
 
 
+def test_we_search_before_it_may_give_up(model: Model, spiti: Spiti) -> None:
+    """The small model says "I couldn't find that" without having searched. Then we do it."""
+    wrote = {"about": "trip", "text": "No driving after dark, the turns are bad"}
+    spiti.ankit.ask("POST", f"{spiti.url}/comments", json=wrote, headers=key())
+    model.will("There was no mention of driving at night.", "Ankit wrote: no driving after dark.")
+
+    answer = spiti.ask("What did we agree about driving in the dark?").json()
+
+    assert "Ankit wrote: No driving after dark" in model.told[1]
+    assert answer["text"] == "Ankit wrote: no driving after dark."
+    assert answer["lookedAt"] == ["crew"]
+
+
 def test_nobody_finds_a_note_on_a_private_expense(model: Model, spiti: Spiti) -> None:
     mine = {"mode": "equal", "participants": [spiti.ids["Utkarsh"]]}
     gift = spiti.spend("Gift", 90000, private=True, split=mine, note="A surprise for Ankit").json()
@@ -360,7 +373,7 @@ def test_a_model_that_keeps_making_things_up_is_not_quoted(model: Model, spiti: 
 
 
 def test_it_has_to_look_before_it_says_that_there_is_nothing(model: Model, spiti: Spiti) -> None:
-    model.will("I couldn't find that in your trip.", call("list_expenses"), "Utkarsh paid for the dinner.")
+    model.will("You did.", call("list_expenses"), "Utkarsh paid for the dinner.")
     answer = spiti.ask("Who paid for the dinner?").json()
     assert answer["text"] == "Utkarsh paid for the dinner."
 

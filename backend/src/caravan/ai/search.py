@@ -2,7 +2,7 @@
 
 Two ways of looking, because each misses what the other finds. **By words** finds "12011"
 and "Sissu". **By meaning** finds "the key is under the blue pot" when you ask how to get in.
-Then the two lists become one.
+Meaning is right far more often (``evals/search.py``), so it leads, and words keep two seats.
 
 Both run right here, in plain Python. One trip has a few hundred short texts, and comparing
 them all takes a few milliseconds. A search index in the database pays off at a hundred
@@ -27,6 +27,10 @@ log = logging.getLogger(__name__)
 BEST = 8
 """How many texts the model gets to read."""
 
+SEATS_FOR_WORDS = 2
+"""The usual way to join two lists, by place (reciprocal rank fusion), put the right text first
+6 times out of 18. Meaning alone did it 11 times. A model reads the first one most carefully."""
+
 AT_ONCE = 64
 """A laptop reads this many texts in a few seconds."""
 
@@ -37,8 +41,6 @@ _SMALL_WORDS = {
     *("we", "were", "what", "when", "where", "which", "who", "why", "will", "with", "you", "your"),
     *("aur", "hai", "hain", "ka", "kab", "kahan", "kaun", "ke", "ki", "ko", "kya", "mein", "ne", "par", "se"),
 }
-_SAME_PLACE = 60
-"""From the paper on reciprocal rank fusion. It keeps the first place of one list from winning alone."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,16 +66,16 @@ class Meanings:
 
 async def find(question: str, texts: Sequence[str], meanings: Meanings | None) -> list[int]:
     """The places of the best texts in the list, best first."""
-    lists = [by_words(question, texts)]
-    if meanings is not None:
-        with step("search by meaning", texts=len(texts)):
-            try:
-                asked, vectors = await meanings.of(question, texts)
-                lists.append(by_meaning(asked, vectors))
-            except ModelAPIError as e:
-                # The small model is missing or busy. Words alone still find a lot.
-                log.warning("Searching by words only: %s", type(e).__name__)
-    return together(lists)[:BEST]
+    words = by_words(question, texts)
+    if meanings is None:
+        return words[:BEST]
+    with step("search by meaning", texts=len(texts)):
+        try:
+            return together(by_meaning(*await meanings.of(question, texts)), words)
+        except ModelAPIError as e:
+            # The small model is missing or busy. Words alone still find a little.
+            log.warning("Searching by words only: %s", type(e).__name__)
+            return words[:BEST]
 
 
 def by_words(question: str, texts: Sequence[str]) -> list[int]:
@@ -94,13 +96,11 @@ def by_meaning(asked: Sequence[float], vectors: Sequence[Sequence[float]]) -> li
     return sorted(range(len(vectors)), key=lambda i: -close[i])
 
 
-def together(lists: Sequence[Sequence[int]]) -> list[int]:
-    """One list from several, by place and not by score, because the scores can't be compared."""
-    score: Counter[int] = Counter()
-    for ranked in lists:
-        for place, i in enumerate(ranked, start=1):
-            score[i] += 1 / (_SAME_PLACE + place)  # type: ignore[assignment]
-    return [i for i, _ in score.most_common()]
+def together(meaning: Sequence[int], words: Sequence[int]) -> list[int]:
+    """The closest meanings, then the best matching words that are not there yet."""
+    lead = list(meaning[: BEST - SEATS_FOR_WORDS])
+    lead += [i for i in words if i not in lead][:SEATS_FOR_WORDS]
+    return lead + [i for i in meaning if i not in lead][: BEST - len(lead)]
 
 
 def _words(text: str) -> set[str]:

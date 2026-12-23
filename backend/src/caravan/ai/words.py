@@ -106,6 +106,17 @@ def claims(text: str, *, drafted: bool) -> bool:
     return re.search(f"{_I_DID}(?:{deeds})", text, re.I) is not None
 
 
+_NOTHING = re.compile(
+    r"(?:couldn't|could not|didn't|did not|can't|cannot) (?:find|see)|\bno (?:mention|record|note)"
+    r"|no information|not (?:mentioned|recorded|provided|specified|available)|don't have|nahi mil",
+    re.I,
+)
+
+
+def found_nothing(text: str) -> bool:
+    return _NOTHING.search(text.replace("\u2019", "'")) is not None
+
+
 def amounts_in(text: str) -> set[str]:
     """Every amount of money in a text, without commas, so that 1,20,000 equals 120,000."""
     found = (a or b for a, b in _FIGURE.findall(text))

@@ -72,9 +72,19 @@ kept because it explains the ideas. Where the two differ, this table is right.
 | Chunks per trip in `ai_chunks`, kept in step by a background task | A store of meanings, `meanings`, with a fingerprint of the text as the key | A changed comment has a new fingerprint, so there is nothing to keep in step. And nobody can look up a trip in it |
 | Google makes the vectors online | Online it searches by words only | To compare meanings, every comment of the trip would go to Google, and not only the few that answer the question |
 
-It looks in two ways and joins the lists (reciprocal rank fusion). `uv run python -m evals.search`
-measures it with 18 questions about 42 texts: words alone put the right text among the best
-eight 4 times, meaning 17 times.
+It looks by words and by meaning. `uv run python -m evals.search` measures that with 18
+questions about 42 texts. How often the right one is among the best eight, and how often it
+comes first:
+
+| Way of looking | In the best eight | First |
+| --- | --- | --- |
+| By words | 4 | 3 |
+| By meaning | 17 | 11 |
+| Both, joined by place (reciprocal rank fusion, the plan) | 17 | 6 |
+| Meaning leads, words get two seats (built) | 17 | 11 |
+
+And before the model may say "I couldn't find that", our code searches and shows it what it
+found. In the exam the small model gave up without looking three times out of four.
 
 When does this stop being enough? At about 5,000 texts in one trip. Then `caravan/ai/search.py`
 gets a second way to look, with `$vectorSearch`, and nothing else has to change.

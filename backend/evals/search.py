@@ -33,17 +33,19 @@ async def main() -> None:
     assert model is not None, "Set AI_PROVIDER=ollama first"
     meanings = Meanings(model, NothingKnown())  # type: ignore[arg-type]
     found = {"words": 0, "meaning": 0, "both": 0}
+    first = dict(found)
     for q in questions:
         words = by_words(q["ask"], texts)
         meaning = by_meaning(*await meanings.of(q["ask"], texts))
-        places = {"words": words, "meaning": meaning, "both": together([words, meaning])}
+        places = {"words": words, "meaning": meaning, "both": together(meaning, words)}
         row = []
         for name, ranked in places.items():
             place = ranked.index(q["at"]) + 1 if q["at"] in ranked else None
             found[name] += place is not None and place <= BEST
+            first[name] += place == 1
             row.append(f"{name} {place or '-':>3}")
         print("  ".join(row), " ", q["ask"])
-    print({name: f"{count}/{len(questions)} in the best {BEST}" for name, count in found.items()})
+    print({name: f"{n} of {len(questions)}, {first[name]} first" for name, n in found.items()})
 
 
 if __name__ == "__main__":
