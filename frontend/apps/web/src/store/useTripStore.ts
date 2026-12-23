@@ -18,7 +18,6 @@ import {
   LEGACY_LOCAL_STORAGE_KEY,
   withLocalStorageMigration,
 } from './storage'
-import { expenseEvents } from '../sync/events'
 import {
   canAddBack,
   canAddMembers,
@@ -195,9 +194,6 @@ export const useTripStore = create<TripState>()(
           createdAt: new Date().toISOString(),
         }
         set((state) => ({ expenses: [...state.expenses, created] }))
-        // The screen updates first; the sync outbox (if switched on) hears
-        // about it afterwards and sends it to the server when it can.
-        expenseEvents.emitCreated(created)
         return created.id
       },
 

@@ -105,6 +105,22 @@ function pickAdapter(): StorageAdapter {
 
 export const activeAdapter: StorageAdapter = pickAdapter()
 
+/** A store that is saved on this device. Reading it back takes a moment. */
+interface SavedStore {
+  persist: { hasHydrated: () => boolean; onFinishHydration: (listener: () => void) => () => void }
+}
+
+/** Resolves when a store has read what was saved. Changing it earlier would wipe that. */
+export function loadedFromDevice({ persist }: SavedStore): Promise<void> {
+  if (persist.hasHydrated()) return Promise.resolve()
+  return new Promise((resolve) => {
+    const stop = persist.onFinishHydration(() => {
+      stop()
+      resolve()
+    })
+  })
+}
+
 /** Wraps the adapter in the shape zustand's persist middleware expects. */
 export function createPersistStorage<T>(adapter: StorageAdapter): PersistStorage<T> {
   const warn = (error: unknown) =>

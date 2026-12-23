@@ -210,7 +210,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Expenses */
+        /**
+         * List Expenses
+         * @description Every shared expense, and your own private ones.
+         */
         get: operations["list_expenses_api_trips__trip_id__expenses_get"];
         put?: never;
         /**
@@ -220,6 +223,27 @@ export interface paths {
          */
         post: operations["create_expense_api_trips__trip_id__expenses_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/expenses/{expense_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Expense
+         * @description Save the whole expense as it should be now. A new key for each change, the same one on a retry.
+         */
+        put: operations["change_expense_api_trips__trip_id__expenses__expense_id__put"];
+        post?: never;
+        /** Delete Expense */
+        delete: operations["delete_expense_api_trips__trip_id__expenses__expense_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -361,6 +385,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trips/{trip_id}/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Settlements */
+        get: operations["list_settlements_api_trips__trip_id__settlements_get"];
+        put?: never;
+        /**
+         * Record Settlement
+         * @description Note that one traveller paid another back. This app never moves money itself.
+         */
+        post: operations["record_settlement_api_trips__trip_id__settlements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/settlements/{settlement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Settlement */
+        delete: operations["delete_settlement_api_trips__trip_id__settlements__settlement_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -464,6 +526,50 @@ export interface components {
             /** Transfers */
             transfers: components["schemas"]["TransferDto"][];
         };
+        /**
+         * ChangeExpenseRequest
+         * @description The whole expense as it should be now, and the version you were looking at.
+         */
+        ChangeExpenseRequest: {
+            amount: components["schemas"]["MoneyDto"];
+            /**
+             * Basedonversion
+             * @description The version you were looking at
+             */
+            basedOnVersion: number;
+            /** Category */
+            category: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Description */
+            description: string;
+            /** Fxrate */
+            fxRate?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Paidby */
+            paidBy: string;
+            /**
+             * Private
+             * @description Only you see it. It must be paid by you, for you alone
+             * @default false
+             */
+            private: boolean;
+            /**
+             * Soloextraminor
+             * @description The part paid only because you were alone, in the home currency
+             */
+            soloExtraMinor?: number | null;
+            split: components["schemas"]["SplitDto"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "paid" | "planned";
+        };
         /** @enum {string} */
         CheckInWhen: "morning" | "night";
         /** @enum {string} */
@@ -502,14 +608,46 @@ export interface components {
             description: string;
             /** Fxrate */
             fxRate?: string | null;
+            /** Note */
+            note?: string | null;
             /** Paidby */
             paidBy: string;
+            /**
+             * Private
+             * @description Only you see it. It must be paid by you, for you alone
+             * @default false
+             */
+            private: boolean;
+            /**
+             * Soloextraminor
+             * @description The part paid only because you were alone, in the home currency
+             */
+            soloExtraMinor?: number | null;
             split: components["schemas"]["SplitDto"];
             /**
              * Status
              * @enum {string}
              */
             status: "paid" | "planned";
+        };
+        /**
+         * CreateSettlementRequest
+         * @description Money one traveller gave another to settle up, in minor units of the home currency.
+         */
+        CreateSettlementRequest: {
+            /** Amountminor */
+            amountMinor: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** From */
+            from: string;
+            /** Note */
+            note?: string | null;
+            /** To */
+            to: string;
         };
         /**
          * CreateTripRequest
@@ -557,6 +695,10 @@ export interface components {
             amount: components["schemas"]["MoneyDto"];
             /** Category */
             category: string;
+            /** Changedat */
+            changedAt?: string | null;
+            /** Changedby */
+            changedBy?: string | null;
             /** Createdat */
             createdAt: string;
             /**
@@ -564,24 +706,37 @@ export interface components {
              * Format: date
              */
             date: string;
+            /**
+             * Deleted
+             * @description Only ever true in the ``current`` of a 409
+             */
+            deleted: boolean;
             /** Description */
             description: string;
             /** Fxrate */
             fxRate?: string | null;
             /** Id */
             id: string;
+            /** Note */
+            note?: string | null;
             original: components["schemas"]["MoneyDto"];
             /** Paidby */
             paidBy: string;
+            /** Private */
+            private: boolean;
             /** Sharesminor */
             sharesMinor: {
                 [key: string]: number;
             };
+            /** Soloextraminor */
+            soloExtraMinor?: number | null;
             split: components["schemas"]["SplitDto"];
             /** Status */
             status: string;
             /** Tripid */
             tripId: string;
+            /** Version */
+            version: number;
         };
         /** Invite */
         Invite: {
@@ -712,6 +867,10 @@ export interface components {
          * @description Every error looks like this (RFC 9457). ``title`` is stable; ``detail`` is for people.
          */
         Problem: {
+            /** @description Only on 409 for an expense or a payment: how it looks now, in the shape a GET would give */
+            current?: {
+                [key: string]: unknown;
+            };
             detail: string;
             /** @description Only on 400: which fields were wrong */
             errors?: {
@@ -744,6 +903,35 @@ export interface components {
              */
             basedOnVersion: number;
             terms: components["schemas"]["AgreementTermsDto"];
+        };
+        /** SettlementResponse */
+        SettlementResponse: {
+            /** Addedby */
+            addedBy?: string | null;
+            /** Amountminor */
+            amountMinor: number;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Deleted
+             * @description Only ever true in the ``current`` of a 409
+             */
+            deleted: boolean;
+            /** From */
+            from: string;
+            /** Id */
+            id: string;
+            /** Note */
+            note?: string | null;
+            /** To */
+            to: string;
+            /** Version */
+            version: number;
         };
         /** SignedInResponse */
         SignedInResponse: {
@@ -1388,6 +1576,117 @@ export interface operations {
             };
         };
     };
+    change_expense_api_trips__trip_id__expenses__expense_id__put: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                expense_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeExpenseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_expense_api_trips__trip_id__expenses__expense_id__delete: {
+        parameters: {
+            query: {
+                /** @description The version you were looking at */
+                basedOnVersion: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                expense_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     invite_api_trips__trip_id__invites_post: {
         parameters: {
             query?: never;
@@ -1793,6 +2092,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripResponse"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_settlements_api_trips__trip_id__settlements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementResponse"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    record_settlement_api_trips__trip_id__settlements_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSettlementRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_settlement_api_trips__trip_id__settlements__settlement_id__delete: {
+        parameters: {
+            query: {
+                /** @description The version you were looking at */
+                basedOnVersion: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                settlement_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description Something is wrong with the request */

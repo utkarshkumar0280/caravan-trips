@@ -4,12 +4,12 @@ import 'leaflet/dist/leaflet.css'
 import './index.css'
 import App from './App.tsx'
 import { startSignInFromEnv } from './sync/signInServer'
-import { startSyncFromEnv } from './sync/startSync'
+import { startTripDataFromEnv } from './sync/tripDataServer'
 import { startTripsFromEnv } from './sync/tripsServer'
 
 startSignInFromEnv()
 startTripsFromEnv()
-startSyncFromEnv()
+startTripDataFromEnv()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
