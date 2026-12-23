@@ -20,6 +20,9 @@ _ME = {"i", "me", "my", "myself", "you", "main", "maine", "mujhe"}
 """How people say "me", in English and in Hinglish."""
 
 
+_EVERYBODY = {"everyone", "everybody", "all", "all of us", "us", "sab", "sabke", "sabhi"}
+
+
 def say_money(minor: int, currency: str) -> str:
     """``120000`` paise is "₹1,200", and ``4550`` is "₹45.50". India writes 1,20,000."""
     digits = exponent_of(currency)
@@ -78,6 +81,10 @@ def who(trip: TripDocument, name: str, me: str) -> MemberDocument:
             raise DomainError(f"Nobody on this trip is called {name}. The people are: {names(trip)}")
         case several:
             raise DomainError(f"{name} can be {' or '.join(m.name for m in several)}. Ask which one")
+
+
+def means_everybody(name: str) -> bool:
+    return name.strip().lower() in _EVERYBODY
 
 
 def names(trip: TripDocument) -> str:

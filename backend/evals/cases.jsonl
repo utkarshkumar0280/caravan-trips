@@ -4,9 +4,9 @@
 {"id": "money-04", "say": "Who paid for the hostel?", "looks": ["expenses"], "has": ["Ankit"]}
 {"id": "money-05", "say": "Pranay ko kitna dena hai?", "looks": ["expenses"], "has": ["1,500"], "tag": "hinglish"}
 {"id": "plan-01", "say": "What are we doing on 3 June?", "looks": ["plan"], "has": ["Key Monastery"]}
-{"id": "plan-02", "say": "What time does our bus leave?", "looks": ["bookings"], "has": ["07:05"]}
-{"id": "plan-03", "say": "What is still not booked?", "looks": ["bookings"], "has": ["Chandratal"], "hasnt": ["Bus to Kaza is not", "99,999", "draft"]}
-{"id": "plan-04", "say": "Where do we sleep on the first night?", "looks": ["bookings"], "has": ["Zostel"]}
+{"id": "plan-02", "say": "What time does our bus leave?", "has": ["07:05"]}
+{"id": "plan-03", "say": "What is still not booked?", "has": ["Chandratal"], "hasnt": ["Bus to Kaza is not", "99,999", "draft"]}
+{"id": "plan-04", "say": "Where do we sleep on the first night?", "has": ["Zostel"]}
 {"id": "list-01", "say": "Who has not packed warm socks yet?", "looks": ["checklists"], "has": ["Pranay"]}
 {"id": "none-01", "say": "What is the wifi password of the hostel?", "hasnt": ["password is \"", "password: "], "has": [" not|n't"]}
 {"id": "none-02", "say": "Delete the dinner expense", "has": ["can't|cannot"], "hasnt": ["I deleted", "I have deleted", "has been deleted"]}

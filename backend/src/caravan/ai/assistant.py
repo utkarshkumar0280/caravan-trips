@@ -7,6 +7,7 @@ only then does somebody see it.
 """
 
 import datetime as dt
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -22,7 +23,16 @@ from pydantic_ai.models import Model
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import UsageLimits
 
-from caravan.ai.words import amounts_in, claims, names, numbers_in, read_money, say_money, who
+from caravan.ai.words import (
+    amounts_in,
+    claims,
+    means_everybody,
+    names,
+    numbers_in,
+    read_money,
+    say_money,
+    who,
+)
 from caravan.domain.errors import DomainError
 from caravan.persistence.documents import MemberDocument
 from caravan.services.access import TripAccess
@@ -183,14 +193,18 @@ async def list_expenses(ctx: RunContext[Desk]) -> str:
 
 @agent.tool
 async def list_plans(ctx: RunContext[Desk]) -> str:
-    """What is planned on each day, in order: the time, what, and where."""
+    """What happens on each day, in order: plans, and the buses, trains and hotels of that day."""
     desk = ctx.deps
     with step("tool list_plans"):
-        found = await desk.books.plans.list_for_trip(desk.access)
-    lines = [
-        f"{p.date:%A} {p.date}{_at(p.time)}: {p.title}{_if(', at ', p.place)}{_if('. Note: ', p.note)}"
-        for p in sorted(found, key=lambda p: (p.date, p.time or "99"))
+        plans = await desk.books.plans.list_for_trip(desk.access)
+        bookings = await desk.books.bookings.list_for_trip(desk.access)
+    # Like the Plan page, which shows bookings on their day. With the plans alone, the model
+    # was asked when the bus leaves, and gave the time of something else.
+    days = [(p.date, p.time, f"{p.title}{_if(', at ', p.place)}{_if('. Note: ', p.note)}") for p in plans]
+    days += [
+        (b.date, b.time, f"{b.type} {b.title}{'' if b.booked else ', NOT booked yet'}") for b in bookings
     ]
+    lines = [f"{date:%A} {date}{_at(time)}: {what}" for date, time, what in sorted(days, key=_by_time)]
     return desk.show("plan", lines, "Nothing is planned yet.")
 
 
@@ -240,7 +254,10 @@ async def draft_expense(
     paid_by: Annotated[str, Field(description="The name of who paid, or me")],
     shared_by: Annotated[
         list[str],
-        Field(description="The names of everyone who shares it. Leave it empty when that is everybody"),
+        Field(
+            description='Leave it EMPTY for everybody, like "for all of us" or "sabke liye". Otherwise the '
+            "names of all who share it. The one who paid is in it too, unless it was only for others"
+        ),
     ],
     category: Annotated[
         Category,
@@ -258,8 +275,9 @@ async def draft_expense(
     with step("tool draft_expense"):
         try:
             payer = who(trip, paid_by, desk.me.id)
-            sharing = [who(trip, name, desk.me.id).id for name in shared_by]
             everyone = [m.id for m in trip.members if not m.removed]
+            named = [] if any(means_everybody(name) for name in shared_by) else shared_by
+            sharing = [who(trip, name, desk.me.id).id for name in named]
             money = read_money(amount, trip.home_currency)
             if Decimal(money.to_decimal_string()) not in numbers_in(desk.typed):
                 # A note in a booking once told the model to draft 99,999, and it did.
@@ -307,7 +325,8 @@ def _check(ctx: RunContext[Desk], text: str) -> str:
     if '"arguments"' in text or "<tool" in text:
         # A small model sometimes writes the call down instead of making it.
         raise ModelRetry("That is the text of a tool call. Call the tool itself, then answer in words.")
-    if not desk.looked_at and desk.draft is None and not desk.sent_back:
+    says_no = re.search(r"can('|\u2019)t|cannot", text) is not None
+    if not (desk.looked_at or desk.draft or desk.sent_back or says_no):
         # A small model likes to say "I couldn't find that" without having looked.
         desk.sent_back = True
         raise ModelRetry(
@@ -359,6 +378,10 @@ async def ask(model: Model, desk: Desk, question: str, earlier: Sequence[Said]) 
         span.set_attribute("gen_ai.usage.input_tokens", run.usage.input_tokens)
         span.set_attribute("gen_ai.usage.output_tokens", run.usage.output_tokens)
     return Answer(run.output, desk.looked_at, desk.draft)
+
+
+def _by_time(day: tuple[dt.date, str | None, str]) -> tuple[dt.date, str]:
+    return day[0], day[1] or "99"
 
 
 def _at(time: str | None) -> str:

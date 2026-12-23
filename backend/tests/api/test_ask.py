@@ -174,7 +174,10 @@ def test_it_reads_the_plan_the_bookings_and_the_lists(model: Model, spiti: Spiti
     answer = spiti.ask("Tell me everything").json()
 
     _, plans, bookings, lists, expenses = model.told
-    assert plans == "Thursday 2027-06-03 at 06:30: Key Monastery"
+    assert plans.splitlines() == [
+        "Tuesday 2027-06-01: bus Bus to Kaza, NOT booked yet",
+        "Thursday 2027-06-03 at 06:30: Key Monastery",
+    ]
     assert "NOT booked yet" in bookings
     assert "Warm socks, still to do for you, Ankit" in lists
     assert "Total spent so far: ₹2,400" in expenses
@@ -219,7 +222,7 @@ def test_a_sentence_becomes_a_draft_and_nothing_is_saved(model: Model, spiti: Sp
             what="Taxi",
             amount="1,001",
             paid_by="Ankit",
-            shared_by=[],
+            shared_by=["everyone"],
             category="transport",
         ),
         "Here is a draft. Press Add it to save it.",
