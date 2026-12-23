@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Field, TextInput } from '../../components/ui/Field'
+import { rememberWhereTo } from '../../lib/afterSignIn'
 import { isValidEmail } from '../../lib/auth'
 import { useAuthStore } from '../../store/useAuthStore'
 import { routes } from '../../routes'
@@ -26,6 +27,7 @@ export function SignIn() {
     event.preventDefault()
     if (!isValidEmail(email)) return setError('That does not look like an email address.')
     requestLink(email)
+    rememberWhereTo(from)
     navigate(routes.checkEmail, { state: { from } })
   }
 
@@ -39,6 +41,7 @@ export function SignIn() {
           New to Caravan Trips?{' '}
           <Link
             to={routes.signUp}
+            state={{ from }}
             className="font-medium text-alpine-700 hover:underline dark:text-alpine-300"
           >
             Create an account

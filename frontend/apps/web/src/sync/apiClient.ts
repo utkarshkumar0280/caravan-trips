@@ -37,6 +37,9 @@ export function classify(status: number): SendResult {
   if (status >= 200 && status < 300) return 'done'
   // Timeouts, rate limits and server errors may pass next time.
   if (status === 408 || status === 429 || status >= 500) return 'retry'
+  // The session ran out while the phone was offline. The change is fine; it
+  // waits until the person signs in again, and is sent then.
+  if (status === 401) return 'retry'
   // Anything else is the server saying "this request is wrong". Sending the
   // same bytes again would only fail again.
   return 'rejected'

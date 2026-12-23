@@ -1,7 +1,6 @@
 # ADR-0017: One trip can never see another
 
-- Status: Proposed on Dec 23 2026. It becomes Accepted when Utkarsh merges the
-  PR that adds it.
+- Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 18).
 - Code: `caravan/services/access.py` (the door), `caravan/api/access.py`,
   `TripCollection` in `caravan/persistence/mongo.py`
 - Tests: `tests/api/test_trip_permissions.py`

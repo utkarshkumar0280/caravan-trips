@@ -48,7 +48,8 @@ export function StartGroup() {
             friends and choose who else can manage the crew.
           </p>
           <div className="flex-1" />
-          <Link to={`${routes.signUp}?kind=group`} state={{ from }} className="mt-6 self-start">
+          {/* No `from` here: it is for the demo pages, and it would win over creating a trip. */}
+          <Link to={`${routes.signUp}?kind=group`} className="mt-6 self-start">
             <Button variant="primary">Create an account</Button>
           </Link>
           <p className="mt-2 text-xs text-slate-400">

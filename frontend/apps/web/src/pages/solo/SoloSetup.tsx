@@ -20,6 +20,7 @@ import {
 import { isValidEmail } from '../../lib/auth'
 import { formatMoney, rupeesToPaise } from '../../lib/money'
 import { GRACE_MINUTES } from '../../lib/checkIns'
+import { useAuthStore } from '../../store/useAuthStore'
 import { useTripsStore } from '../../store/useTripsStore'
 import { routes } from '../../routes'
 
@@ -35,7 +36,10 @@ const STEPS = ['Where and when', 'Your style', 'Who should know', 'Check and fin
 export function SoloSetup() {
   const navigate = useNavigate()
   const addTrip = useTripsStore((s) => s.addTrip)
+  const account = useAuthStore((s) => s.account)
   const [step, setStep] = useState(0)
+  const [saving, setSaving] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
 
   // Step 1
   const [destination, setDestination] = useState('')
@@ -56,18 +60,27 @@ export function SoloSetup() {
   const next = () => setStep(step + 1)
 
   const finish = () => {
-    const id = addTrip({
-      kind: 'solo',
-      name: `${destination} on my own`,
-      destination,
-      startDate,
-      endDate,
-      currency: 'INR',
-      style: { pace, sleep, company, dailyBudget },
-      contacts,
-      checkIn,
-    })
-    navigate(`${routes.solo}?trip=${id}`)
+    setSaving(true)
+    setProblem(null)
+    addTrip(
+      {
+        kind: 'solo',
+        name: `${destination.trim()} on my own`,
+        destination: destination.trim(),
+        startDate,
+        endDate,
+        currency: 'INR',
+        style: { pace, sleep, company, dailyBudget },
+        contacts,
+        checkIn,
+      },
+      (result) => {
+        setSaving(false)
+        if (!result.ok) return setProblem(result.problem)
+        // With no account this was a try-out, which has no page of its own under /trips.
+        navigate(account ? routes.trip(result.trip.id) : `${routes.solo}?trip=${result.trip.id}`)
+      },
+    )
   }
 
   const shell = (children: React.ReactNode) => <PublicShell>{children}</PublicShell>
@@ -213,7 +226,13 @@ export function SoloSetup() {
       onBack={back}
       onNext={finish}
       nextLabel="Start my trip"
+      nextDisabled={saving}
     >
+      {problem ? (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {problem}
+        </p>
+      ) : null}
       <dl className="divide-y divide-alpine-100 text-sm dark:divide-slate-800">
         <Summary label="Where" value={destination} />
         <Summary label="When" value={`${startDate} to ${endDate}`} />
@@ -315,8 +334,8 @@ function ContactList({
         </Button>
       </div>
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-        Alerts go by email only, and only to people with a Caravan account. They will get an email
-        asking them to join.
+        Alerts go by email only, and only to people with a Caravan account. We save your list now.
+        The emails are not switched on yet, so tell your people your plan yourself until they are.
       </p>
     </div>
   )

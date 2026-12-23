@@ -1,8 +1,7 @@
 # ADR-0007: MongoDB for an app that handles money
 
-- Status: The choice of MongoDB was Accepted by Utkarsh on Dec 14 2026. This
-  file writes it down and adds the migration runner (Dec 23 2026), which becomes
-  Accepted when he merges the PR that adds it.
+- Status: Accepted by Utkarsh. MongoDB itself on Dec 14 2026, and the
+  protections below on Dec 23 2026 (merged in PR 18). Validators come in step 7.
 - Code: `backend/src/caravan/persistence/`
 
 ## Context

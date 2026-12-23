@@ -5,6 +5,7 @@ WORKDIR /src
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
+COPY tools/api-types/package.json tools/api-types/
 RUN pnpm install --frozen-lockfile
 COPY apps/web apps/web
 # "/" means the API is on the same origin; nginx forwards /api to it.

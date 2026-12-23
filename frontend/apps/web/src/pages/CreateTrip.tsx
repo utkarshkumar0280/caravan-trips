@@ -1,20 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Copy, Shield, Trash2, UserPlus } from 'lucide-react'
+import { Shield, Trash2, UserPlus } from 'lucide-react'
+import { AgreementForm, blankDraft, problemWith, termsFrom } from '../components/AgreementForm'
 import { Button } from '../components/ui/Button'
-import { ChoiceGroup } from '../components/ui/ChoiceGroup'
 import { Field, TextInput } from '../components/ui/Field'
 import { StepForm } from '../components/ui/StepForm'
 import { PublicShell } from './public/PublicShell'
-import { formatMoney, rupeesToPaise } from '../lib/money'
-import {
-  DROPOUT_RULE_LABELS,
-  SPLIT_RULE_LABELS,
-  emptyAgreement,
-  useTripsStore,
-  type DropoutRule,
-  type SplitRule,
-} from '../store/useTripsStore'
+import { emptyAgreement, useTripsStore } from '../store/useTripsStore'
 import { useAuthStore } from '../store/useAuthStore'
 import { routes } from '../routes'
 
@@ -40,39 +32,42 @@ export function CreateTrip() {
   // Step 2
   const [invited, setInvited] = useState<string[]>([])
   // Step 3
-  const [splitRule, setSplitRule] = useState<SplitRule>('shared-equal')
-  const [perPerson, setPerPerson] = useState('')
-  const [deposit, setDeposit] = useState('')
-  const [optOutDate, setOptOutDate] = useState('')
-  const [dropoutRule, setDropoutRule] = useState<DropoutRule>('they-pay')
+  const [draft, setDraft] = useState(blankDraft)
+  const [saving, setSaving] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
 
   const datesBackwards = Boolean(startDate && endDate && endDate < startDate)
   const basicsDone = name.trim() !== '' && startDate !== '' && endDate !== '' && !datesBackwards
 
+  const agreementProblem = problemWith(draft, endDate)
+
   const save = (withAgreement: boolean) => {
-    const id = addTrip({
-      kind: 'group',
-      name: name.trim(),
-      destination: destination.trim(),
-      startDate,
-      endDate,
-      currency: 'INR',
-      invited,
-      agreement: withAgreement
-        ? {
-            ...emptyAgreement(),
-            splitRule,
-            perPersonEstimate: perPerson ? rupeesToPaise(perPerson) : null,
-            deposit: deposit ? rupeesToPaise(deposit) : null,
-            depositDue: '',
-            optOutDate,
-            dropoutRule,
-            // You wrote it, so you have agreed to it. Everyone else still must.
-            agreedBy: account ? { [account.email]: new Date().toISOString() } : {},
-          }
-        : null,
-    })
-    navigate(`${routes.trips}?new=${id}`)
+    setSaving(true)
+    setProblem(null)
+    addTrip(
+      {
+        kind: 'group',
+        name: name.trim(),
+        destination: destination.trim(),
+        startDate,
+        endDate,
+        currency: 'INR',
+        invited,
+        agreement: withAgreement
+          ? {
+              ...emptyAgreement(),
+              ...termsFrom(draft),
+              // You wrote it, so you have agreed to it. Everyone else still must.
+              agreedBy: account ? { [account.email]: new Date().toISOString() } : {},
+            }
+          : null,
+      },
+      (result) => {
+        setSaving(false)
+        if (result.ok) navigate(`${routes.trips}?new=${result.trip.id}`)
+        else setProblem(result.problem)
+      },
+    )
   }
 
   const back = () => (step === 0 ? navigate(routes.trips) : setStep(step - 1))
@@ -112,7 +107,12 @@ export function CreateTrip() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="First day">
               {(id) => (
-                <TextInput id={id} type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                <TextInput
+                  id={id}
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                />
               )}
             </Field>
             <Field
@@ -120,7 +120,12 @@ export function CreateTrip() {
               error={datesBackwards ? 'The last day comes before the first.' : null}
             >
               {(id) => (
-                <TextInput id={id} type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                <TextInput
+                  id={id}
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                />
               )}
             </Field>
           </div>
@@ -145,13 +150,11 @@ export function CreateTrip() {
           onNext={() => setStep(2)}
           skip={{ label: 'Skip for now', onSkip: () => setStep(2) }}
         >
-          <InviteList invited={invited} onChange={setInvited} tripName={name} />
+          <InviteList invited={invited} onChange={setInvited} />
         </StepForm>
       </PublicShell>
     )
   }
-
-  const estimate = perPerson ? rupeesToPaise(perPerson) : 0
 
   return (
     <PublicShell>
@@ -163,104 +166,35 @@ export function CreateTrip() {
         onBack={back}
         onNext={() => save(true)}
         nextLabel="Create the trip"
-        skip={{ label: 'Skip for now', onSkip: () => save(false) }}
+        nextDisabled={saving || agreementProblem !== null}
+        skip={saving ? undefined : { label: 'Skip for now', onSkip: () => save(false) }}
       >
-        <ChoiceGroup
-          name="splitRule"
-          legend="How are costs split?"
-          options={(Object.keys(SPLIT_RULE_LABELS) as SplitRule[]).map((value) => ({
-            value,
-            label: SPLIT_RULE_LABELS[value],
-          }))}
-          value={splitRule}
-          onChange={setSplitRule}
-        />
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="Rough spend per person"
-            hint={estimate > 0 ? `About ${formatMoney(estimate)} each.` : 'So nobody is surprised.'}
-          >
-            {(id) => (
-              <TextInput
-                id={id}
-                type="number"
-                inputMode="numeric"
-                min={0}
-                value={perPerson}
-                onChange={(e) => setPerPerson(e.target.value)}
-                placeholder="15000"
-              />
-            )}
-          </Field>
-          <Field label="Deposit" hint="What each person puts in up front.">
-            {(id) => (
-              <TextInput
-                id={id}
-                type="number"
-                inputMode="numeric"
-                min={0}
-                value={deposit}
-                onChange={(e) => setDeposit(e.target.value)}
-                placeholder="5000"
-              />
-            )}
-          </Field>
-        </div>
-
-        <Field
-          label="Opt-out date"
-          hint="The last day someone can drop out without paying their share."
-        >
-          {(id) => (
-            <TextInput id={id} type="date" value={optOutDate} onChange={(e) => setOptOutDate(e.target.value)} />
-          )}
-        </Field>
-
-        <ChoiceGroup
-          name="dropoutRule"
-          legend="If someone drops out after that date"
-          hint="The awkward conversation, had once, in advance."
-          options={(Object.keys(DROPOUT_RULE_LABELS) as DropoutRule[]).map((value) => ({
-            value,
-            label: DROPOUT_RULE_LABELS[value],
-          }))}
-          value={dropoutRule}
-          onChange={setDropoutRule}
-        />
+        <AgreementForm draft={draft} onChange={setDraft} />
+        {(agreementProblem ?? problem) ? (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {agreementProblem ?? problem}
+          </p>
+        ) : null}
       </StepForm>
     </PublicShell>
   )
 }
 
-/** Who to invite. The invite link is the method we settled on (ADR-0020). */
+/** Names to expect. They come in through the invite link, which exists once the trip does (ADR-0024). */
 function InviteList({
   invited,
   onChange,
-  tripName,
 }: {
   invited: string[]
   onChange: (invited: string[]) => void
-  tripName: string
 }) {
   const [name, setName] = useState('')
-  const [copied, setCopied] = useState(false)
   const trimmed = name.trim()
 
   const add = () => {
     if (!trimmed || invited.includes(trimmed)) return
     onChange([...invited, trimmed])
     setName('')
-  }
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard?.writeText(`${window.location.origin}/join/demo-invite`)
-      setCopied(true)
-    } catch {
-      // Clipboard blocked. The link is on screen anyway.
-      setCopied(false)
-    }
   }
 
   return (
@@ -307,13 +241,10 @@ function InviteList({
       </div>
 
       <div className="mt-4 rounded-lg bg-alpine-50 p-3 dark:bg-slate-800">
-        <p className="text-sm font-medium">Or send a link</p>
+        <p className="text-sm font-medium">They join with a link</p>
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-          Anyone with the link joins {tripName || 'the trip'} as crew.
+          You get one to share as soon as the trip is created. Whoever opens it joins as crew.
         </p>
-        <Button size="sm" className="mt-2" onClick={copyLink} icon={<Copy size={14} />}>
-          {copied ? 'Link copied' : 'Copy invite link'}
-        </Button>
       </div>
     </div>
   )

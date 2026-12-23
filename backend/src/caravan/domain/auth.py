@@ -8,11 +8,8 @@ import hashlib
 import re
 import secrets
 from datetime import timedelta
-from typing import Literal
 
 from caravan.domain.errors import DomainError
-
-type TripKind = Literal["solo", "group"]
 
 LINK_LIFETIME = timedelta(minutes=15)
 RESEND_WAIT = timedelta(seconds=30)

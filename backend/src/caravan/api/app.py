@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from caravan.api import auth, crew, errors, expenses, trips
+from caravan.api import auth, contract, crew, errors, expenses, joining, trips
 from caravan.api.demo import DEMO_TRIP_ID, seed_if_missing
 from caravan.api.origin import check_origin
 from caravan.api.settings import Settings
@@ -33,6 +33,7 @@ from caravan.persistence.mongo import (
 from caravan.services.access import TripDoor
 from caravan.services.accounts import AccountService
 from caravan.services.expenses import ExpenseService
+from caravan.services.joining import JoinService
 from caravan.services.mail import Mail
 from caravan.services.trips import TripService
 
@@ -53,6 +54,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         await seed_if_missing(trip_repo, settings.caravan_demo_enabled)
         app.state.db = db
         app.state.trip_service = TripService(trip_repo, expense_repo)
+        app.state.join_service = JoinService(trip_repo)
         app.state.trip_door = TripDoor(trip_repo, DEMO_TRIP_ID if settings.caravan_demo_enabled else None)
         app.state.expense_service = ExpenseService(expense_repo)
         app.state.account_service = AccountService(
@@ -68,16 +70,18 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
 
     app = FastAPI(
         title="Caravan Trips API",
-        version="0.3.0",
+        version="0.4.0",
         lifespan=lifespan,
         dependencies=[Depends(check_origin)],  # every route, so a new one cannot forget it
     )
     app.state.settings = settings
     errors.install(app)
+    contract.install(app)
     app.include_router(auth.router)
     app.include_router(trips.router)
     app.include_router(expenses.router)
     app.include_router(crew.router)
+    app.include_router(joining.router)
 
     @app.get("/health", tags=["health"])
     async def health(request: Request) -> JSONResponse:

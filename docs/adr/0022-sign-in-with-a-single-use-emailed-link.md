@@ -2,8 +2,7 @@
 
 - Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 17). It writes
   down what Utkarsh built on his own laptop between Dec 18 and 21.
-- Built: the web app's screens, still with fake sending, and the backend. Step 5
-  of [the build plan](../BUILD_PLAN.md) connects the two.
+- Built: the web app's screens and the backend, connected since Dec 23.
 - Code (paths inside `frontend/apps/web/src`): `lib/auth.ts`
   (the rules), `store/useAuthStore.ts` (the session), the pages `/signup`,
   `/signin`, `/signin/check-email` and `/auth/callback`, which share one
@@ -40,10 +39,10 @@ No password ever exists.
    rides inside the pending link, so the link itself decides where you land
    next. ADR-0023 says where.
 
-In the UI phase nothing is emailed. The "Check your email" screen shows the
+With no server, nothing is emailed. The "Check your email" screen shows the
 link so the whole flow can be clicked through with no server, and the session
-lives in `sessionStorage`. When the backend arrives, only `requestLink` in the
-store changes.
+lives in `sessionStorage`. That is still how the app works when
+`VITE_API_BASE_URL` is not set.
 
 ## Why
 - No passwords to store, reset or leak.
@@ -55,6 +54,20 @@ store changes.
   slow.
 - Someone who can read your email can sign in as you. That is true of every
   "forgot password" flow too, so it is not a new risk.
+
+## The web app with a real server (built on Dec 23 2026, step 5 of the build plan)
+Code: `src/sync/signInServer.ts`, `src/store/useAuthStore.ts`,
+`src/lib/afterSignIn.ts`. Tests: `src/test/serverSignIn.test.tsx`.
+
+- **The link opens in a new tab**, which knows nothing about the old one. So the
+  page you were heading for is noted on the device, for 15 minutes.
+- **No signal is not the same as signed out.** The app remembers who was here
+  last, so your trips still open in the mountains. The server checks the cookie
+  every time it can be reached.
+- **Signing out with no signal** works at once on the device. The server is told
+  first thing when the signal is back.
+- **An expense typed offline waits** if your session ran out meanwhile, and goes
+  out after you sign in again. Before, it would have been thrown away.
 
 ## The backend (built on Dec 23 2026, step 3 of the build plan)
 Code: `caravan/domain/auth.py` (the rules), `caravan/persistence/accounts.py`,

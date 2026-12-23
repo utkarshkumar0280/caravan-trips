@@ -2,26 +2,28 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BellRing, Check, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
 import { SoloLayout } from '../../components/layout/SoloLayout'
+import { InviteLinkCard } from '../../components/trip/InviteLinkCard'
 import { Badge, Card, SectionHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { ProgressBar } from '../../components/ui/ProgressBar'
-import { soloDemo, type SoloTrip } from '../../data/soloTrip'
+import { soloDemo, type SoloTrip, type TrustedContact } from '../../data/soloTrip'
 import { GRACE_MINUTES, whatHappensIfYouGoQuiet } from '../../lib/checkIns'
 import { formatMoney } from '../../lib/money'
 import { formatShortDate } from '../../lib/dates'
-import { useTripsStore } from '../../store/useTripsStore'
+import { routes } from '../../routes'
+import { useTripsStore, type SavedTrip } from '../../store/useTripsStore'
 
 /**
  * The solo trip home: Today (DESIGN.md 7.14). The check-in sits at the top
  * because it is the one thing with a deadline, then today's plan, what today
  * costs, and what Caravan suggests.
  */
-export function SoloToday() {
+export function SoloToday({ trip: yours }: { trip?: SavedTrip }) {
   const [params] = useSearchParams()
-  const trips = useTripsStore((s) => s.trips)
+  const triedOut = useTripsStore((s) => s.trips).find((t) => t.id === params.get('trip'))
 
-  // A trip you just made, or the demo everyone can look at.
-  const saved = trips.find((t) => t.id === params.get('trip'))
+  // Your own trip, one you tried out with no account, or the demo everyone can look at.
+  const saved = yours ?? triedOut
   const trip: SoloTrip = saved
     ? {
         ...soloDemo,
@@ -31,6 +33,8 @@ export function SoloToday() {
         style: saved.style ?? soloDemo.style,
         contacts: saved.contacts ?? [],
         checkIn: saved.checkIn ?? soloDemo.checkIn,
+        // The demo's cafes are in Rishikesh. Yours starts empty.
+        today: [],
       }
     : soloDemo
 
@@ -40,8 +44,17 @@ export function SoloToday() {
   return (
     <SoloLayout
       destination={trip.destination}
-      emergencyNumber={trip.emergencyNumber}
-      checkInPill={<CheckInPill done={checkedIn} when={trip.checkIn} />}
+      emergencyNumber={saved ? undefined : trip.emergencyNumber}
+      leaveTo={yours ? routes.trips : routes.welcome}
+      checkInPill={
+        saved ? (
+          <span className="text-sm text-slate-500 dark:text-slate-400">
+            Check-in alerts are not on yet
+          </span>
+        ) : (
+          <CheckInPill done={checkedIn} when={trip.checkIn} />
+        )
+      }
     >
       <div className="space-y-5">
         <div>
@@ -54,11 +67,15 @@ export function SoloToday() {
           </p>
         </div>
 
-        <CheckInCard
-          done={checkedIn}
-          onCheckIn={() => setCheckedIn(true)}
-          contactNames={trip.contacts.map((c) => c.name)}
-        />
+        {saved ? (
+          <AlertsNotOnYet contacts={trip.contacts} />
+        ) : (
+          <CheckInCard
+            done={checkedIn}
+            onCheckIn={() => setCheckedIn(true)}
+            contactNames={trip.contacts.map((c) => c.name)}
+          />
+        )}
 
         <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
           <Card className="p-5">
@@ -67,6 +84,11 @@ export function SoloToday() {
               subtitle="Loose on purpose. Nothing here is booked."
               icon={<Check size={18} />}
             />
+            {trip.today.length === 0 ? (
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Nothing yet. Adding plans to your own trips is being built next.
+              </p>
+            ) : null}
             <ol className="space-y-3">
               {trip.today.map((item) => (
                 <li key={item.id} className="flex gap-3">
@@ -104,42 +126,77 @@ export function SoloToday() {
               <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
                 of {formatMoney(trip.style.dailyBudget)} planned
               </p>
-              <ProgressBar value={spentToday} max={trip.style.dailyBudget} tone="bonfire" className="mt-3" />
+              <ProgressBar
+                value={spentToday}
+                max={trip.style.dailyBudget}
+                tone="bonfire"
+                className="mt-3"
+              />
               <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 {formatMoney(Math.max(0, trip.style.dailyBudget - spentToday))} left for today.
               </p>
             </Card>
 
-            <Card className="p-5">
-              <div className="flex items-start gap-3">
-                <Sparkles size={18} className="mt-0.5 shrink-0 text-violet-600 dark:text-violet-300" />
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-semibold tracking-tight">Caravan suggests</h2>
-                    <Badge tone="violet">AI draft</Badge>
+            {yours?.members ? <InviteLinkCard trip={yours} /> : null}
+
+            {/* A suggestion about Rishikesh makes no sense on somebody's real trip. */}
+            {saved ? null : (
+              <Card className="p-5">
+                <div className="flex items-start gap-3">
+                  <Sparkles
+                    size={18}
+                    className="mt-0.5 shrink-0 text-violet-600 dark:text-violet-300"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-lg font-semibold tracking-tight">Caravan suggests</h2>
+                      <Badge tone="violet">AI draft</Badge>
+                    </div>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      Share the taxi to Neer Garh with two people from your hostel and it costs you
+                      ₹120 instead of ₹420.
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button size="sm" variant="primary">
+                        Confirm
+                      </Button>
+                      <Button size="sm" variant="ghost">
+                        Not now
+                      </Button>
+                    </div>
+                    <p className="mt-2 text-xs text-slate-400">
+                      Nothing is saved until you press Confirm.
+                    </p>
                   </div>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                    Share the taxi to Neer Garh with two people from your hostel and it costs you
-                    ₹120 instead of ₹420.
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button size="sm" variant="primary">
-                      Confirm
-                    </Button>
-                    <Button size="sm" variant="ghost">
-                      Not now
-                    </Button>
-                  </div>
-                  <p className="mt-2 text-xs text-slate-400">
-                    Nothing is saved until you press Confirm.
-                  </p>
                 </div>
-              </div>
-            </Card>
+              </Card>
+            )}
           </div>
         </div>
       </div>
     </SoloLayout>
+  )
+}
+
+/**
+ * On a real trip we must not pretend. Someone who believes their mother gets an
+ * email would not text her. This card goes when step 8 of the build plan sends real ones.
+ */
+function AlertsNotOnYet({ contacts }: { contacts: readonly TrustedContact[] }) {
+  const names = contacts.map((c) => c.name).join(' and ')
+  return (
+    <Card className="border-bonfire-200 bg-bonfire-50 p-5 dark:border-bonfire-900 dark:bg-bonfire-900/20">
+      <SectionHeader
+        title="Check-in alerts are not on yet"
+        subtitle="Nobody is emailed if you go quiet, so tell your people your plan yourself for now."
+        icon={<BellRing size={18} />}
+      />
+      <p className="text-sm text-slate-600 dark:text-slate-300">
+        {contacts.length
+          ? `We saved ${names} as your people for when alerts start.`
+          : 'You have not picked anyone who should know you are safe.'}
+      </p>
+    </Card>
   )
 }
 
@@ -179,7 +236,13 @@ function CheckInCard({
   const timeline = whatHappensIfYouGoQuiet(contactNames)
 
   return (
-    <Card className={done ? 'p-5' : 'border-bonfire-200 bg-bonfire-50 p-5 dark:border-bonfire-900 dark:bg-bonfire-900/20'}>
+    <Card
+      className={
+        done
+          ? 'p-5'
+          : 'border-bonfire-200 bg-bonfire-50 p-5 dark:border-bonfire-900 dark:bg-bonfire-900/20'
+      }
+    >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">

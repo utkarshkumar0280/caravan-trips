@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Field, TextInput } from '../../components/ui/Field'
+import { rememberWhereTo } from '../../lib/afterSignIn'
 import { isValidEmail } from '../../lib/auth'
 import { useAuthStore } from '../../store/useAuthStore'
 import { routes } from '../../routes'
@@ -29,6 +30,7 @@ export function SignUp() {
     if (!isValidEmail(email)) return setError('That does not look like an email address.')
     // The kind rides along, so clicking the link lands in the right onboarding.
     requestLink(email, name, solo ? 'solo' : 'group')
+    rememberWhereTo(from)
     navigate(routes.checkEmail, { state: { from } })
   }
 
@@ -43,7 +45,7 @@ export function SignUp() {
       backTo={solo ? routes.startSolo : routes.startGroup}
       footer={
         <>
-          Already have an account? <TextLink to={routes.signIn}>Sign in</TextLink>
+          Already have an account? <TextLink to={routes.signIn} from={from}>Sign in</TextLink>
         </>
       }
     >
@@ -93,9 +95,9 @@ export function SignUp() {
   )
 }
 
-function TextLink({ to, children }: { to: string; children: string }) {
+function TextLink({ to, from, children }: { to: string; from?: string; children: string }) {
   return (
-    <Link to={to} className="font-medium text-alpine-700 hover:underline dark:text-alpine-300">
+    <Link to={to} state={{ from }} className="font-medium text-alpine-700 hover:underline dark:text-alpine-300">
       {children}
     </Link>
   )

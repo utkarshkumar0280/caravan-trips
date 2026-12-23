@@ -23,11 +23,25 @@ from caravan.domain.money import Money
 from caravan.domain.ordering import sorted_by_id
 from caravan.domain.roles import Role
 from caravan.domain.split import Equal, Exact, SplitRule, Weighted
+from caravan.domain.trips import (
+    AgreementTerms,
+    CheckInWhen,
+    Company,
+    Pace,
+    Sleep,
+    TripKind,
+)
 
 PAID = "paid"
 PLANNED = "planned"
 
 type Bson = dict[str, Any]
+
+
+def now() -> datetime:
+    """This moment, to the second. MongoDB drops anything below a millisecond, so without
+    this the first answer and every later one would differ by a hair."""
+    return datetime.now(UTC).replace(microsecond=0)
 
 
 def date_to_bson(day: dt.date) -> datetime:
@@ -78,6 +92,69 @@ def split_from_bson(doc: Mapping[str, Any]) -> SplitRule:
 
 
 @dataclass(frozen=True, slots=True)
+class ContactDocument:
+    """Someone to email if this traveller goes quiet. Alerts need a Caravan account (ADR-0023)."""
+
+    name: str
+    email: str
+    relation: str = ""
+    sees_plan: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class StyleDocument:
+    pace: Pace
+    sleep: Sleep
+    company: Company
+    daily_budget: int
+    """In minor units of the trip's home currency."""
+
+
+@dataclass(frozen=True, slots=True)
+class PersonalDocument:
+    """One traveller's private part of a trip: their budget, and who should know they are safe.
+
+    It is only ever shown to the traveller it belongs to. The rest of the crew
+    must not see someone's budget, or their mother's email address.
+    """
+
+    style: StyleDocument | None = None
+    check_in: CheckInWhen | None = None
+    contacts: tuple[ContactDocument, ...] = ()
+
+    def to_bson(self) -> Bson:
+        doc: Bson = {
+            "contacts": [
+                {"name": c.name, "email": c.email, "relation": c.relation, "seesPlan": c.sees_plan}
+                for c in self.contacts
+            ]
+        }
+        if self.style is not None:
+            doc["style"] = {
+                "pace": self.style.pace,
+                "sleep": self.style.sleep,
+                "company": self.style.company,
+                "dailyBudget": Int64(self.style.daily_budget),
+            }
+        if self.check_in is not None:
+            doc["checkIn"] = self.check_in
+        return doc
+
+    @staticmethod
+    def from_bson(doc: Mapping[str, Any]) -> "PersonalDocument":
+        style = doc.get("style")
+        return PersonalDocument(
+            style=StyleDocument(style["pace"], style["sleep"], style["company"], int(style["dailyBudget"]))
+            if style
+            else None,
+            check_in=doc.get("checkIn"),
+            contacts=tuple(
+                ContactDocument(c["name"], c["email"], c["relation"], c["seesPlan"]) for c in doc["contacts"]
+            ),
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class MemberDocument:
     """A traveller, embedded in the trip because the list is small and edited with it.
 
@@ -91,11 +168,14 @@ class MemberDocument:
     role: Role = "crew"
     account_id: str | None = None
     removed: bool = False
+    personal: PersonalDocument | None = None
 
     def to_bson(self) -> Bson:
         doc: Bson = {"id": self.id, "name": self.name, "role": self.role, "removed": self.removed}
         if self.account_id is not None:
             doc["accountId"] = self.account_id
+        if self.personal is not None:
+            doc["personal"] = self.personal.to_bson()
         return doc
 
     @staticmethod
@@ -106,6 +186,85 @@ class MemberDocument:
             role=doc.get("role", "crew"),
             account_id=doc.get("accountId"),
             removed=bool(doc.get("removed", False)),
+            personal=PersonalDocument.from_bson(doc["personal"]) if "personal" in doc else None,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class JoinLinkDocument:
+    """The one link that lets friends in, like a WhatsApp group's. Making a new one kills the old.
+
+    The code itself is kept, not a fingerprint as for sign-in links, because an
+    admin must be able to copy the same link again tomorrow. It opens one trip
+    as crew and nothing else, it runs out, and an admin can stop it.
+    """
+
+    code: str
+    created_by: str
+    expires_at: datetime
+
+    def to_bson(self) -> Bson:
+        return {"code": self.code, "createdBy": self.created_by, "expiresAt": self.expires_at}
+
+    @staticmethod
+    def from_bson(doc: Mapping[str, Any]) -> "JoinLinkDocument":
+        return JoinLinkDocument(doc["code"], doc["createdBy"], doc["expiresAt"])
+
+
+@dataclass(frozen=True, slots=True)
+class AgreementDocument:
+    """The money agreement and who has said yes to **this** version of it (ADR-0023).
+
+    A change makes the next version, and only the person who made it has agreed.
+    """
+
+    terms: AgreementTerms
+    version: int
+    changed_by: str
+    changed_at: datetime
+    agreed: Mapping[str, datetime] = field(default_factory=dict)
+
+    def to_bson(self) -> Bson:
+        terms = self.terms
+        doc: Bson = {
+            "splitRule": terms.split_rule,
+            "dropoutRule": terms.dropout_rule,
+            "version": self.version,
+            "changedBy": self.changed_by,
+            "changedAt": self.changed_at,
+            "agreed": [{"memberId": who, "at": at} for who, at in self.agreed.items()],
+        }
+        if terms.per_person_estimate is not None:
+            doc["perPersonEstimate"] = Int64(terms.per_person_estimate)
+        if terms.deposit is not None:
+            doc["deposit"] = Int64(terms.deposit)
+        if terms.deposit_due is not None:
+            doc["depositDue"] = date_to_bson(terms.deposit_due)
+        if terms.opt_out_date is not None:
+            doc["optOutDate"] = date_to_bson(terms.opt_out_date)
+        return doc
+
+    @staticmethod
+    def from_bson(doc: Mapping[str, Any]) -> "AgreementDocument":
+        def amount(name: str) -> int | None:
+            return int(doc[name]) if name in doc else None
+
+        def day(name: str) -> dt.date | None:
+            return date_from_bson(doc[name]) if name in doc else None
+
+        return AgreementDocument(
+            terms=AgreementTerms(
+                split_rule=doc["splitRule"],
+                dropout_rule=doc["dropoutRule"],
+                per_person_estimate=amount("perPersonEstimate"),
+                deposit=amount("deposit"),
+                deposit_due=day("depositDue"),
+                opt_out_date=day("optOutDate"),
+            ),
+            version=int(doc["version"]),
+            changed_by=doc["changedBy"],
+            changed_at=doc["changedAt"],
+            agreed={a["memberId"]: a["at"] for a in doc["agreed"]},
         )
 
 
@@ -139,11 +298,11 @@ class CreationKey:
 class TripDocument:
     """A trip and its crew. Step 7 of the build plan adds days, bookings and checklists.
 
-    ``version`` goes up by one with every change to the crew. A change says which
-    version it started from, so two admins acting at once cannot undo each other.
+    ``version`` goes up by one with every change. A change says which version it
+    started from, so two people acting at once cannot undo each other.
     """
 
-    SCHEMA_VERSION = 2
+    SCHEMA_VERSION = 3
 
     id: str
     name: str
@@ -155,6 +314,9 @@ class TripDocument:
     destination: str | None = None
     invites: tuple[InviteDocument, ...] = ()
     created_from: CreationKey | None = None
+    kind: TripKind = "group"
+    agreement: AgreementDocument | None = None
+    join_link: JoinLinkDocument | None = None
     version: int = 1
     schema_version: int = SCHEMA_VERSION
 
@@ -177,6 +339,19 @@ class TripDocument:
     def removed(self) -> frozenset[str]:
         return frozenset(member.id for member in self.members if member.removed)
 
+    def changeable_bson(self) -> Bson:
+        """The parts that change after the trip is made. ``TripRepository.save`` writes these."""
+        doc: Bson = {
+            "kind": self.kind,
+            "members": [m.to_bson() for m in self.members],
+            "invites": [i.to_bson() for i in self.invites],
+        }
+        if self.agreement is not None:
+            doc["agreement"] = self.agreement.to_bson()
+        if self.join_link is not None:
+            doc["joinLink"] = self.join_link.to_bson()
+        return doc
+
     def to_bson(self) -> Bson:
         doc: Bson = {
             "_id": self.id,
@@ -185,8 +360,7 @@ class TripDocument:
             "startDate": date_to_bson(self.start_date),
             "endDate": date_to_bson(self.end_date),
             "createdBy": self.created_by,
-            "members": [m.to_bson() for m in self.members],
-            "invites": [i.to_bson() for i in self.invites],
+            **self.changeable_bson(),
             "version": self.version,
             "schemaVersion": self.schema_version,
         }
@@ -214,6 +388,9 @@ class TripDocument:
             destination=doc.get("destination"),
             invites=tuple(InviteDocument.from_bson(i) for i in doc.get("invites", ())),
             created_from=CreationKey(made["accountId"], made["key"], made["requestHash"]) if made else None,
+            kind=doc["kind"],
+            agreement=AgreementDocument.from_bson(doc["agreement"]) if "agreement" in doc else None,
+            join_link=JoinLinkDocument.from_bson(doc["joinLink"]) if "joinLink" in doc else None,
             version=int(doc["version"]),
             schema_version=int(doc["schemaVersion"]),
         )

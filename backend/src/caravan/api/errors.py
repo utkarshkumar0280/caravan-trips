@@ -18,7 +18,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from caravan.api.origin import WrongOrigin
 from caravan.domain.errors import DomainError
 from caravan.services.accounts import LinkExpired, LinkNotValid, MailNotSetUp, TooManyLinks
-from caravan.services.errors import IdempotencyKeyReused, NotAllowed, NotSignedIn, TripIsBusy, TripNotFound
+from caravan.services.errors import (
+    AgreementChanged,
+    IdempotencyKeyReused,
+    JoinLinkNotValid,
+    NotAllowed,
+    NotSignedIn,
+    TripIsBusy,
+    TripNotFound,
+)
 from caravan.services.mail import MailFailed
 
 PROBLEM_JSON = "application/problem+json"
@@ -58,6 +66,14 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(TripIsBusy)
     async def trip_is_busy(request: Request, e: TripIsBusy) -> JSONResponse:
         return problem(request, 409, "Try again", str(e))
+
+    @app.exception_handler(AgreementChanged)
+    async def agreement_changed(request: Request, e: AgreementChanged) -> JSONResponse:
+        return problem(request, 409, "The agreement changed", str(e))
+
+    @app.exception_handler(JoinLinkNotValid)
+    async def join_link_not_valid(request: Request, e: JoinLinkNotValid) -> JSONResponse:
+        return problem(request, 410, "This invite no longer works", str(e))
 
     @app.exception_handler(WrongOrigin)
     async def wrong_origin(request: Request, e: WrongOrigin) -> JSONResponse:
