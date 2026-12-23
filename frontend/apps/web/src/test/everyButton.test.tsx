@@ -55,7 +55,9 @@ const trips: Schemas['TripResponse'][] = [
     members: people.slice(0, 1),
     invites: [],
     yourSetup: {
-      contacts: [{ name: 'Mum', email: 'mum@example.com', relation: 'Mother', seesPlan: true }],
+      contacts: [
+        { name: 'Mum', email: 'mum@example.com', relation: 'Mother', seesPlan: true, code: 'abc' },
+      ],
       checkIn: 'night',
       style: { pace: 'slow', sleep: 'dorm', company: 'meet', dailyBudgetMinor: 200000 },
     },
@@ -77,6 +79,16 @@ const dinner = {
 }
 const saved = { version: 1, deleted: false, addedBy: 'm1', createdAt: '2027-06-02T15:00:00Z' }
 const reactions = { '👍': ['m2'] }
+const checkIn = (id: string, due: Date) => ({
+  ...saved,
+  id,
+  date: due.toISOString().slice(0, 10),
+  time: due.toISOString().slice(11, 16),
+  zone: 'UTC',
+  label: id,
+  due: due.toISOString(),
+  told: 0,
+})
 const LISTS: Record<string, unknown[]> = {
   expenses: [dinner],
   settlements: [],
@@ -102,6 +114,10 @@ const LISTS: Record<string, unknown[]> = {
     },
   ],
   checklist: [{ ...saved, id: 'c1', group: 'before', text: 'Taxi', perPerson: false, ticks: {} }],
+  'check-ins': [
+    checkIn('k1', new Date(Date.now() - 3_600_000)),
+    checkIn('k2', new Date(Date.now() + 86_400_000)),
+  ],
   comments: [
     { ...saved, id: 'w1', about: 'trip', text: 'Hello', reactions },
     { ...saved, id: 'w2', about: 'booking', aboutId: 'b1', text: 'Seats?', reactions },
@@ -114,9 +130,11 @@ const api = (async (url: string, init: RequestInit) => {
   if (url === '/api/auth/me')
     return who === 'server' ? say(me) : say({ title: 'Not signed in' }, 401)
   if (url === '/api/trips' && init.method === 'GET') return say(trips)
-  const [, trip, list] = url.match(/^\/api\/trips\/(\w+)\/(\w+)/) ?? []
+  const [, trip, list] = url.match(/^\/api\/trips\/(\w+)\/([\w-]+)/) ?? []
   // The bare trip has nothing in it, so its "start here" buttons are pressed too.
   if (init.method === 'GET' && list in LISTS) return say(trip === 'n' ? [] : LISTS[list])
+  if (url.endsWith('/ok'))
+    return say({ ...(LISTS['check-ins'][0] as object), doneAt: dinner.createdAt })
   if (list in LISTS && init.body)
     return say({ ticks: {}, ...(LISTS[list][0] as object), ...JSON.parse(init.body as string) })
   if (url === '/api/join/look')
@@ -127,6 +145,17 @@ const api = (async (url: string, init: RequestInit) => {
       invitedBy: 'Ankit',
       people: 2,
       waitingFor: [{ id: 'i', name: 'Utkarsh', invitedBy: 'x' }],
+    })
+  if (url === '/api/safety')
+    return say([{ code: 'c', traveller: 'Suraj', startDate: '2027-06-01', endDate: '2027-06-08' }])
+  if (url === '/api/safety/stop') return new Response(null, { status: 204 })
+  if (url.startsWith('/api/safety/'))
+    return say({
+      traveller: 'Suraj',
+      startDate: '2027-06-01',
+      endDate: '2027-06-08',
+      seesPlan: true,
+      state: url.endsWith('yes') ? 'yours' : 'open',
     })
   if (url.startsWith('/api/auth/links'))
     return say({ maskedEmail: 'u', testInbox: 'http://localhost:8025' }, 202)
@@ -191,6 +220,7 @@ const MINE = [
   '/trips/g/plan',
   '/trips/g/bookings',
   '/trips/g/checklists',
+  '/trips/g/safety',
   '/trips',
   '/trips/new',
   '/trips/g',
@@ -200,6 +230,7 @@ const MINE = [
   '/trips/n/plan',
   '/trips/n/bookings',
   '/trips/n/checklists',
+  '/trips/n/safety',
   '/trips/s',
   '/trips/s/safety',
   '/trips/s/money',
@@ -212,11 +243,13 @@ const MINE = [
 ]
 
 const VISITS = [
-  ...[...START, ...SOLO, '/auth/callback?token=x', '/join/c'].map(
+  ...[...START, ...SOLO, '/auth/callback?token=x', '/join/c', '/safety/c'].map(
     (path) => ['nobody', path] as const,
   ),
   ...DEMO.map((path) => ['demo', path] as const),
-  ...[...MINE, ...START, '/solo/people', '/join/c'].map((path) => ['server', path] as const),
+  ...[...MINE, ...START, '/solo/people', '/join/c', '/safety/c'].map(
+    (path) => ['server', path] as const,
+  ),
 ]
 
 /** These do their work where a test cannot see it, or have nothing to do yet. */

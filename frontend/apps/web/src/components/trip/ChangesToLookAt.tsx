@@ -111,6 +111,8 @@ function describe(change: AnyChange, nameOf: NameOf): string {
       return `“${change.item.text}”`
     case 'comments':
       return 'your comment'
+    case 'checkIns':
+      return `your check-in “${change.item.label}”`
   }
 }
 
@@ -162,5 +164,6 @@ const LINES: {
     c.due ? `By ${formatShortDate(c.due)}` : undefined,
     c.detail,
   ],
+  checkIns: (c) => [c.label, `${formatShortDate(c.date)} at ${c.time}`],
   comments: (c) => [c.text],
 }

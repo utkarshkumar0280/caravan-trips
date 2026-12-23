@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { expect } from 'vitest'
 import App from '../App'
 import { createApi, type Schemas } from '../api/client'
+import { momentOf } from '../lib/checkIns'
 import { apiSignIn } from '../sync/signInServer'
 import { apiTripData } from '../sync/tripDataServer'
 import { apiTrips } from '../sync/tripsServer'
@@ -81,6 +82,7 @@ export interface Shelf {
   bookings: Schemas['BookingResponse'][]
   checklist: Schemas['ChecklistResponse'][]
   comments: Schemas['CommentResponse'][]
+  'check-ins': Schemas['CheckInResponse'][]
 }
 
 /** What the server holds, and how it behaves. A test may change any of it at any time. */
@@ -90,6 +92,11 @@ export const world = {
   /** The key of every change that came in. */
   keys: [] as string[],
   shelf: {} as Shelf,
+  /** What is different about the solo trip. */
+  solo: {} as Partial<Schemas['TripResponse']>,
+  lookingOutFor: [] as Schemas['LookingOutFor'][],
+  /** What a safety contact's link shows. */
+  asked: {} as Schemas['SafetyPreview'],
 }
 let disconnect: () => void
 
@@ -101,7 +108,22 @@ export const server = (async (url: string, init: RequestInit) => {
   const { pathname: path, searchParams } = new URL(url, 'http://localhost')
   const body = init.body ? JSON.parse(init.body as string) : {}
   if (path === '/api/auth/me') return say(ME)
-  if (path === '/api/trips') return say([{ ...group, you: world.you }, solo])
+  if (path === '/api/trips')
+    return say([
+      { ...group, you: world.you },
+      { ...solo, ...world.solo },
+    ])
+  if (path === '/api/safety') return say(world.lookingOutFor)
+  if (path === '/api/safety/look') return say(world.asked)
+  if (path === '/api/safety/yes') return say((world.asked = { ...world.asked, state: 'yours' }))
+  if (path === '/api/safety/stop') {
+    world.lookingOutFor = []
+    return say(null, 204)
+  }
+  if (path.endsWith('/my-setup')) {
+    world.solo = { yourSetup: { ...solo.yourSetup, ...body } }
+    return say({ ...solo, ...world.solo })
+  }
 
   const [, , , , what, id, mark] = path.split('/')
   const list = world.shelf[what as keyof Shelf] as unknown as Item[]
@@ -112,6 +134,7 @@ export const server = (async (url: string, init: RequestInit) => {
     return next
   }
 
+  if (mark === 'ok') return say(put({ ...now, doneAt: new Date().toISOString() }))
   if (mark === 'tick') {
     const ticks = { ...(now.ticks as Record<string, string>) }
     if (body.done) ticks[world.you] = '2027-06-03T09:00:00Z'
@@ -129,7 +152,8 @@ export const server = (async (url: string, init: RequestInit) => {
   expect(key).toBeTruthy()
   world.keys.push(key)
   if (init.method === 'POST') {
-    const more = { ...saved, ticks: {}, reactions: {}, addedBy: world.you }
+    const more = { ...saved, ticks: {}, reactions: {}, told: 0, addedBy: world.you }
+    if (what === 'check-ins') body.due = momentOf(body.date, body.time, body.zone)
     const made = { ...(what === 'expenses' ? expense() : {}), ...more, ...body }
     list.push({ ...made, id: `${what}-${list.length + 1}`, version: 1 })
     return say(list.at(-1), 201)
@@ -163,6 +187,8 @@ export function freshServer(shelf: Partial<Shelf> = {}) {
   world.signal = true
   world.you = 'm1'
   world.keys = []
+  world.solo = {}
+  world.lookingOutFor = []
   world.shelf = {
     expenses: [],
     settlements: [],
@@ -170,6 +196,7 @@ export function freshServer(shelf: Partial<Shelf> = {}) {
     bookings: [],
     checklist: [],
     comments: [],
+    'check-ins': [],
     ...shelf,
   }
 }

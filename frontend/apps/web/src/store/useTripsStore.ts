@@ -244,6 +244,10 @@ export function connectTrips(next: TripsServer): () => void {
 export const lookAtInvite = (code: string) =>
   server ? server.look(code) : Promise.reject(new Error('This link only works in the real app.'))
 
+/** For the safety contact's pages. They may not be in any trip themselves. */
+export const askServer = <T>(work: (server: TripsServer) => Promise<T>): Promise<T> =>
+  server ? work(server) : Promise.reject(new Error('This only works in the real app.'))
+
 /** Everyone who should agree about money: those in the trip, and those still on their way. */
 export function peopleIn(trip: SavedTrip): number {
   const inIt = trip.members ? trip.members.filter((m) => !m.removed).length : 1

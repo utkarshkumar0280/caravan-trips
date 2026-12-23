@@ -105,6 +105,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/safety": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Looking Out For
+         * @description Everyone you said yes to, while their trip lasts.
+         */
+        get: operations["looking_out_for_api_safety_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/safety/look": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look At Safety Link
+         * @description Who asks you to look out for them. Works before signing in, and changes nothing.
+         */
+        post: operations["look_at_safety_link_api_safety_look_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/safety/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop
+         * @description No more alerts about this person. They are told.
+         */
+        post: operations["stop_api_safety_stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/safety/yes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say Yes
+         * @description Agree to get an email when they miss a check-in. Safe to send twice.
+         */
+        post: operations["say_yes_api_safety_yes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trips": {
         parameters: {
             query?: never;
@@ -234,6 +314,64 @@ export interface paths {
         post?: never;
         /** Delete Booking */
         delete: operations["delete_booking_api_trips__trip_id__bookings__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/check-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Check Ins
+         * @description Only your own.
+         */
+        get: operations["list_check_ins_api_trips__trip_id__check_ins_get"];
+        put?: never;
+        /** Add Check In */
+        post: operations["add_check_in_api_trips__trip_id__check_ins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/check-ins/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Check In */
+        delete: operations["delete_check_in_api_trips__trip_id__check_ins__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/check-ins/{item_id}/ok": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Say Ok
+         * @description "I'm OK". Safe to send again. People who were told that you are missing hear that you are fine.
+         */
+        put: operations["say_ok_api_trips__trip_id__check_ins__item_id__ok_put"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -956,6 +1094,68 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** CheckInBody */
+        CheckInBody: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Label */
+            label: string;
+            /** Time */
+            time: string;
+            /**
+             * Zone
+             * @description Where that time is, such as Asia/Kolkata
+             */
+            zone: string;
+        };
+        /** CheckInResponse */
+        CheckInResponse: {
+            /** Addedby */
+            addedBy?: string | null;
+            /** Changedat */
+            changedAt?: string | null;
+            /** Changedby */
+            changedBy?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Deleted
+             * @description Only ever true in the ``current`` of a 409
+             */
+            deleted: boolean;
+            /** Doneat */
+            doneAt?: string | null;
+            /** Due */
+            due: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Time */
+            time: string;
+            /**
+             * Told
+             * @description How many people were told
+             */
+            told: number;
+            /**
+             * Toldat
+             * @description When your people were told that you missed it
+             */
+            toldAt?: string | null;
+            /** Version */
+            version: number;
+            /** Zone */
+            zone: string;
+        };
         /** @enum {string} */
         CheckInWhen: "morning" | "night";
         /** ChecklistBody */
@@ -1070,6 +1270,16 @@ export interface components {
         Company: "meet" | "alone";
         /** ContactDto */
         ContactDto: {
+            /**
+             * Alertsgoto
+             * @description Their account's address, once they said yes. Ignored in a request
+             */
+            alertsGoTo?: string | null;
+            /**
+             * Code
+             * @description For the link that you send them, so they can say yes. Ignored in a request
+             */
+            code?: string | null;
             /** Email */
             email: string;
             /** Name */
@@ -1325,6 +1535,28 @@ export interface components {
             /** Code */
             code: string;
         };
+        /**
+         * LookingOutFor
+         * @description Someone you said yes to.
+         */
+        LookingOutFor: {
+            /** Code */
+            code: string;
+            /** Destination */
+            destination?: string | null;
+            /**
+             * Enddate
+             * Format: date
+             */
+            endDate: string;
+            /**
+             * Startdate
+             * Format: date
+             */
+            startDate: string;
+            /** Traveller */
+            traveller: string;
+        };
         /** Member */
         Member: {
             /** Id */
@@ -1454,6 +1686,34 @@ export interface components {
         };
         /** @enum {string} */
         Role: "admin" | "crew";
+        /**
+         * SafetyPreview
+         * @description What someone sees who opens a safety contact's link: enough to know who asks, and for what.
+         */
+        SafetyPreview: {
+            /** Destination */
+            destination?: string | null;
+            /**
+             * Enddate
+             * Format: date
+             */
+            endDate: string;
+            /** Seesplan */
+            seesPlan: boolean;
+            /**
+             * Startdate
+             * Format: date
+             */
+            startDate: string;
+            /**
+             * State
+             * @description ``yours`` when you said yes already, ``own`` when it is your own trip
+             * @enum {string}
+             */
+            state: "open" | "yours" | "own";
+            /** Traveller */
+            traveller: string;
+        };
         /** SendLinkRequest */
         SendLinkRequest: {
             /** Email */
@@ -1818,6 +2078,150 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitePreview"];
+                };
+            };
+            /** @description The link is wrong, old or stopped */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    looking_out_for_api_safety_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookingOutFor"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    look_at_safety_link_api_safety_look_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookAtInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SafetyPreview"];
+                };
+            };
+            /** @description The link is wrong, old or stopped */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    stop_api_safety_stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookAtInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    say_yes_api_safety_yes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookAtInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SafetyPreview"];
                 };
             };
             /** @description The link is wrong, old or stopped */
@@ -2247,6 +2651,170 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_check_ins_api_trips__trip_id__check_ins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInResponse"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_check_in_api_trips__trip_id__check_ins_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckInBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_check_in_api_trips__trip_id__check_ins__item_id__delete: {
+        parameters: {
+            query: {
+                /** @description The version you were looking at */
+                basedOnVersion: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    say_ok_api_trips__trip_id__check_ins__item_id__ok_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInResponse"];
                 };
             };
             /** @description Something is wrong with the request */

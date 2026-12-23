@@ -9,6 +9,7 @@ import {
   type TripDataServer,
   type TripItems,
 } from '../store/useTripData'
+import type { PlannedCheckIn } from '../lib/checkIns'
 import type { Mark } from '../lib/pendingChanges'
 import type { Check, CheckGroup, Plan, PlanKind, Ticket, TicketType } from '../types/plan'
 import type {
@@ -190,6 +191,20 @@ const commentToApi = (c: Comment): Schemas['CommentBody'] => ({
   text: c.text,
 })
 
+const checkInFromApi = (c: Schemas['CheckInResponse']): PlannedCheckIn => ({
+  ...c,
+  at: c.due,
+  doneAt: c.doneAt ?? undefined,
+  toldAt: c.toldAt ?? undefined,
+})
+
+const checkInToApi = (c: PlannedCheckIn): Schemas['CheckInBody'] => ({
+  date: c.date,
+  time: c.time,
+  zone: c.zone,
+  label: c.label,
+})
+
 /** How each kind travels: where it lives, and its shape on both sides. */
 interface Route<K extends Kind> {
   list: Path
@@ -197,8 +212,8 @@ interface Route<K extends Kind> {
   idName: string
   fromApi: (answer: never) => TripItems[K]
   toApi: (item: TripItems[K]) => unknown
-  /** Where a tick or a reaction goes. */
-  mark?: { path: Path; body: (mark: Mark) => unknown }
+  /** Where a tick, a reaction or an "I'm OK" goes. */
+  mark?: { path: Path; body?: (mark: Mark) => unknown }
 }
 const trip = '/api/trips/{trip_id}'
 const ROUTES: { [K in Kind]: Route<K> } = {
@@ -246,6 +261,14 @@ const ROUTES: { [K in Kind]: Route<K> } = {
     toApi: commentToApi,
     mark: { path: `${trip}/comments/{item_id}/reaction`, body: ({ emoji, on }) => ({ emoji, on }) },
   },
+  checkIns: {
+    list: `${trip}/check-ins`,
+    one: `${trip}/check-ins/{item_id}`,
+    idName: 'item_id',
+    fromApi: checkInFromApi,
+    toApi: checkInToApi,
+    mark: { path: `${trip}/check-ins/{item_id}/ok` },
+  },
 }
 const KINDS = Object.keys(ROUTES) as Kind[]
 
@@ -284,7 +307,7 @@ export function apiTripData(call: CallApi): TripDataServer {
     }
     const saved =
       change.do === 'mark' && change.mark && route.mark
-        ? await call<Saved>('PUT', route.mark.path, route.mark.body(change.mark), { params })
+        ? await call<Saved>('PUT', route.mark.path, route.mark.body?.(change.mark), { params })
         : change.do === 'add'
           ? await call<Saved>('POST', route.list, bodyOf(change), { params, idempotencyKey })
           : await call<Saved>('PUT', route.one, bodyOf(change), { params, idempotencyKey })

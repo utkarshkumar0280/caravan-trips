@@ -28,6 +28,7 @@ export function TripShell({ trip, home, children }: TripShellProps) {
           { to: routes.tripBookings(trip.id), label: 'Bookings' },
           { to: routes.tripChecklists(trip.id), label: 'Checklists' },
           { to: routes.tripExpenses(trip.id), label: 'Expenses' },
+          { to: routes.tripSafety(trip.id), label: 'Safety' },
         ]
       : []),
     { to: routes.agreement(trip.id), label: 'Money agreement' },

@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CalendarRange, Compass, MapPin, Users } from 'lucide-react'
+import { LookingOut } from '../components/safety/LookingOut'
 import { Button } from '../components/ui/Button'
 import { ButtonLink } from '../components/ui/ButtonLink'
 import { Badge, Card, EmptyState } from '../components/ui/Card'
@@ -93,6 +94,8 @@ export function MyTrips() {
           </>
         )}
 
+        <LookingOut />
+
         <p className="mt-8 text-center text-sm">
           <Link
             to={routes.start}
@@ -158,7 +161,10 @@ function TripCard({ trip, highlight }: { trip: SavedTrip; highlight: boolean }) 
 
 /** The one thing this trip wants from you (DESIGN.md 7.5), or null when all is well. */
 function whatItWants(trip: SavedTrip): string | null {
-  if (trip.kind === 'solo') return trip.contacts?.length ? null : 'Nobody knows your plan yet'
+  if (trip.kind === 'solo') {
+    if (!trip.contacts?.length) return 'Nobody knows your plan yet'
+    return trip.contacts.some((c) => !c.code || c.alertsGoTo) ? null : 'No contact has said yes yet'
+  }
   if (!trip.agreement) return 'No money agreement yet'
   if (trip.you && !trip.agreement.agreedBy[trip.you]) return 'You have not agreed on money yet'
   const waiting = stillToAgree(trip)

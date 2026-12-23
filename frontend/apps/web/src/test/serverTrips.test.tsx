@@ -3,7 +3,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import App from '../App'
 import { createApi, type Schemas } from '../api/client'
 import { apiSignIn } from '../sync/signInServer'
+import { apiTripData } from '../sync/tripDataServer'
 import { apiTrips } from '../sync/tripsServer'
+import { connectTripData, useTripData } from '../store/useTripData'
 import { connectSignIn, useAuthStore } from '../store/useAuthStore'
 import { connectTrips, useTripsStore } from '../store/useTripsStore'
 
@@ -79,7 +81,9 @@ function open(path: string) {
   const api = createApi('', pretendFetch)
   const signedOff = connectSignIn(apiSignIn(api))
   const tripsOff = connectTrips(apiTrips(api))
+  const dataOff = connectTripData(apiTripData(api))
   disconnect = () => {
+    dataOff()
     tripsOff()
     signedOff()
   }
@@ -101,6 +105,7 @@ afterEach(() => {
     disconnect()
     useAuthStore.setState({ account: null, pending: null })
     useTripsStore.setState({ trips: [], cached: null })
+    useTripData.setState({ books: {}, loaded: {}, stalled: false })
   })
 })
 
@@ -198,7 +203,7 @@ describe('creating a trip on the server', () => {
     expect((await button('Create the trip')).hasAttribute('disabled')).toBe(true)
   })
 
-  it('saves a solo trip with your people, and does not pretend alerts work', async () => {
+  it('saves a solo trip with your people, and says that check-ins are still off', async () => {
     const solo = spiti({
       kind: 'solo',
       name: 'Kaza on my own',
@@ -209,6 +214,16 @@ describe('creating a trip on the server', () => {
       },
     })
     answers['POST /api/trips'] = { status: 201, body: solo }
+    for (const list of [
+      'expenses',
+      'settlements',
+      'plans',
+      'bookings',
+      'checklist',
+      'comments',
+      'check-ins',
+    ])
+      answers[`GET /api/trips/t1/${list}`] = ok([])
     open('/solo/setup')
     await screen.findByRole('heading', { name: 'Where and when' })
     type('Where are you going?', 'Kaza')
@@ -227,7 +242,7 @@ describe('creating a trip on the server', () => {
       kind: 'solo',
       yourSetup: { contacts: [{ name: 'Mum', email: 'mum@example.com' }] },
     })
-    expect(screen.getByText(/Nobody is emailed if you go quiet/)).toBeTruthy()
+    expect(await screen.findByText('Check-ins are off', { selector: 'h2' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: "I'm OK" })).toBeNull()
     expect(screen.queryByText('Ganga Aarti at Triveni Ghat')).toBeNull()
 

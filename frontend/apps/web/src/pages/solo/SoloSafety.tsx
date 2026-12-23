@@ -1,11 +1,10 @@
 import { BellRing, Clock, FastForward, Phone, Siren, UserRound } from 'lucide-react'
 import { SoloLayout } from '../../components/layout/SoloLayout'
-import { AlertsNotOnYet, CheckInCard, IfYouGoQuiet } from '../../components/solo/CheckInCard'
+import { AlertsNeedAnAccount, CheckInCard, IfYouGoQuiet } from '../../components/solo/CheckInCard'
 import { ContactList } from '../../components/solo/ContactList'
-import { useTripChange } from '../../components/trip/useTripChange'
 import { Badge, Card, SectionHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
-import { DEMO_TONIGHT, type TrustedContact } from '../../data/soloTrip'
+import { DEMO_TONIGHT } from '../../data/soloTrip'
 import { statusOf, type CheckInStatus } from '../../lib/checkIns'
 import { formatDateTime } from '../../lib/dates'
 import { useSoloDemo } from '../../store/useSoloDemo'
@@ -53,7 +52,7 @@ export function SoloSafety({ trip: yours }: SoloPageProps) {
             contactNames={names}
           />
         ) : (
-          <AlertsNotOnYet contacts={contacts} />
+          <AlertsNeedAnAccount contacts={contacts} />
         )}
 
         <div className="grid gap-5 lg:grid-cols-2">
@@ -61,16 +60,12 @@ export function SoloSafety({ trip: yours }: SoloPageProps) {
             <SectionHeader
               title="Who knows where you are"
               subtitle={
-                view.kind === 'demo'
-                  ? 'They never see your money.'
-                  : 'Only you can see this list. They will need a Caravan account to get alerts.'
+                view.kind === 'demo' ? 'They never see your money.' : 'Only you can see this list.'
               }
               icon={<UserRound size={18} />}
             />
             {view.kind === 'demo' ? (
               <ContactList contacts={contacts} onChange={demo.setContacts} />
-            ) : yours ? (
-              <YourContacts trip={yours} />
             ) : (
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 {names.length ? `${names.join(' and ')}. ` : 'Nobody yet. '}
@@ -117,7 +112,7 @@ export function SoloSafety({ trip: yours }: SoloPageProps) {
             <Card className="p-5">
               <SectionHeader
                 title="If you go quiet"
-                subtitle="How it will work once alerts are on."
+                subtitle="How it works once you have an account."
                 icon={<BellRing size={18} />}
               />
               <IfYouGoQuiet contactNames={names} />
@@ -156,23 +151,5 @@ export function SoloSafety({ trip: yours }: SoloPageProps) {
         </div>
       </div>
     </SoloLayout>
-  )
-}
-
-function YourContacts({ trip }: { trip: NonNullable<SoloPageProps['trip']> }) {
-  const { change, busy, problem } = useTripChange()
-  const save = (contacts: TrustedContact[]) =>
-    void change((server) =>
-      server.saveSetup(trip.id, { style: trip.style, checkIn: trip.checkIn, contacts }),
-    )
-  return (
-    <>
-      <ContactList contacts={trip.contacts ?? []} onChange={save} busy={busy} />
-      {problem ? (
-        <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
-          {problem}
-        </p>
-      ) : null}
-    </>
   )
 }

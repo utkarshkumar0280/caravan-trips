@@ -213,7 +213,7 @@ describe('on your own', () => {
     world.shelf.plans = [{ ...monastery, date: '2027-06-01' }]
     open('/trips/s1')
     expect(await screen.findByText('Key Monastery')).toBeTruthy()
-    expect(screen.getByText('Check-in alerts are not on yet', { selector: 'h2' })).toBeTruthy()
+    expect(screen.getByText('Check-ins are off', { selector: 'h2' })).toBeTruthy()
     fireEvent.click(screen.getByRole('link', { name: 'Getting around' }))
     expect(await screen.findByText('Night bus to Manali')).toBeTruthy()
     expect(screen.getByText('To book')).toBeTruthy()

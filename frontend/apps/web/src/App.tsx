@@ -12,6 +12,7 @@ import { SignIn } from './pages/public/SignIn'
 import { CheckEmail } from './pages/public/CheckEmail'
 import { AuthCallback } from './pages/public/AuthCallback'
 import { JoinTrip } from './pages/public/JoinTrip'
+import { SafetyLink } from './pages/public/SafetyLink'
 import { MyTrips } from './pages/MyTrips'
 import { CreateTrip } from './pages/CreateTrip'
 import {
@@ -20,6 +21,7 @@ import {
   TripExpensesPage,
   TripInsidePage,
   TripPage,
+  TripSafetyPage,
 } from './pages/trip/TripPage'
 import { TripBookings } from './pages/trip/TripBookings'
 import { TripChecklists } from './pages/trip/TripChecklists'
@@ -44,8 +46,8 @@ const Itinerary = lazy(() => import('./pages/Itinerary').then((m) => ({ default:
 const Expenses = lazy(() => import('./pages/Expenses').then((m) => ({ default: m.Expenses })))
 
 /** The same four pages for the demo under /solo, and for your own trip under /trips/:tripId. */
+/** Safety is not here: group trips have it too. */
 const SOLO_PAGES = [
-  { path: soloPages.safety, page: SoloSafety },
   { path: soloPages.money, page: SoloMoney },
   { path: soloPages.gettingAround, page: SoloGettingAround },
   { path: soloPages.people, page: SoloPeople },
@@ -78,10 +80,12 @@ export default function App() {
         <Route path={routePath(routes.checkEmail)} element={<CheckEmail />} />
         <Route path={routePath(routes.authCallback)} element={<AuthCallback />} />
         <Route path={routePath(routes.join(':code'))} element={<JoinTrip />} />
+        <Route path={routePath(routes.safetyLink(':code'))} element={<SafetyLink />} />
 
         {/* The solo trip runs on demo data, so it needs no account yet. */}
         <Route path={routePath(routes.soloSetup)} element={<SoloSetup />} />
         <Route path={routePath(routes.solo)} element={<SoloToday />} />
+        <Route path={routePath(`${routes.solo}/${soloPages.safety}`)} element={<SoloSafety />} />
         {SOLO_PAGES.map(({ path, page: Page }) => (
           <Route key={path} path={routePath(`${routes.solo}/${path}`)} element={<Page />} />
         ))}
@@ -99,6 +103,7 @@ export default function App() {
               </Loading>
             }
           />
+          <Route path={routePath(routes.tripSafety(':tripId'))} element={<TripSafetyPage />} />
           <Route
             path={routePath(routes.tripPlan(':tripId'))}
             element={<TripInsidePage page={TripPlan} />}

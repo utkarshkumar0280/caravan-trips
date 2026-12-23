@@ -10,6 +10,7 @@ import {
   type Change,
   type Mark,
 } from '../lib/pendingChanges'
+import type { PlannedCheckIn } from '../lib/checkIns'
 import type { Check, Plan, Ticket } from '../types/plan'
 import type { Comment, Expense, Settlement } from '../types/trip'
 import { activeAdapter, createPersistStorage, loadedFromDevice } from './storage'
@@ -35,6 +36,8 @@ export interface TripItems {
   bookings: Ticket
   checklist: Check
   comments: Comment
+  /** Only ever your own. */
+  checkIns: PlannedCheckIn
 }
 export type Kind = keyof TripItems
 export type AnyChange = { [K in Kind]: Change<TripItems[K], K> }[Kind]
@@ -90,6 +93,7 @@ const NOTHING: Lists = {
   bookings: [],
   checklist: [],
   comments: [],
+  checkIns: [],
 }
 
 export const useTripData = create<TripDataState>()(
@@ -158,11 +162,11 @@ export function removeItem<K extends Kind>(kind: K, tripId: string, item: TripIt
   queue(changeTo(kind, tripId, item, 'remove', crypto.randomUUID()) as AnyChange)
 }
 
-/** Tick or react, or take it back. */
+/** Tick or react, take it back, or say "I'm OK". */
 export function markItem(
-  kind: 'checklist' | 'comments',
+  kind: 'checklist' | 'comments' | 'checkIns',
   tripId: string,
-  item: Check | Comment,
+  item: Check | Comment | PlannedCheckIn,
   mark: Omit<Mark, 'at'>,
 ): void {
   queue({
@@ -179,6 +183,7 @@ function doMark(item: TripItems[Kind], { by, on, at, emoji }: Mark): TripItems[K
     const who = on ? [...others, by] : others
     return { ...item, reactions: who.length ? { ...rest, [emoji]: who } : rest }
   }
+  if ('zone' in item) return { ...item, doneAt: at }
   if (!('ticks' in item)) return item
   if (on) return { ...item, ticks: { ...item.ticks, [by]: at } }
   const { [by]: _, ...others } = item.ticks
@@ -383,7 +388,8 @@ export function useTripItems(tripId: string) {
     const bookings = of('bookings')
     const checklist = of('checklist')
     const comments = of('comments')
-    const waiting = [expenses, settlements, plans, bookings, checklist, comments]
+    const checkIns = of('checkIns')
+    const waiting = [expenses, settlements, plans, bookings, checklist, comments, checkIns]
     return {
       expenses: expenses.items,
       settlements: settlements.items,
@@ -391,6 +397,7 @@ export function useTripItems(tripId: string) {
       bookings: bookings.items,
       checklist: checklist.items,
       comments: comments.items,
+      checkIns: checkIns.items,
       /** Ids of what the server has not taken yet. */
       waiting: new Set(stalled ? waiting.flatMap((w) => [...w.waiting]) : []),
       waitingCount: stalled ? pile.length : 0,

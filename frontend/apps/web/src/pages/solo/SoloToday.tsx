@@ -1,6 +1,6 @@
 import { Check, Sparkles, Wallet } from 'lucide-react'
 import { SoloLayout } from '../../components/layout/SoloLayout'
-import { AlertsNotOnYet, CheckInCard } from '../../components/solo/CheckInCard'
+import { AlertsNeedAnAccount, CheckInCard } from '../../components/solo/CheckInCard'
 import { Badge, Card, SectionHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { ProgressBar } from '../../components/ui/ProgressBar'
@@ -56,7 +56,7 @@ function DemoToday({ trip: yours }: SoloPageProps) {
             contactNames={trip.contacts.map((c) => c.name)}
           />
         ) : (
-          <AlertsNotOnYet contacts={trip.contacts} />
+          <AlertsNeedAnAccount contacts={trip.contacts} />
         )}
 
         <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">

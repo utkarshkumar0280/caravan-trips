@@ -4,23 +4,20 @@ import { GRACE_MINUTES, whatHappensIfYouGoQuiet } from '../../lib/checkIns'
 import { Button } from '../ui/Button'
 import { Badge, Card, SectionHeader } from '../ui/Card'
 
-/**
- * On a real trip we must not pretend. Someone who believes their mother gets an
- * email would not text her. This card goes when step 8 of the build plan sends real ones.
- */
-export function AlertsNotOnYet({ contacts }: { contacts: readonly TrustedContact[] }) {
+/** On a trip with no account behind it, we must not pretend. Someone could count on it. */
+export function AlertsNeedAnAccount({ contacts }: { contacts: readonly TrustedContact[] }) {
   const names = contacts.map((c) => c.name).join(' and ')
   return (
     <Card className="border-bonfire-200 bg-bonfire-50 p-5 dark:border-bonfire-900 dark:bg-bonfire-900/20">
       <SectionHeader
-        title="Check-in alerts are not on yet"
+        title="Check-in alerts need an account"
         subtitle="Nobody is emailed if you go quiet, so tell your people your plan yourself for now."
         icon={<BellRing size={18} />}
       />
       <p className="text-sm text-slate-600 dark:text-slate-300">
-        {contacts.length
-          ? `We saved ${names} as your people for when alerts start.`
-          : 'You have not picked anyone who should know you are safe.'}
+        {names
+          ? `We saved ${names} on this device. With an account, they can say yes and get an email when you miss a check-in.`
+          : 'With an account you can pick people who get an email when you miss a check-in.'}
       </p>
     </Card>
   )

@@ -17,9 +17,13 @@ import {
   X,
 } from 'lucide-react'
 import { DEMO_TONIGHT } from '../../data/soloTrip'
-import { statusOf } from '../../lib/checkIns'
+import { checkInNow, statusOf } from '../../lib/checkIns'
+import { formatShortDate } from '../../lib/dates'
+import { useNow } from '../../lib/useNow'
 import type { SoloView } from '../../pages/solo/useSoloView'
 import { useSoloDemo } from '../../store/useSoloDemo'
+import { useTripItems } from '../../store/useTripData'
+import type { SavedTrip } from '../../store/useTripsStore'
 import { useTripStore } from '../../store/useTripStore'
 import { cx } from '../../lib/cx'
 import { routes, soloPages } from '../../routes'
@@ -161,12 +165,14 @@ export function SoloLayout({ view, children }: { view: SoloView; children: React
             <div className="min-w-0 flex-1">
               {view.kind === 'demo' ? (
                 <DemoCheckInPill view={view} />
+              ) : view.yours?.members ? (
+                <YourCheckInPill trip={view.yours} />
               ) : (
                 <Link
                   to={view.linkTo(soloPages.safety)}
                   className="text-sm text-slate-500 hover:underline dark:text-slate-400"
                 >
-                  Check-in alerts are not on yet
+                  Check-in alerts need an account
                 </Link>
               )}
             </div>
@@ -199,6 +205,36 @@ export function SoloLayout({ view, children }: { view: SoloView; children: React
         ) : null}
       </div>
     </div>
+  )
+}
+
+/** The same place in the bar, for a real trip. */
+function YourCheckInPill({ trip }: { trip: SavedTrip }) {
+  const { checkIns } = useTripItems(trip.id)
+  const now = useNow()
+  const next = checkInNow(checkIns, now)
+  const status = next ? statusOf(next, now) : 'upcoming'
+  const late = status !== 'upcoming'
+
+  return (
+    <Link
+      to={routes.tripSafety(trip.id)}
+      className={cx(
+        'inline-flex items-center gap-2 text-sm hover:underline',
+        late
+          ? 'font-medium text-bonfire-700 dark:text-bonfire-300'
+          : 'text-slate-500 dark:text-slate-400',
+      )}
+    >
+      {late ? <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-bonfire-500" /> : null}
+      {next
+        ? status === 'missed'
+          ? 'You missed a check-in'
+          : `${late ? 'Check in by' : 'Next check-in'} ${late ? '' : `${formatShortDate(next.date)}, `}${next.time}`
+        : checkIns.length
+          ? 'All check-ins done'
+          : 'Check-ins are off'}
+    </Link>
   )
 }
 
