@@ -1,10 +1,11 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Sparkles, UserPlus } from 'lucide-react'
 import { trip, useTripStore } from '../../store/useTripStore'
+import { useAuthStore } from '../../store/useAuthStore'
 import { roleOf } from '../../lib/roles'
 import { Avatar } from '../../components/ui/Avatar'
 import { Card } from '../../components/ui/Card'
-import { Button } from '../../components/ui/Button'
+import { ButtonLink } from '../../components/ui/ButtonLink'
 import { RoleBadge } from '../../components/RoleBadge'
 import { routes } from '../../routes'
 import { PublicShell } from './PublicShell'
@@ -20,6 +21,7 @@ export function StartGroup() {
   const setCurrentUser = useTripStore((s) => s.setCurrentUser)
   const roles = useTripStore((s) => s.roles)
   const removed = useTripStore((s) => s.removed)
+  const account = useAuthStore((s) => s.account)
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from ?? routes.overview
@@ -42,27 +44,35 @@ export function StartGroup() {
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
         <Card className="flex flex-col p-6">
           <UserPlus size={24} className="text-alpine-600 dark:text-alpine-300" />
-          <h2 className="mt-3 text-lg font-semibold">New to Caravan Trips?</h2>
+          <h2 className="mt-3 text-lg font-semibold">
+            {account ? 'Start a new trip' : 'New to Caravan Trips?'}
+          </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Create your account, then start a trip. You will be its admin, so you can add your
-            friends and choose who else can manage the crew.
+            {account ? 'You' : 'Create your account, then start a trip. You'} will be its admin, so
+            you can add your friends and choose who else can manage the crew.
           </p>
           <div className="flex-1" />
           {/* No `from` here: it is for the demo pages, and it would win over creating a trip. */}
-          <Link to={`${routes.signUp}?kind=group`} className="mt-6 self-start">
-            <Button variant="primary">Create an account</Button>
-          </Link>
-          <p className="mt-2 text-xs text-slate-400">
-            We email you a link to sign in. No password to pick.
-          </p>
+          <ButtonLink
+            to={account ? routes.newTrip : `${routes.signUp}?kind=group`}
+            className="mt-6 self-start"
+            variant="primary"
+          >
+            {account ? 'Start planning' : 'Create an account'}
+          </ButtonLink>
+          {account ? null : (
+            <p className="mt-2 text-xs text-slate-400">
+              We email you a link to sign in. No password to pick.
+            </p>
+          )}
         </Card>
 
         <Card className="p-6">
           <Sparkles size={24} className="text-bonfire-600 dark:text-bonfire-400" />
           <h2 className="mt-3 text-lg font-semibold">Try the demo trip</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {trip.trip.name}: four friends, eight days in the Himalayas. Pick who you want to be. This
-            is a pretend sign-in, so you can switch person or sign out at any time.
+            {trip.trip.name}: four friends, eight days in the Himalayas. Pick who you want to be.
+            This is a pretend sign-in, so you can switch person or sign out at any time.
           </p>
           <ul className="mt-4 space-y-2">
             {trip.travellers

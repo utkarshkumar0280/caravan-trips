@@ -22,12 +22,15 @@ interface SoloDemoState {
   spends: SoloSpend[]
   /** Hosted plans you joined. */
   joined: string[]
+  /** What you said to the suggestion on the Today page. */
+  suggestion: 'open' | 'confirmed' | 'dismissed'
 
   checkIn: (id: string) => void
   jumpAhead: (minutes: number) => void
   setContacts: (contacts: TrustedContact[]) => void
   addSpend: (spend: Omit<SoloSpend, 'id' | 'date'>) => void
   toggleJoined: (planId: string) => void
+  answerSuggestion: (answer: SoloDemoState['suggestion']) => void
   reset: () => void
 }
 
@@ -37,6 +40,7 @@ const fresh = () => ({
   contacts: soloDemo.contacts,
   spends: demoSpends,
   joined: [] as string[],
+  suggestion: 'open' as const,
 })
 
 export const useSoloDemo = create<SoloDemoState>()((set) => ({
@@ -57,5 +61,6 @@ export const useSoloDemo = create<SoloDemoState>()((set) => ({
         ? s.joined.filter((id) => id !== planId)
         : [...s.joined, planId],
     })),
+  answerSuggestion: (suggestion) => set({ suggestion }),
   reset: () => set(fresh()),
 }))

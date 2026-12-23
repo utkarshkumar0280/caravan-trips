@@ -1,6 +1,6 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import { Compass } from 'lucide-react'
-import { Button } from '../../components/ui/Button'
+import { ButtonLink } from '../../components/ui/ButtonLink'
 import { EmptyState } from '../../components/ui/Card'
 import { useTrips, useTripsStore, type SavedTrip } from '../../store/useTripsStore'
 import { routes } from '../../routes'
@@ -59,9 +59,9 @@ function WithTrip({ children }: { children: (trip: SavedTrip) => React.ReactNode
             title="We could not find that trip"
             hint="It may have been typed wrong, or you may not be in it any more."
             action={
-              <Link to={routes.trips}>
-                <Button variant="primary">Your trips</Button>
-              </Link>
+              <ButtonLink to={routes.trips} variant="primary">
+                Your trips
+              </ButtonLink>
             }
           />
         </div>

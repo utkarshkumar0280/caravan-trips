@@ -152,6 +152,7 @@ function DayDetail({ day }: { day: Day }) {
             key={id}
             type="button"
             onClick={() => setTab(id)}
+            aria-pressed={tab === id}
             className={cx(
               '-mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition',
               tab === id

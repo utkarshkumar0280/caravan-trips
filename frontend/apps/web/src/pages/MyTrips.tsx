@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CalendarRange, Compass, MapPin, Users } from 'lucide-react'
 import { Button } from '../components/ui/Button'
+import { ButtonLink } from '../components/ui/ButtonLink'
 import { Badge, Card, EmptyState } from '../components/ui/Card'
 import { formatShortDate } from '../lib/dates'
 import { useAuthStore } from '../store/useAuthStore'
@@ -68,12 +69,10 @@ export function MyTrips() {
               hint="Start one on your own or with friends. A solo trip can invite people later and become a group trip."
               action={
                 <>
-                  <Link to={routes.newTrip}>
-                    <Button variant="primary">New group trip</Button>
-                  </Link>
-                  <Link to={routes.soloSetup}>
-                    <Button>New solo trip</Button>
-                  </Link>
+                  <ButtonLink to={routes.newTrip} variant="primary">
+                    New group trip
+                  </ButtonLink>
+                  <ButtonLink to={routes.soloSetup}>New solo trip</ButtonLink>
                 </>
               }
             />
@@ -86,12 +85,10 @@ export function MyTrips() {
               ))}
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link to={routes.newTrip}>
-                <Button variant="primary">New group trip</Button>
-              </Link>
-              <Link to={routes.soloSetup}>
-                <Button>New solo trip</Button>
-              </Link>
+              <ButtonLink to={routes.newTrip} variant="primary">
+                New group trip
+              </ButtonLink>
+              <ButtonLink to={routes.soloSetup}>New solo trip</ButtonLink>
             </div>
           </>
         )}
@@ -140,7 +137,13 @@ function TripCard({ trip, highlight }: { trip: SavedTrip; highlight: boolean }) 
           </div>
           <div className="flex items-center gap-2">
             <Users size={14} className="shrink-0" />
-            <dd>{solo ? 'Just you' : `You and ${others} ${others === 1 ? 'other' : 'others'}`}</dd>
+            <dd>
+              {others === 0
+                ? solo
+                  ? 'Just you'
+                  : 'Just you so far'
+                : `You and ${others} ${others === 1 ? 'other' : 'others'}`}
+            </dd>
           </div>
         </dl>
 

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Field, TextInput } from '../../components/ui/Field'
 import { rememberWhereTo } from '../../lib/afterSignIn'
@@ -16,6 +16,7 @@ import { AuthCard } from './AuthCard'
  */
 export function SignIn() {
   const requestLink = useAuthStore((s) => s.requestLink)
+  const account = useAuthStore((s) => s.account)
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
@@ -30,6 +31,9 @@ export function SignIn() {
     rememberWhereTo(from)
     navigate(routes.checkEmail, { state: { from } })
   }
+
+  // Already signed in: nothing to do here.
+  if (account) return <Navigate to={from ?? routes.trips} replace />
 
   return (
     <AuthCard

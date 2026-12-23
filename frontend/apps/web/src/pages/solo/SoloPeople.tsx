@@ -1,11 +1,12 @@
-import { Link } from 'react-router-dom'
 import { Coffee, HeartHandshake, ShieldCheck, UserPlus } from 'lucide-react'
 import { SoloLayout } from '../../components/layout/SoloLayout'
 import { InviteLinkCard } from '../../components/trip/InviteLinkCard'
 import { Badge, Card, EmptyState, SectionHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
+import { ButtonLink } from '../../components/ui/ButtonLink'
 import { demoPlans } from '../../data/soloTrip'
 import { formatShortDate } from '../../lib/dates'
+import { useAuthStore } from '../../store/useAuthStore'
 import { useSoloDemo } from '../../store/useSoloDemo'
 import { routes } from '../../routes'
 import { useSoloView, type SoloPageProps } from './useSoloView'
@@ -18,6 +19,7 @@ import { useSoloView, type SoloPageProps } from './useSoloView'
  */
 export function SoloPeople({ trip: yours }: SoloPageProps) {
   const view = useSoloView(yours)
+  const account = useAuthStore((s) => s.account)
 
   return (
     <SoloLayout view={view}>
@@ -59,9 +61,9 @@ export function SoloPeople({ trip: yours }: SoloPageProps) {
                 subtitle="On your own trip you get a link to share. When a friend joins, it becomes a group trip, and your budget and safety contacts stay private."
                 icon={<UserPlus size={18} />}
               />
-              <Link to={`${routes.signUp}?kind=solo`}>
-                <Button size="sm">Create an account</Button>
-              </Link>
+              <ButtonLink to={account ? routes.soloSetup : `${routes.signUp}?kind=solo`} size="sm">
+                {account ? 'Plan your own trip' : 'Create an account'}
+              </ButtonLink>
             </Card>
           )}
         </div>

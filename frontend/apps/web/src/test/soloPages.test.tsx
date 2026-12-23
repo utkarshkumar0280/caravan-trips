@@ -43,6 +43,28 @@ describe('the solo demo pages', () => {
     expect(screen.getByRole('heading', { name: 'You are checked in' })).toBeTruthy()
   })
 
+  it('puts the suggested taxi in the plan only when you confirm, and takes it out on undo', () => {
+    open('/solo')
+    expect(screen.queryByText('Shared taxi to Neer Garh')).toBeNull()
+    click('Confirm')
+    expect(screen.getByText('Shared taxi to Neer Garh')).toBeTruthy()
+    expect(screen.getByText('₹750')).toBeTruthy() // breakfast, dinner and now the taxi
+    click('Undo')
+    expect(screen.queryByText('Shared taxi to Neer Garh')).toBeNull()
+
+    click('Not now')
+    expect(screen.getByText('Fine, your plan stays as it is.')).toBeTruthy()
+    expect(screen.queryByText('Shared taxi to Neer Garh')).toBeNull()
+  })
+
+  it('offers someone signed in a trip, not another account', () => {
+    act(() => useAuthStore.setState({ account: { name: 'Utkarsh', email: 'u@example.com' } }))
+    open('/start/solo')
+    expect(screen.queryByText('Create an account')).toBeNull()
+    fireEvent.click(screen.getByRole('link', { name: 'Start planning' }))
+    expect(window.location.pathname).toBe('/solo/setup')
+  })
+
   it('counts a spend and its solo tax, and refuses more tax than spend', () => {
     open('/solo/money')
     expect(screen.getByText('₹1,025')).toBeTruthy()
