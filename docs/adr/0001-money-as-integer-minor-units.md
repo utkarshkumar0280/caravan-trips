@@ -1,6 +1,6 @@
 # ADR-0001: Money as whole minor units, exact FX rates
 
-- Status: Proposed, built (accepted with changes in review, Dec 16 2026)
+- Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 1), built
 - Code: `backend/src/caravan/domain/money.py`, `frontend/apps/web/src/lib/fx.ts`
 
 ## Context

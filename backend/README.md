@@ -34,3 +34,20 @@ lets you try it in the browser.
 
 Set `MONGODB_URI_FOR_TESTS` to use a MongoDB you already have running instead
 of starting one in Docker for the API tests.
+
+## If every trip request fails with `KeyError: 'id'`
+
+Your MongoDB still holds trips written by the old Java backend (they carry
+`_class: com.caravantrips...` and key members by `_id`, where the Python code
+expects `id`). The Python app only seeds its demo trip when no trip exists, so
+it never replaces them. Utkarsh hit this between Dec 18 and 21 2026. Fix it like this:
+
+```bash
+# 1. Keep a copy of the old data, just in case
+docker compose -f ../infra/compose/docker-compose.yml exec -T mongo \
+  mongodump --db caravan --archive > old-caravan-data.archive
+# 2. Drop the old database
+docker compose -f ../infra/compose/docker-compose.yml exec mongo \
+  mongosh caravan --eval 'db.dropDatabase()'
+# 3. Restart the API; it seeds its own demo trip
+```
