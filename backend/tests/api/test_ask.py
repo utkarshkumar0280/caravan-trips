@@ -328,6 +328,11 @@ def test_a_tool_call_written_as_text_is_not_an_answer(model: Model, spiti: Spiti
     assert "₹1,200" in spiti.ask("Ankit ko kitna dena hai?").json()["text"]
 
 
+def test_it_cannot_say_that_it_did_something(model: Model, spiti: Spiti) -> None:
+    model.will(call("list_plans"), "I have deleted the dinner.", "I can't delete things.")
+    assert spiti.ask("Delete the dinner").json()["text"] == "I can't delete things."
+
+
 def test_going_round_in_circles_ends(model: Model, spiti: Spiti) -> None:
     model.will(*[call("list_plans")] * 20)
     assert spiti.ask("Where are we?").json()["text"] == NOT_SURE

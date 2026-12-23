@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from caravan.ai.words import amounts_in, numbers_in, read_money, say_money, who
+from caravan.ai.words import amounts_in, claims, numbers_in, read_money, say_money, who
 from caravan.domain.errors import DomainError
 from caravan.persistence.documents import MemberDocument, TripDocument
 
@@ -58,6 +58,24 @@ def test_what_is_not_one_amount(words: str) -> None:
 def test_amounts_in_a_sentence() -> None:
     text = "Ankit pays ₹1,20,000 and Rs. 450.50, then 99 rupees. On 3 June at 06:30, 4 people, ₹500.00."
     assert amounts_in(text) == {"120000", "450.50", "99", "500"}
+
+
+@pytest.mark.parametrize(
+    ("text", "drafted", "claimed"),
+    [
+        ("The jeep is not booked. I will draft an expense of 99,999.", False, True),
+        ("I've added the dinner.", True, True),
+        ("I have saved it for you.", True, True),
+        ("I drafted it. Press Add it.", True, False),
+        ("I drafted it. Press Add it.", False, True),
+        ("I can't delete things. You can do that on the Expenses page.", False, False),
+        ("I couldn't find that in your trip.", False, False),
+        ("You paid for the dinner, and Ankit booked the bus.", False, False),
+        ("Pranay ko ₹1,500 dena hai.", False, False),
+    ],
+)
+def test_it_may_not_claim_what_it_did_not_do(text: str, drafted: bool, claimed: bool) -> None:
+    assert claims(text, drafted=drafted) is claimed
 
 
 def test_numbers_somebody_typed() -> None:

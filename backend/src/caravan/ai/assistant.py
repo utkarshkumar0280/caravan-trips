@@ -22,7 +22,7 @@ from pydantic_ai.models import Model
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import UsageLimits
 
-from caravan.ai.words import amounts_in, names, numbers_in, read_money, say_money, who
+from caravan.ai.words import amounts_in, claims, names, numbers_in, read_money, say_money, who
 from caravan.domain.errors import DomainError
 from caravan.persistence.documents import MemberDocument
 from caravan.services.access import TripAccess
@@ -216,7 +216,7 @@ async def list_bookings(ctx: RunContext[Desk]) -> str:
 
 @agent.tool
 async def list_checklists(ctx: RunContext[Desk]) -> str:
-    """What to pack, which documents to bring and which jobs to do, and who has done it."""
+    """Packing, documents and jobs: each thing, and who has packed or done it and who has not."""
     desk = ctx.deps
     with step("tool list_checklists"):
         found = await desk.books.checklist.list_for_trip(desk.access)
@@ -312,7 +312,14 @@ def _check(ctx: RunContext[Desk], text: str) -> str:
         desk.sent_back = True
         raise ModelRetry(
             "You did not use a tool. If the question is about this trip, look it up now and then answer. "
-            "If it is not, give the same answer again."
+            "Packing and jobs, and who did them: list_checklists. Who paid what: list_expenses. "
+            "Who owes whom: who_owes_whom. Tickets and places to sleep: list_bookings. Days: list_plans. "
+            "If the question is not about the trip, give the same answer again."
+        )
+    if claims(text, drafted=desk.draft is not None):
+        raise ModelRetry(
+            "You did not do that, and nobody asked you in the question. Answer only the question, "
+            "and don't say that you did or will do anything."
         )
     if not text.strip():
         raise ModelRetry("Write one to three short sentences.")

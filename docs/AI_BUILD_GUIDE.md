@@ -75,7 +75,8 @@ kept because it explains the ideas. Where the two differ, this table is right.
 6. The money tool says "you owe Ankit" and "Pranay owes Ankit (nothing to do with you)". Before
    that, the small model once told Utkarsh that Pranay owed him.
 7. "$20" on a trip in rupees is refused, because we have no rate.
-8. It has no tool that saves, changes, deletes, pays or sends. A test looks at the list.
+8. It may not say "I have added it" or "I will draft it" when it didn't.
+9. It has no tool that saves, changes, deletes, pays or sends. A test looks at the list.
 
 What they do not catch: a wrong sentence without an amount in it, like the wrong person's
 name, and an amount from your own question that it says yes to. So every answer links to the

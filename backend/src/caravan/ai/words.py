@@ -87,6 +87,18 @@ def names(trip: TripDocument) -> str:
 _FIGURE = re.compile(rf"(?:₹|rs\.?|inr|[$€£¥฿])\s*({_NUMBER})|({_NUMBER})\s*(?:₹|rs\b|rupees?)", re.I)
 
 
+_I_DID = r"\bI(?:'ve| have|'ll| will| am going to)?(?: now| just| also)? "
+_SAVING = r"(?:add|save|delete|remove|change|book|pay|send|cancel)(?:e?d)?\b|\bpaid\b|\bsent\b"
+_DRAFTING = r"(?:draft|create|make)(?:e?d)?\b|\bmade\b"
+
+
+def claims(text: str, *, drafted: bool) -> bool:
+    """Does it say that it did something it cannot do, or made a draft that is not there?"""
+    text = text.replace("\u2019", "'")
+    deeds = _SAVING if drafted else f"{_SAVING}|{_DRAFTING}"
+    return re.search(f"{_I_DID}(?:{deeds})", text, re.I) is not None
+
+
 def amounts_in(text: str) -> set[str]:
     """Every amount of money in a text, without commas, so that 1,20,000 equals 120,000."""
     found = (a or b for a, b in _FIGURE.findall(text))
