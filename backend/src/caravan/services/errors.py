@@ -21,7 +21,7 @@ class NotSignedIn(Exception):
 
 
 class NotAllowed(Exception):
-    """The person is in the trip, but this needs an admin (ADR-0020)."""
+    """The person is in the trip, but this is for an admin, or for whoever made it (ADR-0020)."""
 
 
 class TripIsBusy(Exception):

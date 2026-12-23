@@ -4,7 +4,8 @@ import { ledgerOf, type LedgerView } from '../../store/selectors'
 import { trip as demoTrip, useTripStore } from '../../store/useTripStore'
 import { useSignedInId } from '../../store/selectors'
 import { addItem, changeItem, removeItem, useTripItems } from '../../store/useTripData'
-import type { SavedTrip } from '../../store/useTripsStore'
+import { isTripAdmin, type SavedTrip } from '../../store/useTripsStore'
+import { canChangeExpense } from '../../lib/roles'
 import { personFrom, type Person } from '../ui/Avatar'
 
 /**
@@ -36,6 +37,8 @@ export interface MoneyBook {
   /** Only the demo has comments so far. */
   isDemo: boolean
 
+  /** Yours, or you are an admin. The server checks the same rule (ADR-0020). */
+  canChange: (expense: Expense) => boolean
   add: (expense: NewExpense) => void
   change: (expense: Expense) => void
   remove: (expense: Expense) => void
@@ -85,6 +88,7 @@ export function DemoMoneyBook({ children }: { children: ReactNode }) {
     hasPrivate: false,
     solo: false,
     isDemo: true,
+    canChange: (expense) => canChangeExpense(store.roles, me, expense.createdBy),
     add: store.addExpense,
     change: ({ id, ...rest }) => store.updateExpense(id, rest),
     remove: ({ id }) => store.removeExpense(id),
@@ -133,6 +137,7 @@ export function TripMoneyBook({
     hasPrivate: true,
     solo: trip.kind === 'solo',
     isDemo: false,
+    canChange: (expense) => isTripAdmin(trip) || expense.createdBy === me,
     add: (expense) =>
       addItem('expenses', trip.id, {
         ...expense,

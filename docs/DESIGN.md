@@ -119,9 +119,11 @@ Where the code goes:
    removing people and taking admin away from another admin. "Admin" means
    admin of this one trip, as a user. It never means a maintainer of the app.
 5. **A trip always keeps at least one admin.**
+6. **Anyone can add a shared expense. Only whoever added it, or an admin, can
+   change or delete it** (Utkarsh, Dec 23).
 
 Crew can do everything else: edit the plan, add expenses, tick checklists,
-comment, use the AI chat. Roles only control who is in the group.
+comment, use the AI chat.
 
 Edge cases [Decided, ADR-0020, accepted when merged]:
 
@@ -551,7 +553,8 @@ whom"), "Where it goes" chart, "Costs people forget", export to Excel/PDF.
 Your own trips use the same screens at `/trips/:tripId/expenses`, with "Your
 share" next to the money agreement's figure in place of the demo's budgets. When two people changed the same
 expense, a card at the top shows both, with "Keep mine" and "Keep the other one". "Only I can
-see this" hides a personal expense from the rest.
+see this" hides a personal expense from the rest. Edit, Delete and "Mark as paid"
+show only to whoever added the expense and to admins. Everyone else reads who to ask.
 
 ### 7.10 Money agreement `/trips/:tripId/money-agreement` [Built; details Proposed]
 The agreement can already be written while creating a group trip (7.6, Built
