@@ -69,6 +69,7 @@ function expense(changes: Partial<ApiExpense> = {}): ApiExpense {
 }
 
 let signal: boolean
+let you: string
 let expenses: ApiExpense[]
 let settlements: ApiSettlement[]
 let keys: string[]
@@ -81,7 +82,7 @@ const server = (async (url: string, init: RequestInit) => {
   const { pathname: path, searchParams } = new URL(url, 'http://localhost')
   const body = init.body ? JSON.parse(init.body as string) : {}
   if (path === '/api/auth/me') return say(ME)
-  if (path === '/api/trips') return say([group, solo])
+  if (path === '/api/trips') return say([{ ...group, you }, solo])
 
   const [, , , , what, id] = path.split('/')
   if (init.method === 'GET')
@@ -132,6 +133,7 @@ const backOnline = () => {
 
 beforeEach(() => {
   signal = true
+  you = 'm1'
   expenses = [expense()]
   settlements = []
   keys = []
@@ -215,6 +217,22 @@ describe('expenses on a group trip', () => {
     fireEvent.click(card.getByRole('button', { name: 'Keep mine' }))
     await waitFor(() => expect(expenses[0].amount.amountMinor).toBe(90000))
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('lets crew change only what they added, and says who can change the rest', async () => {
+    expenses = [
+      expense({ addedBy: 'm1', description: 'Taxi' }),
+      expense({ id: 'e2', description: 'Tea' }),
+    ]
+    you = 'm2'
+    await open('/trips/t1/expenses')
+    fireEvent.click(await screen.findByText('Taxi'))
+    expect(screen.getByText(/Utkarsh added this. Only they or an admin can change/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
+    fireEvent.click(screen.getByText('Taxi'))
+    fireEvent.click(screen.getByText('Tea')) // Ankit's own
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
   })
 
   it('asks before deleting, and hides it for everyone', async () => {

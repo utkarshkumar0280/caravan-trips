@@ -131,6 +131,9 @@ Use two windows: a normal one (you) and a private one (your friend).
 **Money, and two people at once**
 - [ ] Open Expenses in both windows. Add a dinner in one, then click on the other
       window. The dinner is there, and the balances match.
+- [ ] Open the dinner in your friend's window, while they are crew. Edit and Delete are
+      not there, and it says who can change it. Make your friend an admin, click on their
+      window again, and the buttons appear.
 - [ ] In both windows press Edit on that dinner and type a different amount. Save
       one, then the other. The second one should ask you: keep mine, or the other one?
 - [ ] Tick "Only I can see this" on a new expense. Your friend should not see it.

@@ -285,7 +285,7 @@ describe('the crew of a real trip', () => {
   it('says why when the server refuses', async () => {
     answers['POST /api/trips/t1/invites'] = {
       status: 403,
-      body: { title: 'Only an admin can do this', detail: 'Ask an admin of this trip: Ankit.' },
+      body: { title: 'You cannot do this', detail: 'Ask an admin of this trip: Ankit.' },
     }
     open('/trips/t1')
     fireEvent.change(await screen.findByPlaceholderText('Their name'), {

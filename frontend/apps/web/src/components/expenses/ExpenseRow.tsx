@@ -164,28 +164,35 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
             </p>
           ) : null}
 
-          <div className="flex flex-wrap gap-2">
-            {expense.status === 'planned' ? (
+          {book.canChange(expense) ? (
+            <div className="flex flex-wrap gap-2">
+              {expense.status === 'planned' ? (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => book.change({ ...expense, status: 'paid', isEstimate: false })}
+                >
+                  Mark as paid
+                </Button>
+              ) : null}
+              <Button size="sm" icon={<Pencil size={13} />} onClick={() => setEditing(true)}>
+                Edit
+              </Button>
               <Button
                 size="sm"
-                variant="primary"
-                onClick={() => book.change({ ...expense, status: 'paid', isEstimate: false })}
+                variant="danger"
+                icon={<Trash2 size={13} />}
+                onClick={() => setRemoving(true)}
               >
-                Mark as paid
+                Delete
               </Button>
-            ) : null}
-            <Button size="sm" icon={<Pencil size={13} />} onClick={() => setEditing(true)}>
-              Edit
-            </Button>
-            <Button
-              size="sm"
-              variant="danger"
-              icon={<Trash2 size={13} />}
-              onClick={() => setRemoving(true)}
-            >
-              Delete
-            </Button>
-          </div>
+            </div>
+          ) : (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {book.person(expense.createdBy).shortName} added this. Only they or an admin can
+              change or delete it.
+            </p>
+          )}
 
           {book.isDemo ? (
             <div className="border-t border-alpine-100 pt-3 dark:border-slate-800">
