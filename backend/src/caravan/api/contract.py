@@ -32,6 +32,12 @@ PROBLEM = {
         "detail": {"type": "string"},
         "instance": {"type": "string"},
         "retryAfterSeconds": {"type": "integer", "description": "Only on 429"},
+        "current": {
+            "type": "object",
+            "description": "Only on 409 for an expense or a payment: how it looks now, "
+            "in the shape a GET would give",
+            "additionalProperties": True,
+        },
         "errors": {
             "type": "array",
             "description": "Only on 400: which fields were wrong",

@@ -1,14 +1,27 @@
 import { useState, type FormEvent } from 'react'
 import { Coins, Lightbulb, Plus, Receipt, Wallet } from 'lucide-react'
+import { ExpenseForm } from '../../components/expenses/ExpenseForm'
+import { ExpenseRow } from '../../components/expenses/ExpenseRow'
+import { TripMoneyBook } from '../../components/expenses/MoneyBook'
 import { SoloLayout } from '../../components/layout/SoloLayout'
+import { ChangesToLookAt } from '../../components/trip/ChangesToLookAt'
+import { WaitingChanges } from '../../components/trip/WaitingChanges'
 import { Card, SectionHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Field, Select, TextInput } from '../../components/ui/Field'
 import { ProgressBar } from '../../components/ui/ProgressBar'
 import { DEMO_TODAY, type SpendCategory } from '../../data/soloTrip'
-import { formatShortDate } from '../../lib/dates'
+import { formatShortDate, toISODate } from '../../lib/dates'
 import { formatMoney, rupeesToPaise } from '../../lib/money'
-import { budgetPicture, soloTax, tripDays } from '../../lib/soloMoney'
+import {
+  budgetPicture,
+  soloTax,
+  totalSpent,
+  tripDays,
+  type BudgetPicture,
+} from '../../lib/soloMoney'
+import { rowKey, useTripItems } from '../../store/useTripData'
+import type { SavedTrip } from '../../store/useTripsStore'
 import { useSoloDemo } from '../../store/useSoloDemo'
 import { useSoloView, type SoloPageProps } from './useSoloView'
 
@@ -49,13 +62,11 @@ export function SoloMoney({ trip: yours }: SoloPageProps) {
 
         {view.kind === 'demo' ? (
           <DemoMoney />
+        ) : yours?.members ? (
+          <YourMoney trip={yours} />
         ) : (
           <Card className="p-5">
-            <SectionHeader
-              title="Your budget"
-              subtitle="Only you can see it, even if a friend joins later."
-              icon={<Wallet size={18} />}
-            />
+            <SectionHeader title="Your budget" icon={<Wallet size={18} />} />
             <p className="font-display text-2xl font-bold">
               {formatMoney(trip.style.dailyBudget * tripDays(trip.startDate, trip.endDate))}
             </p>
@@ -64,8 +75,7 @@ export function SoloMoney({ trip: yours }: SoloPageProps) {
               {tripDays(trip.startDate, trip.endDate)} days
             </p>
             <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-              Adding what you spend on your own trips is being built next. The demo shows how it
-              will look.
+              This trip lives on this device only. With an account you can also add what you spend.
             </p>
           </Card>
         )}
@@ -83,6 +93,117 @@ export function SoloMoney({ trip: yours }: SoloPageProps) {
   )
 }
 
+/**
+ * A real solo trip. Every spend is private, so when a friend joins one day they
+ * see the trip, and not what you had for lunch before they came.
+ */
+function YourMoney({ trip }: { trip: SavedTrip }) {
+  const items = useTripItems(trip.id)
+  const [adding, setAdding] = useState(false)
+  const dailyBudget = trip.style?.dailyBudget ?? 0
+  const spends = items.expenses.filter((e) => e.status === 'paid')
+  const planned = items.expenses.filter((e) => e.status === 'planned')
+  // Before the trip we count from its first day, and after it from its last.
+  const now = toISODate()
+  const today = now < trip.startDate ? trip.startDate : now > trip.endDate ? trip.endDate : now
+  const money = budgetPicture(dailyBudget, trip.startDate, trip.endDate, spends, today)
+  const newestFirst = [...items.expenses].sort(
+    (a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt),
+  )
+
+  return (
+    <TripMoneyBook trip={trip} money={items}>
+      <ChangesToLookAt money={items} nameOf={() => 'you'} />
+      <WaitingChanges money={items} />
+      <MoneyCards money={money} dailyBudget={dailyBudget} tax={soloTax(spends)} />
+
+      <Card className="p-5">
+        <SectionHeader
+          title="What you spent"
+          subtitle={
+            planned.length
+              ? `${formatMoney(totalSpent(planned))} more is planned, and not counted above.`
+              : 'Only you can see these, even if a friend joins later.'
+          }
+          icon={<Receipt size={18} />}
+          action={
+            <Button
+              variant="primary"
+              size="sm"
+              icon={<Plus size={14} />}
+              onClick={() => setAdding(true)}
+            >
+              Add spend
+            </Button>
+          }
+        />
+        {adding ? (
+          <div className="rounded-card mb-4 border border-alpine-300 p-4 dark:border-alpine-700">
+            <ExpenseForm onDone={() => setAdding(false)} />
+          </div>
+        ) : null}
+        {newestFirst.length ? (
+          <ul className="space-y-2">
+            {newestFirst.map((expense) => (
+              <ExpenseRow key={rowKey(expense.id)} expense={expense} />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {items.known
+              ? 'Nothing yet. Tickets you already bought count too.'
+              : items.offline
+                ? 'We could not reach Caravan to fetch your list.'
+                : 'Loading...'}
+          </p>
+        )}
+      </Card>
+    </TripMoneyBook>
+  )
+}
+
+function MoneyCards({
+  money,
+  dailyBudget,
+  tax,
+}: {
+  money: BudgetPicture
+  dailyBudget: number
+  tax: number
+}) {
+  return (
+    <div className="grid gap-5 md:grid-cols-3">
+      <Card className="p-5">
+        <p className="text-sm text-slate-500 dark:text-slate-400">Left for the trip</p>
+        <p className="font-display mt-1 text-2xl font-bold">{formatMoney(money.left)}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">of {formatMoney(money.budget)}</p>
+        <ProgressBar className="mt-3" value={money.spent} max={money.budget} tone="bonfire" />
+      </Card>
+      <Card className="p-5">
+        <p className="text-sm text-slate-500 dark:text-slate-400">Per day from today</p>
+        <p className="font-display mt-1 text-2xl font-bold">
+          {formatMoney(Math.max(0, money.perDayFromNow))}
+        </p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          the plan was {formatMoney(dailyBudget)} a day
+        </p>
+      </Card>
+      <Card className="border-bonfire-200 p-5 dark:border-bonfire-900">
+        <p className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+          <Coins size={15} className="text-bonfire-600" />
+          Solo tax so far
+        </p>
+        <p className="font-display mt-1 text-2xl font-bold text-bonfire-700 dark:text-bonfire-300">
+          {formatMoney(tax)}
+        </p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          paid only because you are alone
+        </p>
+      </Card>
+    </div>
+  )
+}
+
 function DemoMoney() {
   const { trip } = useSoloView(undefined)
   const spends = useSoloDemo((s) => s.spends)
@@ -91,37 +212,7 @@ function DemoMoney() {
 
   return (
     <>
-      <div className="grid gap-5 md:grid-cols-3">
-        <Card className="p-5">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Left for the trip</p>
-          <p className="font-display mt-1 text-2xl font-bold">{formatMoney(money.left)}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            of {formatMoney(money.budget)}
-          </p>
-          <ProgressBar className="mt-3" value={money.spent} max={money.budget} tone="bonfire" />
-        </Card>
-        <Card className="p-5">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Per day from today</p>
-          <p className="font-display mt-1 text-2xl font-bold">
-            {formatMoney(Math.max(0, money.perDayFromNow))}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            the plan was {formatMoney(dailyBudget)} a day
-          </p>
-        </Card>
-        <Card className="border-bonfire-200 p-5 dark:border-bonfire-900">
-          <p className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-            <Coins size={15} className="text-bonfire-600" />
-            Solo tax so far
-          </p>
-          <p className="font-display mt-1 text-2xl font-bold text-bonfire-700 dark:text-bonfire-300">
-            {formatMoney(soloTax(spends))}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            paid only because you are alone
-          </p>
-        </Card>
-      </div>
+      <MoneyCards money={money} dailyBudget={dailyBudget} tax={soloTax(spends)} />
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <Card className="p-5">

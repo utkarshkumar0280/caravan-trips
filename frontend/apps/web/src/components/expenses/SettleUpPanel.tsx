@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import { ArrowRight, HandCoins, PartyPopper, Undo2 } from 'lucide-react'
-import { trip, useTripStore } from '../../store/useTripStore'
-import { getTraveller, useLedger } from '../../store/selectors'
 import { formatMoney } from '../../lib/money'
 import { formatShortDate, toISODate } from '../../lib/dates'
-import { Avatar } from '../ui/Avatar'
+import { PersonAvatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
-import { Card, SectionHeader } from '../ui/Card'
+import { Badge, Card, SectionHeader } from '../ui/Card'
+import { useMoneyBook } from './MoneyBook'
 
 /** Who owes whom, in the fewest transfers, and a way to tick them off. */
 export function SettleUpPanel() {
-  const ledger = useLedger()
-  const settlements = useTripStore((s) => s.settlements)
-  const addSettlement = useTripStore((s) => s.addSettlement)
-  const removeSettlement = useTripStore((s) => s.removeSettlement)
+  const { people, inTrip, person, ledger, settlements, waiting, pay, undoPayment } = useMoneyBook()
+  // Someone who left still shows while there is money between you.
+  const shown = people.filter((p) => inTrip.includes(p.id) || ledger.net[p.id])
   const [justPaid, setJustPaid] = useState<string | null>(null)
 
   return (
@@ -32,7 +30,7 @@ export function SettleUpPanel() {
               Everyone is square
             </p>
             <p className="text-xs text-emerald-800/80 dark:text-emerald-200/80">
-              Nothing outstanding between the four of you.
+              Nobody owes anybody anything.
             </p>
           </div>
         </div>
@@ -45,17 +43,17 @@ export function SettleUpPanel() {
                 key={key}
                 className="flex flex-wrap items-center gap-3 rounded-lg border border-alpine-100 p-3 dark:border-slate-800"
               >
-                <Avatar travellerId={transfer.from} size="sm" />
-                <span className="text-sm font-medium">{getTraveller(transfer.from).shortName}</span>
+                <PersonAvatar person={person(transfer.from)} size="sm" />
+                <span className="text-sm font-medium">{person(transfer.from).shortName}</span>
                 <ArrowRight size={14} className="text-slate-400" />
-                <Avatar travellerId={transfer.to} size="sm" />
-                <span className="text-sm font-medium">{getTraveller(transfer.to).shortName}</span>
+                <PersonAvatar person={person(transfer.to)} size="sm" />
+                <span className="text-sm font-medium">{person(transfer.to).shortName}</span>
                 <span className="ml-auto font-semibold">{formatMoney(transfer.amount)}</span>
                 <Button
                   size="sm"
                   variant={justPaid === key ? 'primary' : 'secondary'}
                   onClick={() => {
-                    addSettlement({
+                    pay({
                       date: toISODate(),
                       from: transfer.from,
                       to: transfer.to,
@@ -74,14 +72,14 @@ export function SettleUpPanel() {
       )}
 
       <div className="mt-5 grid gap-2 sm:grid-cols-2">
-        {trip.travellers.map((traveller) => {
+        {shown.map((traveller) => {
           const net = ledger.net[traveller.id] ?? 0
           return (
             <div
               key={traveller.id}
               className="flex items-center gap-2.5 rounded-lg bg-alpine-50 px-3 py-2 dark:bg-slate-800"
             >
-              <Avatar travellerId={traveller.id} size="sm" />
+              <PersonAvatar person={traveller} size="sm" />
               <span className="text-sm">{traveller.shortName}</span>
               <span
                 className={
@@ -92,7 +90,11 @@ export function SettleUpPanel() {
                       : 'ml-auto text-sm font-medium text-slate-500'
                 }
               >
-                {net > 0 ? `is owed ${formatMoney(net)}` : net < 0 ? `owes ${formatMoney(-net)}` : 'square'}
+                {net > 0
+                  ? `is owed ${formatMoney(net)}`
+                  : net < 0
+                    ? `owes ${formatMoney(-net)}`
+                    : 'square'}
               </span>
             </div>
           )
@@ -111,12 +113,13 @@ export function SettleUpPanel() {
                   {formatShortDate(settlement.date)}
                 </span>
                 <span>
-                  {getTraveller(settlement.from).shortName} paid {getTraveller(settlement.to).shortName}
+                  {person(settlement.from).shortName} paid {person(settlement.to).shortName}
                 </span>
                 <span className="font-medium">{formatMoney(settlement.amount)}</span>
+                {waiting.has(settlement.id) ? <Badge tone="amber">Waiting to send</Badge> : null}
                 <button
                   type="button"
-                  onClick={() => removeSettlement(settlement.id)}
+                  onClick={() => undoPayment(settlement)}
                   className="ml-auto inline-flex items-center gap-1 text-xs text-slate-400 hover:text-red-600"
                 >
                   <Undo2 size={12} /> Undo

@@ -4,7 +4,7 @@ import type { CheckInWhen, SoloStyle, TrustedContact } from '../data/soloTrip'
 import type { TripKind } from '../lib/auth'
 import type { Role } from '../lib/roles'
 import type { TripsServer } from '../sync/tripsServer'
-import { activeAdapter, createPersistStorage } from './storage'
+import { activeAdapter, createPersistStorage, loadedFromDevice } from './storage'
 import { useAuthStore } from './useAuthStore'
 
 /**
@@ -195,22 +195,12 @@ export async function changeTrip(
   }
 }
 
-const loadedFromDevice = () =>
-  useTripsStore.persist.hasHydrated()
-    ? Promise.resolve()
-    : new Promise<void>((resolve) => {
-        const stop = useTripsStore.persist.onFinishHydration(() => {
-          stop()
-          resolve()
-        })
-      })
-
 /** Ask the server for this person's trips. With no signal, the copy we have stays. */
 export async function refreshTrips(): Promise<void> {
   const from = server
   const { account, checking } = useAuthStore.getState()
   if (!from || (!account && checking)) return
-  await loadedFromDevice()
+  await loadedFromDevice(useTripsStore)
   const owner = account?.email
   // Someone else's trips must never show, not even for a blink.
   if (useTripsStore.getState().cached?.owner !== owner)

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ApiProblem } from '../../api/client'
 import { useTripChange } from '../../components/trip/useTripChange'
 import { Button } from '../../components/ui/Button'
+import { ButtonLink } from '../../components/ui/ButtonLink'
 import { ChoiceGroup } from '../../components/ui/ChoiceGroup'
 import { formatShortDate } from '../../lib/dates'
 import type { InvitePreview } from '../../sync/tripsServer'
@@ -76,9 +77,7 @@ export function JoinTrip() {
             : 'Invite links need the Caravan server, and this copy runs without one.'
         }
       >
-        <Link to={routes.welcome}>
-          <Button>Go to Caravan Trips</Button>
-        </Link>
+        <ButtonLink to={routes.welcome}>Go to Caravan Trips</ButtonLink>
       </AuthCard>
     )
 
@@ -104,9 +103,9 @@ export function JoinTrip() {
       }
     >
       {seen.alreadyIn ? (
-        <Link to={routes.trip(seen.alreadyIn)}>
-          <Button variant="primary">You are in. Open the trip</Button>
-        </Link>
+        <ButtonLink to={routes.trip(seen.alreadyIn)} variant="primary">
+          You are in. Open the trip
+        </ButtonLink>
       ) : account ? (
         <div className="space-y-5">
           {seen.waitingFor.length ? (
@@ -135,12 +134,12 @@ export function JoinTrip() {
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Link to={`${routes.signUp}?kind=group`} state={from}>
-            <Button variant="primary">Create an account to join</Button>
-          </Link>
-          <Link to={routes.signIn} state={from}>
-            <Button>I have an account</Button>
-          </Link>
+          <ButtonLink to={`${routes.signUp}?kind=group`} state={from} variant="primary">
+            Create an account to join
+          </ButtonLink>
+          <ButtonLink to={routes.signIn} state={from}>
+            I have an account
+          </ButtonLink>
         </div>
       )}
     </AuthCard>

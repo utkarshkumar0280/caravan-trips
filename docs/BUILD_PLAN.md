@@ -30,11 +30,11 @@ anyone's money.
 | ADR | What it decides | State on 23 Dec | Built in step |
 | --- | --- | --- | --- |
 | 0001, 0002 | Exact money, stored splits | Built | - |
-| 0003 | Offline outbox with idempotency keys | Built for "add expense" | 7 finishes it |
+| 0003 | Offline outbox with idempotency keys | Built, for expenses and payments | - |
 | 0004 | Java and Spring Boot | Replaced by 0018 | - |
 | 0005 | React web app | Built | - |
 | 0006 | API contract | Built | - |
-| 0007 | MongoDB rules: migrations, validators | Repositories and migrations built; validators not | 7 |
+| 0007 | MongoDB rules: migrations, validators | Built | - |
 | 0008 | Identity and sign-in | Built. Its Keycloak idea is replaced by your emailed links (0022) | - |
 | 0009 | Free runtime | Built. It goes online when you open the accounts | 11 |
 | 0010 | Background jobs | Not built | 8 |
@@ -52,6 +52,7 @@ anyone's money.
 | 0022 | Sign in with an emailed link | Built, screens and backend connected | - |
 | 0023 | Solo or group fork, money agreement | Built | - |
 | 0024 | Friends join with a link | Built | - |
+| 0025 | Changes never overwrite each other | Built | - |
 
 ### What changed from the founding document
 
@@ -79,7 +80,7 @@ changed. Each line is one or more pull requests.
 | Order | Step | You will see | What you learn | What it needs from you |
 | --- | --- | --- | --- | --- |
 | 1, built | 11. Online for free | The app at your own `workers.dev` address, with real sign-in emails | Reverse proxies, secrets, environment settings, deploying from GitHub | Four free accounts, below |
-| 2 | 7. Money on your own trips | Add, change, delete and settle, even with no signal | Optimistic locking, conflicts, database validation, offline queues | A look at the choices in the PR |
+| 2, built | 7. Money on your own trips | Add, change, delete and settle, even with no signal | Optimistic locking, conflicts, database validation, offline queues | A look at the choices in the PR |
 | 3 | 7. Days, bookings, checklists, comments | A whole trip that is yours, not the demo | Data modelling: when to embed, when to keep apart | A look at the choices in the PR |
 | 4 | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
 | 5 | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
@@ -170,7 +171,7 @@ Two pull requests:
   database-level checks. All of it works with no signal.
 - **Second, the plan:** days, bookings, checklists and comments.
 - **Tests:** two phones edit the same expense offline and nothing is lost.
-- **Waits on:** step 6. The server half of the money part is written.
+- **Waits on:** step 6. The money part is built.
 
 ### Step 8. Background jobs and check-in alerts (ADR-0010)
 - **Builds:** a jobs collection with retries, the 0, 5 and 15 minute check-in

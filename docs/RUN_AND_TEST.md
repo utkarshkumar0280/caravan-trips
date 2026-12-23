@@ -128,8 +128,19 @@ Use two windows: a normal one (you) and a private one (your friend).
       window the trip is gone.
 - [ ] Open the old invite link again. It should not let them back in.
 
+**Money, and two people at once**
+- [ ] Open Expenses in both windows. Add a dinner in one, then click on the other
+      window. The dinner is there, and the balances match.
+- [ ] In both windows press Edit on that dinner and type a different amount. Save
+      one, then the other. The second one should ask you: keep mine, or the other one?
+- [ ] Tick "Only I can see this" on a new expense. Your friend should not see it.
+- [ ] Go offline: in Chrome's tools, **Network**, **Offline**. Add an expense. It says
+      "Waiting to send". Go back online and it is sent.
+- [ ] Press "Mark as paid" under Settle up, then Undo.
+
 **A solo trip**
 - [ ] Set one up, and look at Safety, Money, Getting around and Meet people.
+- [ ] In Money, add a spend with an extra for being alone. The three cards change.
 - [ ] Make an invite link on it. When a friend joins, it turns into a group trip,
       and your budget and contacts are not shown to them.
 
@@ -150,6 +161,6 @@ A screenshot is best. Then send it in the chat.
 
 ## What does not work yet
 
-Expenses, days, bookings and checklists on **your own** trips, and check-in
+Days, bookings and checklists on **your own** trips, and check-in
 emails. The demo trip shows how they will look. The order they arrive in is in
 [the build plan](BUILD_PLAN.md).

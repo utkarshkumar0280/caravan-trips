@@ -15,7 +15,7 @@ import datetime as dt
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, ClassVar
 
 from bson.int64 import Int64
 
@@ -31,11 +31,10 @@ from caravan.domain.trips import (
     Sleep,
     TripKind,
 )
+from caravan.persistence.items import Bson, TripItem
 
 PAID = "paid"
 PLANNED = "planned"
-
-type Bson = dict[str, Any]
 
 
 def now() -> datetime:
@@ -296,7 +295,7 @@ class CreationKey:
 
 @dataclass(frozen=True, slots=True)
 class TripDocument:
-    """A trip and its crew. Step 7 of the build plan adds days, bookings and checklists.
+    """A trip and its crew. Days, bookings and checklists are the next part of step 7.
 
     ``version`` goes up by one with every change. A change says which version it
     started from, so two people acting at once cannot undo each other.
@@ -396,8 +395,8 @@ class TripDocument:
         )
 
 
-@dataclass(frozen=True, slots=True)
-class ExpenseDocument:
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ExpenseDocument(TripItem):
     """One expense. Expenses get their own collection, not an array inside the trip,
     because they grow without limit and four people add them at once.
 
@@ -407,16 +406,12 @@ class ExpenseDocument:
     * ``amount`` is the same expense in the trip's home currency.
     * ``split`` is the rule; ``shares`` is what the domain worked out from it,
       stored beside it for cheap reads (ADR-0002).
-    * ``idempotency_key`` and ``request_hash`` make a retried request safe:
-      the same key never creates a second expense (ADR-0003).
+    * ``solo_extra`` is the part paid only because you were alone, in the home currency.
+    * ``private`` ones are seen only by the person who added them.
     """
 
-    SCHEMA_VERSION = 1
+    SCHEMA_VERSION: ClassVar[int] = 2
 
-    id: str
-    trip_id: str
-    idempotency_key: str
-    request_hash: str
     description: str
     category: str
     date: dt.date
@@ -427,17 +422,13 @@ class ExpenseDocument:
     amount: Money
     split: SplitRule
     shares: Mapping[str, int] = field(hash=False)
-    created_at: datetime
-    added_by: str | None = None
-    """The member who typed it in. ``None`` for a visitor to the demo and for older expenses."""
-    schema_version: int = SCHEMA_VERSION
+    note: str | None = None
+    solo_extra: int | None = None
+    private: bool = False
 
     def to_bson(self) -> Bson:
         doc: Bson = {
-            "_id": self.id,
-            "tripId": self.trip_id,
-            "idempotencyKey": self.idempotency_key,
-            "requestHash": self.request_hash,
+            **TripItem.to_bson(self),
             "description": self.description,
             "category": self.category,
             "date": date_to_bson(self.date),
@@ -447,22 +438,21 @@ class ExpenseDocument:
             "amount": money_to_bson(self.amount),
             "split": split_to_bson(self.split),
             "shares": _longs(self.shares),
-            "createdAt": self.created_at,
-            "schemaVersion": self.schema_version,
+            "private": self.private,
+            "schemaVersion": self.SCHEMA_VERSION,
         }
         if self.fx_rate is not None:
             doc["fxRate"] = self.fx_rate
-        if self.added_by is not None:
-            doc["addedBy"] = self.added_by
+        if self.note is not None:
+            doc["note"] = self.note
+        if self.solo_extra is not None:
+            doc["soloExtra"] = Int64(self.solo_extra)
         return doc
 
-    @staticmethod
-    def from_bson(doc: Mapping[str, Any]) -> "ExpenseDocument":
+    @classmethod
+    def from_bson(cls, doc: Mapping[str, Any]) -> "ExpenseDocument":
         return ExpenseDocument(
-            id=doc["_id"],
-            trip_id=doc["tripId"],
-            idempotency_key=doc["idempotencyKey"],
-            request_hash=doc["requestHash"],
+            **TripItem.label(doc),
             description=doc["description"],
             category=doc["category"],
             date=date_from_bson(doc["date"]),
@@ -473,7 +463,44 @@ class ExpenseDocument:
             amount=money_from_bson(doc["amount"]),
             split=split_from_bson(doc["split"]),
             shares=_ints(doc["shares"]),
-            created_at=doc["createdAt"].astimezone(UTC),
-            added_by=doc.get("addedBy"),
-            schema_version=int(doc.get("schemaVersion", 1)),
+            note=doc.get("note"),
+            solo_extra=int(doc["soloExtra"]) if "soloExtra" in doc else None,
+            private=bool(doc["private"]),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SettlementDocument(TripItem):
+    """Money one traveller handed another to settle up, always in the home currency."""
+
+    SCHEMA_VERSION: ClassVar[int] = 1
+
+    date: dt.date
+    sender: str
+    receiver: str
+    amount: Money
+    note: str | None = None
+
+    def to_bson(self) -> Bson:
+        doc: Bson = {
+            **TripItem.to_bson(self),
+            "date": date_to_bson(self.date),
+            "from": self.sender,
+            "to": self.receiver,
+            "amount": money_to_bson(self.amount),
+            "schemaVersion": self.SCHEMA_VERSION,
+        }
+        if self.note is not None:
+            doc["note"] = self.note
+        return doc
+
+    @classmethod
+    def from_bson(cls, doc: Mapping[str, Any]) -> "SettlementDocument":
+        return SettlementDocument(
+            **TripItem.label(doc),
+            date=date_from_bson(doc["date"]),
+            sender=doc["from"],
+            receiver=doc["to"],
+            amount=money_from_bson(doc["amount"]),
+            note=doc.get("note"),
         )

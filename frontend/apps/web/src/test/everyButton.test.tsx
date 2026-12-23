@@ -1,0 +1,251 @@
+/**
+ * Opens every page as a stranger, as a demo friend and as someone signed in, and
+ * presses every button. A button that changes nothing at all fails the test. So a
+ * button drawn before its feature is built cannot reach the app unnoticed.
+ */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import App from '../App'
+import { createApi, type Schemas } from '../api/client'
+import { apiSignIn } from '../sync/signInServer'
+import { apiTripData } from '../sync/tripDataServer'
+import { apiTrips } from '../sync/tripsServer'
+import { connectSignIn, useAuthStore } from '../store/useAuthStore'
+import { connectTripData, useTripData } from '../store/useTripData'
+import { connectTrips, useTripsStore } from '../store/useTripsStore'
+// Loaded on demand in the app. Here they are fetched first, so no page is still empty when we look.
+import '../pages/Expenses'
+import '../pages/Itinerary'
+import '../pages/trip/TripExpenses'
+import { useTripStore } from '../store/useTripStore'
+import { useSoloDemo } from '../store/useSoloDemo'
+
+const me = { id: 'a1', name: 'Utkarsh Kumar', email: 'utkarsh@gmail.com' }
+const base = {
+  homeCurrency: 'INR',
+  startDate: '2027-06-01',
+  endDate: '2027-06-08',
+  createdBy: 'm1',
+  you: 'm1',
+  invites: [{ id: 'i1', name: 'Pranay', invitedBy: 'm1' }],
+  destination: 'Kaza',
+}
+const people = [
+  { id: 'm1', name: 'Utkarsh Kumar', role: 'admin' as const, removed: false },
+  { id: 'm2', name: 'Ankit', role: 'crew' as const, removed: false },
+  { id: 'm3', name: 'Vikas', role: 'crew' as const, removed: true },
+  { id: 'm4', name: 'Suraj', role: 'admin' as const, removed: false },
+]
+const agreement: Schemas['AgreementResponse'] = {
+  terms: { splitRule: 'shared-equal', dropoutRule: 'they-pay' },
+  version: 1,
+  changedBy: 'm4',
+  changedAt: '2026-12-23T08:00:00Z',
+  agreed: [],
+}
+const link = { code: 'c', expiresAt: '2099-01-01T00:00:00Z' }
+const trips: Schemas['TripResponse'][] = [
+  { ...base, id: 'g', kind: 'group', name: 'Spiti', members: people, agreement, joinLink: link },
+  { ...base, id: 'n', kind: 'group', name: 'Bare', members: people.slice(0, 1), invites: [] },
+  {
+    ...base,
+    id: 's',
+    kind: 'solo',
+    name: 'Alone',
+    members: people.slice(0, 1),
+    invites: [],
+    yourSetup: {
+      contacts: [{ name: 'Mum', email: 'mum@example.com', relation: 'Mother', seesPlan: true }],
+      checkIn: 'night',
+      style: { pace: 'slow', sleep: 'dorm', company: 'meet', dailyBudgetMinor: 200000 },
+    },
+  },
+]
+const dinner = {
+  id: 'e1',
+  description: 'Dinner',
+  category: 'food',
+  date: '2027-06-02',
+  status: 'planned',
+  paidBy: 'm1',
+  original: { amountMinor: 80000, currency: 'INR' },
+  amount: { amountMinor: 80000, currency: 'INR' },
+  split: { mode: 'equal', participants: ['m1', 'm2'] },
+  version: 1,
+  addedBy: 'm1',
+  createdAt: '2027-06-02T15:00:00Z',
+}
+let calls = 0
+const api = (async (url: string, init: RequestInit) => {
+  calls += 1
+  const say = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+  if (url === '/api/auth/me')
+    return who === 'server' ? say(me) : say({ title: 'Not signed in' }, 401)
+  if (url === '/api/trips' && init.method === 'GET') return say(trips)
+  if (url.endsWith('/expenses') && init.method === 'GET') return say([dinner])
+  if (url.endsWith('/settlements') && init.method === 'GET') return say([])
+  if (url === '/api/join/look')
+    return say({
+      tripName: 'Spiti',
+      startDate: '2027-06-01',
+      endDate: '2027-06-08',
+      invitedBy: 'Ankit',
+      people: 2,
+      waitingFor: [{ id: 'i', name: 'Utkarsh', invitedBy: 'x' }],
+    })
+  if (url.startsWith('/api/auth/links'))
+    return say({ maskedEmail: 'u', testInbox: 'http://localhost:8025' }, 202)
+  if (url.startsWith('/api/auth/session')) return new Response(null, { status: 204 })
+  return say(trips[0])
+}) as typeof fetch
+let who: 'nobody' | 'demo' | 'server' = 'nobody'
+let off = () => {}
+const opened: string[] = []
+
+async function open(path: string) {
+  localStorage.clear()
+  sessionStorage.clear()
+  act(() => {
+    useTripStore.getState().resetToSeed()
+    if (who === 'demo') useTripStore.getState().setCurrentUser('utkarsh')
+    else useTripStore.getState().signOut()
+    useSoloDemo.getState().reset()
+    useAuthStore.setState({ account: null, pending: null })
+    useTripsStore.setState({ trips: [], cached: null })
+    useTripData.setState({ books: {}, loaded: {}, stalled: false })
+  })
+  window.history.replaceState(null, '', path)
+  const call = createApi('', api)
+  const a = connectSignIn(apiSignIn(call))
+  const b = connectTrips(apiTrips(call))
+  const c = connectTripData(apiTripData(call))
+  off = () => {
+    c()
+    b()
+    a()
+  }
+  render(<App />)
+  await act(() => new Promise((r) => setTimeout(r, 25)))
+}
+const close = () => {
+  act(() => off())
+  cleanup()
+}
+const label = (b: Element) =>
+  (b.getAttribute('aria-label') ?? b.textContent ?? '').trim().slice(0, 60)
+const state = () =>
+  window.location.pathname +
+  window.location.search +
+  document.body.innerHTML +
+  document.documentElement.className +
+  calls +
+  opened.length
+
+const START = ['/welcome', '/start', '/start/solo', '/start/group', '/signup', '/signin']
+const SOLO = [
+  '/solo',
+  '/solo/setup',
+  '/solo/safety',
+  '/solo/money',
+  '/solo/getting-around',
+  '/solo/people',
+]
+const DEMO = ['/', '/itinerary', '/expenses', '/checklists', '/crew', '/bookings']
+const MINE = [
+  '/trips/g/expenses',
+  '/trips',
+  '/trips/new',
+  '/trips/g',
+  '/trips/g/money-agreement',
+  '/trips/n',
+  '/trips/n/money-agreement',
+  '/trips/s',
+  '/trips/s/safety',
+  '/trips/s/money',
+  '/trips/s/getting-around',
+  '/trips/s/people',
+  '/trips/unknown',
+]
+
+const VISITS = [
+  ...[...START, ...SOLO, '/auth/callback?token=x', '/join/c'].map(
+    (path) => ['nobody', path] as const,
+  ),
+  ...DEMO.map((path) => ['demo', path] as const),
+  ...[...MINE, ...START, '/solo/people', '/join/c'].map((path) => ['server', path] as const),
+]
+
+/** These do their work where a test cannot see it, or have nothing to do yet. */
+const FINE: Record<string, string> = {
+  'Try the link again': 'reloads the page, which a test browser does not do',
+  'Reset the demo': 'nothing to put back on a fresh demo',
+}
+
+/** A tab or filter that is already chosen may do nothing when it is pressed again. */
+const isChosen = (b: Element) =>
+  ['aria-pressed', 'aria-selected', 'aria-checked'].some((name) => b.getAttribute(name) === 'true')
+
+beforeEach(() => {
+  window.open = ((u: string) => {
+    opened.push(u)
+    return null
+  }) as typeof window.open
+  Object.assign(navigator, {
+    clipboard: { writeText: async (text: string) => void opened.push(text) },
+  })
+  window.print = () => void opened.push('print')
+})
+
+afterEach(close)
+
+describe('every button does something', () => {
+  it.each(VISITS)('as %s on %s', { timeout: 30_000 }, async (person, path) => {
+    who = person
+    await open(path)
+    expect(document.querySelectorAll('a button, button a')).toHaveLength(0)
+
+    const dead: string[] = []
+    const count = document.querySelectorAll('button').length
+    for (let i = 0; i < count; i += 1) {
+      close()
+      await open(path)
+      const button = document.querySelectorAll('button')[i]
+      if (!button || button.disabled || isChosen(button) || label(button) in FINE) continue
+      const before = state()
+      await act(async () => {
+        fireEvent.click(button)
+        await new Promise((r) => setTimeout(r, 15))
+      })
+      if (state() === before) dead.push(label(button))
+    }
+    expect(dead).toEqual([])
+  })
+})
+
+describe('every link leads somewhere', () => {
+  it.each(['nobody', 'demo', 'server'] as const)('as %s', { timeout: 30_000 }, async (person) => {
+    who = person
+    const links = new Set<string>()
+    for (const [visitor, path] of VISITS) {
+      if (visitor !== person) continue
+      await open(path)
+      for (const a of document.querySelectorAll('a')) {
+        const href = a.getAttribute('href') ?? ''
+        if (href.startsWith('#')) expect(document.querySelector(href)).toBeTruthy()
+        else if (href.startsWith('/')) links.add(href)
+        else expect(href).toMatch(/^(https?:\/\/|tel:|mailto:.+@)/)
+      }
+      close()
+    }
+    const lost: string[] = []
+    for (const href of links) {
+      await open(href)
+      // Demo pages send a stranger to the welcome page. Nothing public should link there.
+      const at = window.location.pathname
+      if (/Off the map/i.test(document.body.textContent ?? '')) lost.push(href)
+      if (at === '/welcome' && href !== '/welcome') lost.push(`${href} went to ${at}`)
+      close()
+    }
+    expect(lost).toEqual([])
+  })
+})

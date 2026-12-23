@@ -168,6 +168,17 @@ export interface Expense {
   note?: string
   createdBy: string
   createdAt: string
+
+  /** From here down: only on your own trips, which the server keeps. */
+  version?: number
+  changedBy?: string
+  changedAt?: string
+  /** Only you can see it. */
+  isPrivate?: boolean
+  /** The part you paid only because you were alone, in paise. */
+  soloExtra?: number
+  /** Paid in another currency: what was paid, and the paise it came to at that rate. */
+  foreign?: { amountMinor: number; currency: string; fxRate: string; cameTo: number }
 }
 
 export interface Settlement {
@@ -179,6 +190,8 @@ export interface Settlement {
   amount: number
   note?: string
   createdAt: string
+  createdBy?: string
+  version?: number
 }
 
 export type ChecklistGroupId = 'pre-trip' | 'bookings' | 'packing' | 'documents' | 'day'

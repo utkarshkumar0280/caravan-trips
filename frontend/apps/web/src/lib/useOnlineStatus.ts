@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 /**
  * Whether the browser thinks it has a connection.
  *
- * This only reports; the outbox in sync/startSync.ts is what actually resends
+ * This only reports; the queue in store/useTripData.ts is what actually resends
  * work when the connection comes back (ADR-0003).
  */
 export function useOnlineStatus(): boolean {

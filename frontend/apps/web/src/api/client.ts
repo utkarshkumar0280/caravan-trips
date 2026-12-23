@@ -15,6 +15,8 @@ export class ApiProblem extends Error {
   readonly status: number
   readonly title: string
   readonly retryAfterSeconds: number | null
+  /** On a 409: how the thing looks now, after someone else's change (ADR-0025). */
+  readonly current: unknown
 
   constructor(status: number, problem: Partial<Schemas['Problem']>) {
     super(problem.detail ?? 'Something went wrong. Please try again.')
@@ -22,13 +24,15 @@ export class ApiProblem extends Error {
     this.status = status
     this.title = problem.title ?? 'Error'
     this.retryAfterSeconds = problem.retryAfterSeconds ?? null
+    this.current = problem.current
   }
 }
 
 export interface CallOptions {
   /** Fills the {gaps} in the path, such as `{trip_id}`. */
   params?: Record<string, string>
-  /** Makes a retry safe: the same key never makes a second trip (ADR-0003). */
+  query?: Record<string, string>
+  /** Makes a retry safe: the same key never does the same thing twice (ADR-0003). */
   idempotencyKey?: string
 }
 
@@ -56,9 +60,10 @@ export function createApi(
   return async <Answer>(method: string, path: Path, body?: unknown, options: CallOptions = {}) => {
     const headers: Record<string, string> = {}
     if (body !== undefined) headers['Content-Type'] = 'application/json'
+    const search = options.query ? `?${new URLSearchParams(options.query)}` : ''
     if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
     const response = await noticeWhenSlow(
-      fetchImpl(`${baseUrl}${fill(path, options.params)}`, {
+      fetchImpl(`${baseUrl}${fill(path, options.params)}${search}`, {
         method,
         credentials: 'same-origin',
         headers,

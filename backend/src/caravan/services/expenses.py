@@ -1,19 +1,20 @@
-"""Adding and listing expenses. This applies the trip's rules; the domain does the maths."""
+"""Adding, changing and listing expenses. This applies the trip's rules; the domain does the maths."""
 
+import datetime as dt
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
-from datetime import UTC, datetime
+from dataclasses import dataclass, replace
+from typing import Any
 
 from caravan.domain.errors import DomainError
 from caravan.domain.money import FxRate, Money
 from caravan.domain.split import shares
 from caravan.persistence.documents import ExpenseDocument, TripDocument
-from caravan.persistence.mongo import DuplicateIdempotencyKey, ExpenseRepository
+from caravan.persistence.mongo import ExpenseRepository
 from caravan.services.access import TripAccess
-from caravan.services.errors import IdempotencyKeyReused
 from caravan.services.fingerprint import fingerprint
-from caravan.services.schemas import CreateExpenseRequest, ExpenseResponse
+from caravan.services.items import ItemService, now_millis
+from caravan.services.schemas import ChangeExpenseRequest, CreateExpenseRequest, ExpenseResponse
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,87 +25,91 @@ class Created:
     replayed: bool
 
 
-def _now_millis() -> datetime:
-    # MongoDB keeps milliseconds. Trim here so the first answer and a replay match exactly.
-    now = datetime.now(UTC)
-    return now.replace(microsecond=now.microsecond // 1000 * 1000)
+class ExpenseService(ItemService[ExpenseDocument]):
+    """Every method takes a ``TripAccess``, the proof that somebody checked who is asking.
 
+    Anyone in the trip may change any shared expense, crew included (ADR-0020).
+    Each one shows who added it and who changed it last.
+    """
 
-class ExpenseService:
-    """Every method takes a ``TripAccess``, the proof that somebody checked who is asking."""
+    def __init__(self, expenses: ExpenseRepository, clock: Callable[[], dt.datetime] = now_millis) -> None:
+        super().__init__(expenses, ExpenseResponse.of, clock)
 
-    def __init__(self, expenses: ExpenseRepository, clock: Callable[[], datetime] = _now_millis) -> None:
-        self._expenses = expenses
-        self._clock = clock
+    def _may_see(self, access: TripAccess, item: ExpenseDocument) -> bool:
+        return not item.private or (item.added_by is not None and item.added_by == access.member_id)
 
     async def list_for_trip(self, access: TripAccess) -> list[ExpenseResponse]:
-        return [ExpenseResponse.of(doc) for doc in await self._expenses.find_by_trip(access.trip.id)]
+        return [ExpenseResponse.of(doc) for doc in await self._list(access)]
 
     async def create(
         self, access: TripAccess, idempotency_key: str, request: CreateExpenseRequest
     ) -> Created:
-        trip_id = access.trip.id
         request_hash = fingerprint(request)
 
-        # ADR-0003: a phone that lost signal will send the same request again.
-        # The same key with the same body returns the first answer, unchanged.
-        earlier = await self._expenses.find_by_key(trip_id, idempotency_key)
-        if earlier is not None:
-            return self._replay(earlier, request_hash)
+        def build() -> ExpenseDocument:
+            return ExpenseDocument(
+                id=str(uuid.uuid4()),
+                trip_id=access.trip.id,
+                idempotency_key=idempotency_key,
+                request_hash=request_hash,
+                created_at=self._clock(),
+                added_by=access.member_id,
+                **_checked(access.trip, request, access.member_id),
+            )
 
-        expense = self._build(access, idempotency_key, request_hash, request)
-        try:
-            return Created(ExpenseResponse.of(await self._expenses.insert(expense)), replayed=False)
-        except DuplicateIdempotencyKey:
-            # Two copies of the same request arrived at once and the other one won.
-            # The unique index stopped the duplicate; answer with the winner.
-            winner = await self._expenses.find_by_key(trip_id, idempotency_key)
-            if winner is None:
-                raise RuntimeError(
-                    "The unique index said this key exists, but it cannot be read back"
-                ) from None
-            return self._replay(winner, request_hash)
+        expense, replayed = await self._create(access, idempotency_key, request_hash, build)
+        return Created(ExpenseResponse.of(expense), replayed)
 
-    @staticmethod
-    def _replay(earlier: ExpenseDocument, request_hash: str) -> Created:
-        if earlier.request_hash != request_hash:
-            raise IdempotencyKeyReused
-        return Created(ExpenseResponse.of(earlier), replayed=True)
+    async def change(
+        self, access: TripAccess, expense_id: str, key: str, request: ChangeExpenseRequest
+    ) -> ExpenseResponse:
+        def edit(expense: ExpenseDocument) -> ExpenseDocument:
+            # Only whoever added it may hide it from the rest.
+            mine = access.member_id if expense.added_by == access.member_id else None
+            fields = _checked(access.trip, request, mine)
+            return replace(expense, deleted=False, **fields)
 
-    def _build(
-        self, access: TripAccess, idempotency_key: str, request_hash: str, request: CreateExpenseRequest
-    ) -> ExpenseDocument:
-        trip = access.trip
-        original = request.amount.to_money()
-        if not original.is_positive():
-            raise DomainError("An expense must be more than zero")
-        fx_rate = _rate_for(original, trip.home_currency, request.fx_rate)
-        amount = fx_rate.convert(original) if fx_rate else original
+        changed = await self._change(access, expense_id, key, request.based_on_version, edit)
+        return ExpenseResponse.of(changed)
 
-        rule = request.split.to_rule()
-        _require_member(trip, request.paid_by)
-        for member_id in rule.member_ids:
-            _require_member(trip, member_id)
-        split_shares = {member_id: share.minor_units for member_id, share in shares(amount, rule).items()}
+    async def delete(self, access: TripAccess, expense_id: str, key: str, based_on: int) -> None:
+        await self._delete(access, expense_id, key, based_on)
 
-        return ExpenseDocument(
-            id=str(uuid.uuid4()),
-            trip_id=trip.id,
-            idempotency_key=idempotency_key,
-            request_hash=request_hash,
-            description=request.description.strip(),
-            category=request.category,
-            date=request.date,
-            status=request.status,
-            paid_by=request.paid_by,
-            original=original,
-            fx_rate=fx_rate.rate_string() if fx_rate else None,
-            amount=amount,
-            split=rule,
-            shares=split_shares,
-            created_at=self._clock(),
-            added_by=access.member_id,
-        )
+
+def _checked(trip: TripDocument, request: CreateExpenseRequest, owner: str | None) -> dict[str, Any]:
+    """Everything a person can type, checked against the trip's rules, and the shares worked out."""
+    original = request.amount.to_money()
+    if not original.is_positive():
+        raise DomainError("An expense must be more than zero")
+    fx_rate = _rate_for(original, trip.home_currency, request.fx_rate)
+    amount = fx_rate.convert(original) if fx_rate else original
+    if not amount.is_positive():
+        raise DomainError(f"That is less than the smallest amount in {trip.home_currency}")
+    if request.solo_extra_minor is not None and request.solo_extra_minor > amount.minor_units:
+        raise DomainError("The extra for being alone cannot be more than the expense")
+
+    rule = request.split.to_rule()
+    require_member(trip, request.paid_by)
+    for member_id in rule.member_ids:
+        require_member(trip, member_id)
+    if request.private and {request.paid_by, *rule.member_ids} != {owner}:
+        raise DomainError("Only an expense you paid, for yourself alone, can be private")
+
+    return {
+        "description": request.description.strip(),
+        "category": request.category,
+        "date": request.date,
+        "status": request.status,
+        "paid_by": request.paid_by,
+        "original": original,
+        "fx_rate": fx_rate.rate_string() if fx_rate else None,
+        "amount": amount,
+        "split": rule,
+        "shares": {member_id: share.minor_units for member_id, share in shares(amount, rule).items()},
+        "note": request.note.strip() if request.note else None,
+        "solo_extra": request.solo_extra_minor,
+        "private": request.private,
+    }
 
 
 def _rate_for(original: Money, home: str, rate: str | None) -> FxRate | None:
@@ -120,6 +125,7 @@ def _rate_for(original: Money, home: str, rate: str | None) -> FxRate | None:
     return FxRate.of(original.currency, home, rate) if foreign and rate is not None else None
 
 
-def _require_member(trip: TripDocument, member_id: str) -> None:
+def require_member(trip: TripDocument, member_id: str) -> None:
+    """Removed people count, so what happened before they left can still be put right."""
     if not trip.has_member(member_id):
         raise DomainError(f"{member_id} is not on this trip")

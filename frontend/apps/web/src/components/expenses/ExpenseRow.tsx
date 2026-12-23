@@ -1,31 +1,32 @@
 import { useState } from 'react'
 import { ChevronDown, MessageCircle, Pencil, Receipt, Trash2 } from 'lucide-react'
 import type { Expense } from '../../types/trip'
-import { trip, useTripStore } from '../../store/useTripStore'
-import { getDay, getTraveller, useCommentCount } from '../../store/selectors'
+import { useCommentCount } from '../../store/selectors'
 import { expenseShares, participantsOf, scopeOf } from '../../lib/split'
 import { category } from '../../lib/categories'
 import { formatMoney } from '../../lib/money'
 import { formatShortDate } from '../../lib/dates'
-import { Avatar, AvatarStack } from '../ui/Avatar'
+import { AvatarStack, PersonAvatar } from '../ui/Avatar'
 import { Badge } from '../ui/Card'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { cx } from '../../lib/cx'
 import { Button } from '../ui/Button'
 import { CommentThread } from '../CommentThread'
 import { ExpenseForm } from './ExpenseForm'
+import { useMoneyBook } from './MoneyBook'
 
 export function ExpenseRow({ expense }: { expense: Expense }) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
-  const removeExpense = useTripStore((s) => s.removeExpense)
-  const markExpensePaid = useTripStore((s) => s.markExpensePaid)
+  const [removing, setRemoving] = useState(false)
+  const book = useMoneyBook()
   const commentCount = useCommentCount('expense', expense.id)
 
   const meta = category(expense.category)
-  const scope = scopeOf(expense, trip.trip.crewSize)
+  const scope = scopeOf(expense, book.inTrip.length)
   const participants = participantsOf(expense.split)
   const shares = expenseShares(expense)
-  const day = getDay(expense.dayId)
+  const day = book.days.find((d) => d.id === expense.dayId)
 
   if (editing) {
     return (
@@ -59,7 +60,11 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
                 {expense.isEstimate ? 'Estimate' : 'Planned'}
               </Badge>
             ) : null}
-            {scope !== 'common' ? (
+            {expense.isPrivate && !book.solo ? (
+              <Badge tone="violet">Only you see this</Badge>
+            ) : null}
+            {book.waiting.has(expense.id) ? <Badge tone="amber">Waiting to send</Badge> : null}
+            {scope !== 'common' && !expense.isPrivate && !book.solo ? (
               <Badge tone={scope === 'personal' ? 'violet' : 'alpine'}>
                 {scope === 'personal' ? 'Personal' : `${participants.length} people`}
               </Badge>
@@ -67,12 +72,24 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
             <span>{formatShortDate(expense.date)}</span>
-            <span>·</span>
-            <span>{getTraveller(expense.paidBy).shortName} paid</span>
+            {book.solo ? null : (
+              <>
+                <span>·</span>
+                <span>{book.person(expense.paidBy).shortName} paid</span>
+              </>
+            )}
+            {expense.soloExtra ? (
+              <>
+                <span>·</span>
+                <span className="text-bonfire-700 dark:text-bonfire-300">
+                  {formatMoney(expense.soloExtra)} solo tax
+                </span>
+              </>
+            ) : null}
             {day ? (
               <>
                 <span>·</span>
-                <span>Day {day.dayNumber}</span>
+                <span>{day.label.split(':')[0]}</span>
               </>
             ) : null}
             {commentCount ? (
@@ -95,9 +112,11 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
           >
             {formatMoney(expense.amount)}
           </span>
-          <span className="mt-0.5 block">
-            <AvatarStack travellerIds={participants} />
-          </span>
+          {book.solo ? null : (
+            <span className="mt-0.5 block">
+              <AvatarStack people={participants.map(book.person)} />
+            </span>
+          )}
         </span>
 
         <ChevronDown
@@ -108,25 +127,35 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 
       {open ? (
         <div className="space-y-4 border-t border-alpine-100 p-4 dark:border-slate-800">
-          <div>
-            <p className="mb-1.5 text-xs font-semibold tracking-wide text-slate-400 uppercase">
-              Who owes what
-            </p>
-            <ul className="grid gap-1.5 sm:grid-cols-2">
-              {participants.map((id) => (
-                <li key={id} className="flex items-center gap-2 text-sm">
-                  <Avatar travellerId={id} size="xs" />
-                  <span>{getTraveller(id).shortName}</span>
-                  <span className="ml-auto font-medium">{formatMoney(shares[id] ?? 0)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-1.5 text-[11px] text-slate-400">
-              Split {expense.split.mode === 'equal' ? 'equally' : expense.split.mode === 'weighted' ? 'by shares' : 'by exact amounts'}
-              {' · added by '}
-              {getTraveller(expense.createdBy).shortName}
-            </p>
-          </div>
+          {book.solo ? null : (
+            <div>
+              <p className="mb-1.5 text-xs font-semibold tracking-wide text-slate-400 uppercase">
+                Who owes what
+              </p>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {participants.map((id) => (
+                  <li key={id} className="flex items-center gap-2 text-sm">
+                    <PersonAvatar person={book.person(id)} size="xs" />
+                    <span>{book.person(id).shortName}</span>
+                    <span className="ml-auto font-medium">{formatMoney(shares[id] ?? 0)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1.5 text-[11px] text-slate-400">
+                Split{' '}
+                {expense.split.mode === 'equal'
+                  ? 'equally'
+                  : expense.split.mode === 'weighted'
+                    ? 'by shares'
+                    : 'by exact amounts'}
+                {' · added by '}
+                {book.person(expense.createdBy).shortName}
+                {expense.changedBy
+                  ? ` · last changed by ${book.person(expense.changedBy).shortName}`
+                  : null}
+              </p>
+            </div>
+          )}
 
           {expense.note ? (
             <p className="flex gap-2 rounded-lg bg-alpine-50 p-2.5 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -137,7 +166,11 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 
           <div className="flex flex-wrap gap-2">
             {expense.status === 'planned' ? (
-              <Button size="sm" variant="primary" onClick={() => markExpensePaid(expense.id)}>
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => book.change({ ...expense, status: 'paid', isEstimate: false })}
+              >
                 Mark as paid
               </Button>
             ) : null}
@@ -148,21 +181,41 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
               size="sm"
               variant="danger"
               icon={<Trash2 size={13} />}
-              onClick={() => removeExpense(expense.id)}
+              onClick={() => setRemoving(true)}
             >
               Delete
             </Button>
           </div>
 
-          <div className="border-t border-alpine-100 pt-3 dark:border-slate-800">
-            <CommentThread
-              targetType="expense"
-              targetId={expense.id}
-              collapsible
-              placeholder="Question this one, or add context"
-            />
-          </div>
+          {book.isDemo ? (
+            <div className="border-t border-alpine-100 pt-3 dark:border-slate-800">
+              <CommentThread
+                targetType="expense"
+                targetId={expense.id}
+                collapsible
+                placeholder="Question this one, or add context"
+              />
+            </div>
+          ) : null}
         </div>
+      ) : null}
+
+      {removing ? (
+        <ConfirmDialog
+          title={`Delete ${expense.desc}?`}
+          question={
+            expense.status === 'paid' && participants.length > 1
+              ? `${formatMoney(expense.amount)} goes out of everyone's balances.`
+              : `${formatMoney(expense.amount)} goes out of the totals.`
+          }
+          confirmLabel="Delete it"
+          danger
+          onConfirm={() => {
+            setRemoving(false)
+            book.remove(expense)
+          }}
+          onCancel={() => setRemoving(false)}
+        />
       ) : null}
     </li>
   )

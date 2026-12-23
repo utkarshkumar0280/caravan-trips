@@ -1,32 +1,27 @@
-"""Connecting to MongoDB, the indexes the app relies on, and the two repositories.
+"""Connecting to MongoDB, the indexes the app relies on, and the repositories.
 
-Everything that belongs to a trip is read and written through ``TripCollection``,
-which adds the trip to every query, so one trip's data never leaks into
+Everything that belongs to a trip is read and written through ``TripCollection``
+(in ``items.py``), which adds the trip to every query, so one trip's data never leaks into
 another's (ADR-0017).
 PyMongo's own async client (``AsyncMongoClient``) is used; Motor, the older
 async driver, is deprecated in its favour.
 """
 
-from collections.abc import Mapping
 from typing import Any
 
 from pymongo import ASCENDING, AsyncMongoClient
-from pymongo.asynchronous.collection import AsyncCollection
-from pymongo.asynchronous.cursor import AsyncCursor
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
-from caravan.persistence.documents import ExpenseDocument, TripDocument
+from caravan.persistence.documents import ExpenseDocument, SettlementDocument, TripDocument
+from caravan.persistence.items import DuplicateIdempotencyKey, ItemRepository
 
 type Database = AsyncDatabase[dict[str, Any]]
 
 DEFAULT_DATABASE = "caravan"
 TRIPS = "trips"
 EXPENSES = "expenses"
-
-
-class DuplicateIdempotencyKey(Exception):
-    """Another request with the same key was saved first (the unique index said no)."""
+SETTLEMENTS = "settlements"
 
 
 def connect(uri: str) -> AsyncMongoClient[dict[str, Any]]:
@@ -58,43 +53,18 @@ async def ensure_indexes(db: Database) -> None:
         partialFilterExpression={"joinLink.code": {"$exists": True}},
         name="join_code_unique",
     )
-    expenses = db[EXPENSES]
-    # The guard against duplicates: one idempotency key, one expense, per trip.
-    await expenses.create_index(
-        [("tripId", ASCENDING), ("idempotencyKey", ASCENDING)],
-        unique=True,
-        name="trip_idempotency_key_unique",
-    )
-    # Listing a trip's expenses in date order. Every trip index starts with tripId.
-    await expenses.create_index(
-        [("tripId", ASCENDING), ("date", ASCENDING), ("createdAt", ASCENDING)],
-        name="trip_date",
-    )
-
-
-class TripCollection:
-    """One trip's part of a collection, and the only way to reach it (ADR-0017).
-
-    PostgreSQL can hide other people's rows by itself. MongoDB cannot, so this
-    does it: whatever the caller asks for, the trip is added to the question.
-    """
-
-    def __init__(self, collection: AsyncCollection[dict[str, Any]], trip_id: str) -> None:
-        self._collection = collection
-        self._trip_id = trip_id
-
-    def _only_this_trip(self, query: Mapping[str, Any]) -> dict[str, Any]:
-        # Written last, so a caller cannot replace it with another trip.
-        return {**query, "tripId": self._trip_id}
-
-    def find(self, query: Mapping[str, Any]) -> AsyncCursor[dict[str, Any]]:
-        return self._collection.find(self._only_this_trip(query))
-
-    async def find_one(self, query: Mapping[str, Any]) -> dict[str, Any] | None:
-        return await self._collection.find_one(self._only_this_trip(query))
-
-    async def insert_one(self, doc: Mapping[str, Any]) -> None:
-        await self._collection.insert_one(self._only_this_trip(doc))
+    for name in (EXPENSES, SETTLEMENTS):
+        # The guard against duplicates: one idempotency key, one item, per trip.
+        await db[name].create_index(
+            [("tripId", ASCENDING), ("idempotencyKey", ASCENDING)],
+            unique=True,
+            name="trip_idempotency_key_unique",
+        )
+        # Listing them in date order. Every index here starts with tripId.
+        await db[name].create_index(
+            [("tripId", ASCENDING), ("date", ASCENDING), ("createdAt", ASCENDING)],
+            name="trip_date",
+        )
 
 
 class TripRepository:
@@ -143,24 +113,11 @@ class TripRepository:
         return result.modified_count == 1
 
 
-class ExpenseRepository:
+class ExpenseRepository(ItemRepository[ExpenseDocument]):
     def __init__(self, db: Database) -> None:
-        self._expenses = db[EXPENSES]
+        super().__init__(db[EXPENSES], ExpenseDocument.from_bson)
 
-    def _of(self, trip_id: str) -> TripCollection:
-        return TripCollection(self._expenses, trip_id)
 
-    async def find_by_trip(self, trip_id: str) -> list[ExpenseDocument]:
-        cursor = self._of(trip_id).find({}).sort([("date", ASCENDING), ("createdAt", ASCENDING)])
-        return [ExpenseDocument.from_bson(doc) async for doc in cursor]
-
-    async def find_by_key(self, trip_id: str, idempotency_key: str) -> ExpenseDocument | None:
-        doc = await self._of(trip_id).find_one({"idempotencyKey": idempotency_key})
-        return ExpenseDocument.from_bson(doc) if doc else None
-
-    async def insert(self, expense: ExpenseDocument) -> ExpenseDocument:
-        try:
-            await self._of(expense.trip_id).insert_one(expense.to_bson())
-        except DuplicateKeyError as e:
-            raise DuplicateIdempotencyKey from e
-        return expense
+class SettlementRepository(ItemRepository[SettlementDocument]):
+    def __init__(self, db: Database) -> None:
+        super().__init__(db[SETTLEMENTS], SettlementDocument.from_bson)

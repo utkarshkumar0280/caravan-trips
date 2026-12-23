@@ -8,18 +8,23 @@
  * All amounts are integer paise, like everywhere else.
  */
 
-import type { SoloSpend } from '../data/soloTrip'
+/** The three things these sums need to know about a spend. */
+export interface Spend {
+  date: string
+  amount: number
+  soloExtra?: number
+}
 
-export function spentOn(spends: readonly SoloSpend[], date: string): number {
+export function spentOn(spends: readonly Spend[], date: string): number {
   return spends.filter((s) => s.date === date).reduce((sum, s) => sum + s.amount, 0)
 }
 
-export function totalSpent(spends: readonly SoloSpend[]): number {
+export function totalSpent(spends: readonly Spend[]): number {
   return spends.reduce((sum, s) => sum + s.amount, 0)
 }
 
 /** Paise paid only because you travel alone. */
-export function soloTax(spends: readonly SoloSpend[]): number {
+export function soloTax(spends: readonly Spend[]): number {
   return spends.reduce((sum, s) => sum + (s.soloExtra ?? 0), 0)
 }
 
@@ -47,7 +52,7 @@ export function budgetPicture(
   dailyBudget: number,
   startDate: string,
   endDate: string,
-  spends: readonly SoloSpend[],
+  spends: readonly Spend[],
   today: string,
 ): BudgetPicture {
   const days = tripDays(startDate, endDate)

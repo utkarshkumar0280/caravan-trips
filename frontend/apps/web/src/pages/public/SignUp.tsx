@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Field, TextInput } from '../../components/ui/Field'
 import { rememberWhereTo } from '../../lib/afterSignIn'
@@ -14,6 +14,7 @@ import { AuthCard } from './AuthCard'
  */
 export function SignUp() {
   const requestLink = useAuthStore((s) => s.requestLink)
+  const account = useAuthStore((s) => s.account)
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
@@ -34,6 +35,14 @@ export function SignUp() {
     navigate(routes.checkEmail, { state: { from } })
   }
 
+  // Already signed in: straight on to what a new account would do next.
+  const next = solo
+    ? routes.soloSetup
+    : params.get('kind') === 'group'
+      ? routes.newTrip
+      : routes.trips
+  if (account) return <Navigate to={from ?? next} replace />
+
   return (
     <AuthCard
       title="Create your account"
@@ -45,7 +54,10 @@ export function SignUp() {
       backTo={solo ? routes.startSolo : routes.startGroup}
       footer={
         <>
-          Already have an account? <TextLink to={routes.signIn} from={from}>Sign in</TextLink>
+          Already have an account?{' '}
+          <TextLink to={routes.signIn} from={from}>
+            Sign in
+          </TextLink>
         </>
       }
     >
@@ -97,7 +109,11 @@ export function SignUp() {
 
 function TextLink({ to, from, children }: { to: string; from?: string; children: string }) {
   return (
-    <Link to={to} state={{ from }} className="font-medium text-alpine-700 hover:underline dark:text-alpine-300">
+    <Link
+      to={to}
+      state={{ from }}
+      className="font-medium text-alpine-700 hover:underline dark:text-alpine-300"
+    >
       {children}
     </Link>
   )

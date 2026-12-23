@@ -55,7 +55,11 @@ export function BudgetPanel() {
                 ) : (
                   <>
                     <span className="ml-auto text-sm">
-                      <span className={over ? 'font-semibold text-red-600 dark:text-red-400' : 'font-medium'}>
+                      <span
+                        className={
+                          over ? 'font-semibold text-red-600 dark:text-red-400' : 'font-medium'
+                        }
+                      >
                         {formatMoney(share.total)}
                       </span>
                       <span className="text-slate-400">
@@ -158,7 +162,11 @@ function BudgetEditor({
           if (event.key === 'Escape') onCancel()
         }}
       />
-      <Button size="sm" variant="primary" onClick={() => onSave(value.trim() ? rupeesToPaise(value) : null)}>
+      <Button
+        size="sm"
+        variant="primary"
+        onClick={() => onSave(value.trim() ? rupeesToPaise(value) : null)}
+      >
         Set
       </Button>
       <Button size="sm" variant="ghost" onClick={onCancel}>

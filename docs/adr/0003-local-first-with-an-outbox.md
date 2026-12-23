@@ -1,8 +1,9 @@
 # ADR-0003: Local-first web app with an outbox and idempotency keys
 
 - Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 1), built
-- Code: `frontend/apps/web/src/store/storage.ts`, `src/sync/`,
-  `backend/src/caravan/api/expenses.py`
+- Changes and deletes: [ADR-0025](0025-changes-never-overwrite-each-other.md)
+- Code: `frontend/apps/web/src/store/storage.ts`, `store/useTripData.ts`,
+  `lib/pendingChanges.ts`, `backend/src/caravan/api/expenses.py`
 
 ## Context
 Half the trip is in the mountains with no signal. Adding an expense must work
@@ -19,13 +20,13 @@ offline and reach the server later, exactly once.
 - Replays run on app start and on the browser's `online` event, not only
   Background Sync, which Safari lacks (review change).
 - At first only expenses, comments and checklist ticks are queued offline;
-  the itinerary stays online-only until step 5 (review change). Today the API
-  has only the expense endpoint, so only `expense.create` is queued.
+  the itinerary stays online-only until step 5 (review change). Today expenses
+  and payments are queued, on your own trips. The demo trip never leaves the device.
 
 ## Consequences
 - Sync is off unless `VITE_API_BASE_URL` is set, so the app still works with
   no server.
-- Edits and deletes need a conflict rule before they are synced (later ADR).
+- Edits and deletes needed a conflict rule first. That is ADR-0025.
 
 ## What would change it
 Real-time collaboration on the same item, which would need a CRDT or a lock.

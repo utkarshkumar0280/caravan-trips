@@ -1,6 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, Check, HandCoins } from 'lucide-react'
+import { Check, HandCoins } from 'lucide-react'
 import {
   AgreementForm,
   blankDraft,
@@ -21,8 +20,7 @@ import {
   type MoneyAgreement,
   type SavedTrip,
 } from '../../store/useTripsStore'
-import { routes } from '../../routes'
-import { PublicShell } from '../public/PublicShell'
+import { TripShell } from './TripShell'
 
 /** `/trips/:tripId/money-agreement`: read it, tick it, and for admins, change it (DESIGN.md 7.10). */
 export function AgreementPage({ trip }: { trip: SavedTrip }) {
@@ -91,19 +89,10 @@ export function AgreementPage({ trip }: { trip: SavedTrip }) {
   }
 
   return (
-    <PublicShell>
-      <div className="mx-auto w-full max-w-4xl py-8">
-        <Link
-          to={routes.trip(trip.id)}
-          className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-alpine-800 dark:text-slate-400 dark:hover:text-white"
-        >
-          <ArrowLeft size={15} />
-          {trip.name}
-        </Link>
-        <h1 className="font-display mt-3 mb-5 text-3xl font-bold">Money agreement</h1>
-        {body}
-      </div>
-    </PublicShell>
+    <TripShell trip={trip}>
+      <h1 className="font-display text-2xl font-bold">Money agreement</h1>
+      {body}
+    </TripShell>
   )
 }
 
