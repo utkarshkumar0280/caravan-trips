@@ -16,11 +16,12 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0008](0008-identity-and-sign-in.md) | Our own emailed links and session cookies, not a login server | Accepted, built |
 | [0017](0017-one-trip-never-sees-another.md) | One trip can never see another | Proposed, built |
 | [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Accepted, built |
-| [0020](0020-trip-roles-admin-and-crew.md) | Trip roles: admin and crew, like a WhatsApp group | Accepted, built on both sides, not connected yet |
+| [0020](0020-trip-roles-admin-and-crew.md) | Trip roles: admin and crew, like a WhatsApp group | Accepted, built |
 | [0019](0019-ai-integration-rag-tools-local-model.md) | How AI works: a local model, RAG for words, tools for numbers, proposals a person confirms | Accepted, not built |
-| 0021 | Solo and group trips share one trip model ("a solo trip is a group of one") | Proposed, on PR 8's branch (closed, not merged) |
+| [0021](0021-solo-and-group-trips-share-one-model.md) | Solo and group trips share one trip model ("a solo trip is a group of one") | Accepted, built |
 | [0022](0022-sign-in-with-a-single-use-emailed-link.md) | Sign in with a single-use emailed link, no passwords | Accepted, built |
-| [0023](0023-onboarding-forks-on-solo-or-group.md) | Onboarding forks on solo or group; the money agreement is part of creating a group trip | Accepted, built in the web app |
+| [0023](0023-onboarding-forks-on-solo-or-group.md) | Onboarding forks on solo or group; the money agreement is part of creating a group trip | Accepted, built; its server rules are Proposed |
+| [0024](0024-friends-join-with-a-link.md) | Friends join a trip with a link | The link is Accepted; its details are Proposed, built |
 
 "Accepted" means Utkarsh signed it off, by merging the PR that added it or on
 Dec 18 2026 for the first ones. "Accepted, built" means the code in

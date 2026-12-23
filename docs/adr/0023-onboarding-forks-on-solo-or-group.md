@@ -2,14 +2,13 @@
 
 - Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 17). It writes
   down what Utkarsh built on his own laptop between Dec 18 and 21.
-- Built: in the web app, on demo data and fake stores. Nothing is built in the
-  backend yet.
+- Built: in the web app, and in the backend since Dec 23 (step 6 of the build
+  plan). With no server the web app still runs on this device only.
 - Code (paths inside `frontend/apps/web/src`): the `/start`,
   `/start/solo` and `/start/group` pages, `/solo/setup`, `/solo` with
   `SoloLayout`, `lib/checkIns.ts`, `/trips/new`, `/trips`, and the shared
   `StepForm`, `StepBar` and `ChoiceGroup`. Test: `test/tripFlows.test.tsx`.
-- Related: ADR-0020 (roles), ADR-0021 (solo and group share one trip model,
-  still Proposed, on PR 8's branch), ADR-0022 (sign-in by emailed link).
+- Related: ADR-0020 (roles), ADR-0021 (solo and group share one trip model), ADR-0022 (sign-in by emailed link).
 
 ## Context
 On Dec 18 Utkarsh decided that the app opens signed out, that Get started asks
@@ -65,19 +64,25 @@ trip that is ready to use.**
 - Skippable steps keep a first trip fast; the card reminds you what is left.
 
 ## What we gave up
-- A created group trip cannot open its own pages yet. Its card opens the demo
-  trip and says so, until trips get their own routes under `/trips/:tripId/...`
-  (waits for the backend). `src/routes.ts` keeps every path in one file so
-  that move is small (see ADR-0005).
-- Editing the agreement after the trip exists has no page yet
-  (`/money-agreement`, DESIGN.md 7.10).
+- A created trip opens its own page at `/trips/:tripId`, but that page has no days,
+  bookings or expenses yet. They come with step 7 of the build plan.
+
+## The money agreement on the server (added Dec 23, for Utkarsh's OK)
+- **A tick is for one version.** Think of signing a paper: if someone changes the
+  paper, your signature does not move to the new one. Every change makes the next
+  version, clears the ticks, and counts the admin who changed it as agreed. If
+  you press "I agree" on an old version still on your screen, the server says no
+  and shows you the new one.
+- **Two admins cannot overwrite each other.** A change says which version it
+  started from. The second one is refused and reads the first one's words.
+- **Only admins write it. Everyone ticks for themselves only.**
+- Someone who joins later has not agreed until they tick.
+- A person can still join without agreeing. The trip card keeps asking.
+
+## Answered on Dec 23 2026
+- A solo trip is stored as a group of one (ADR-0021).
+- A safety contact needs a Caravan account to get alerts.
+- Friends join with a link (ADR-0024).
 
 ## Not decided yet (do not decide these in code)
-- **Is a solo trip stored as a group of one?** ADR-0021 (PR 8, still open)
-  suggests yes. Utkarsh has not answered. The screens only read `trip.kind`,
-  so either answer works for the UI.
-- **Must a solo traveller's safety contact make a Caravan account** to get
-  alerts? Not answered yet.
-- **How someone joins a trip**: a link, a code or a phone number. "Copy invite
-  link" exists, but the `/join/:code` page does not.
 - Which free email sender sends links and alerts (after the UI phase).

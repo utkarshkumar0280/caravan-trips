@@ -35,13 +35,12 @@ Every rule and screen carries one tag, so the assistant knows what is settled.
 
 Everything in the pull requests Utkarsh merged counts as **accepted**, including
 the choices the ADRs listed "for his OK" (Utkarsh, 18 Dec). Questions an ADR
-listed as "not decided yet" stay [Open]. On 21 Dec GitHub still showed PRs 8,
-9 and 10 as open, so ADR-0021 and everything "[Built in PR 8]" is not accepted
-yet.
+listed as "not decided yet" stay [Open]. On 23 Dec he also accepted
+ADR-0021, and bringing PR 8's four extra solo pages over to his version.
 
-Sources used: `docs/adr/0001` to `0005`, `0018`, `0019`, `0020`, `0021`
-(ADR-0021 is in PR 8), `0022` and `0023` (added 21 Dec), Utkarsh's
-`PROGRESS.md` of 21 Dec, `docs/SOLO_AND_GROUP_TRAVEL.md` (PR 8),
+Sources used: `docs/adr/0001` to `0005`, `0018`, `0019`, `0020`, `0021`,
+`0022` and `0023` (added 21 Dec), Utkarsh's
+`PROGRESS.md` of 21 Dec, `docs/SOLO_AND_GROUP_TRAVEL.md`,
 `docs/PRODUCT_AND_ENGINEERING_ROADMAP.md`, `docs/PYTHON_BACKEND_ROADMAP.md`,
 `docs/FREE_HOSTING_AND_FIRST_AI_BUILD.md`, `prototype/README.md`, the Figma file
 "Caravan Trips: AI chat prototype", and Utkarsh's voice decisions on 18 Dec 2026.
@@ -145,13 +144,11 @@ first.
 **Important:** hiding buttons in the UI is only a convenience. The backend must
 check roles and answer 403. [Decided, ADR-0020; backend work comes after the UI phase]
 
-### 3.3 Solo is a group of one [Proposed, ADR-0021 in PR 8; storage Open]
-ADR-0021 suggests that a solo trip is a normal trip with `kind: 'solo'` and a
-crew of one, the traveller is its admin, and **inviting a friend turns it into
-a group trip** (only `kind` changes, nothing is copied). PR 8 is still open,
-and Utkarsh has not yet answered whether a solo trip is **stored** as a group
-of one (section 13). This line said "Decided" on 18 Dec; that was a mistake,
-corrected on 21 Dec.
+### 3.3 Solo is a group of one [Decided 23 Dec, ADR-0021, Built]
+A solo trip is a normal trip with `kind: 'solo'` and a crew of one. The
+traveller is its admin, and **a friend joining turns it into a group trip**
+(only `kind` changes, nothing is copied). Their budget and safety contacts stay
+private to them.
 
 The UI only reads `trip.kind`; it never cares how the trip is stored. So the
 screens can be built either way.
@@ -195,14 +192,15 @@ flowchart TD
 | `/signin` | Sign in | Signed out | [Built locally, ADR-0022] |
 | `/signin/check-email` | "Check your email" | Signed out | [Built locally, ADR-0022] |
 | `/auth/callback` | Finishes sign-in from the email link | Signed out | [Built locally, ADR-0022] |
-| `/join/:inviteCode` | Accept an invite | Anyone with the link | To build [Open: link, code or phone] |
+| `/join/:inviteCode` | Accept an invite | Anyone with the link | Built [Decided 23 Dec: a link, ADR-0024] |
 | `/trips` | My trips | Signed in | [Built locally, ADR-0023] |
 | `/trips/new` | Create a group trip | Signed in | [Built locally, ADR-0023] |
 | `/solo/setup` | Solo trip setup (4 steps) | Demo: anyone. Real: signed in | [Built in PR 8] and [Built locally] |
 | `/solo` | Solo trip home | Demo: anyone. Real: signed in | [Built in PR 8] and [Built locally] |
 | `/solo/safety`, `/solo/money`, `/solo/getting-around`, `/solo/people` | Solo trip pages | Demo: anyone. Real: signed in | [Built in PR 8] only; the local solo sidebar says "still to build" |
 | `/`, `/itinerary`, `/itinerary/:dayId`, `/expenses`, `/checklists`, `/crew`, `/bookings` | Group trip pages | Signed in (demo sign-in today) | [Built] |
-| `/money-agreement` | Group money agreement | Signed in, group trip | To build [Decided: first group money feature] |
+| `/trips/:tripId/money-agreement` | Group money agreement | In the trip | Built [Decided: first group money feature] |
+| `/trips/:tripId` | One trip's own home | In the trip | Built; days, bookings and expenses to come |
 | `/account` | Name, email, sign out, delete account | Signed in | To build |
 
 [Proposed] Once there is more than one real trip, group and solo pages move
@@ -363,16 +361,14 @@ leave anything extra out until Utkarsh decides.
 ### 6.3 Create a group trip [Built locally, ADR-0023]
 1. **Basics:** trip name, destination, first and last day, home currency
    (default INR). You become admin.
-2. **Add your crew:** invite people (method [Open]: link, code or phone; the
-   screen has a "Copy invite link" button, but no page accepts the link yet).
-   Everyone invited joins as crew.
+2. **Add your crew:** invite people by name. The invite link exists as soon as the
+   trip does, and everyone who opens it joins as crew (ADR-0024).
 3. **Money agreement, inside creation:** see 6.5. It is part of creating the
    trip because its point is to be settled before anyone books. Steps 2 and 3
    can be skipped; a skipped agreement shows "No money agreement yet" on the
    trip card. **Whoever writes the agreement has agreed to it**; everyone else
    still ticks.
-4. Land on My trips (`/trips`). The group trip's card opens the demo trip for
-   now, and says so, until per-trip routes exist.
+4. Land on My trips (`/trips`). The card opens the trip's own page.
 
 ### 6.4 Solo trip setup [Built in PR 8] and [Built locally]
 Four steps with a step bar: **Where and when** → **Your style** (pace: slow,
@@ -416,7 +412,7 @@ privately; the group sees only the overlap, never anyone's numbers.
   the trip. For a solo traveller: their trusted contacts. [Decided]
 - The email holds today's plan and where the person is staying (only if that
   contact "sees my plan"). [Built in PR 8]
-- [Open] Must a solo traveller's contact (for example Mom) make a Caravan
+- [Decided 23 Dec: yes] Must a solo traveller's contact (for example Mom) make a Caravan
   account to get alerts? The rule above suggests yes. Build the "Add contact"
   form so it can show "They'll get an email to join Caravan" if so.
 - Real alerts must be sent by the server, because a lost or flat phone sends
@@ -431,7 +427,7 @@ Only **plans run by hostels and guides** (walking tours, shared taxis, communal
 dinners), in public places, first names only, never phone numbers. No
 traveller-to-traveller meetups for now.
 
-### 6.8 Bring a friend: solo becomes group [Proposed, ADR-0021 in PR 8]
+### 6.8 Bring a friend: solo becomes group [Decided 23 Dec, ADR-0021, Built]
 On Meet people, "Bring a friend along": invite someone → the trip becomes a
 group trip, you stay admin, the menu switches to the group menu, nothing is
 lost.
@@ -554,10 +550,9 @@ Leaflet map of the day's route.
 New expense form, list with filters, Budget panel, Settle up panel ("who pays
 whom"), "Where it goes" chart, "Costs people forget", export to Excel/PDF.
 
-### 7.10 Money agreement `/money-agreement` [To build, Decided first; details Proposed]
+### 7.10 Money agreement `/trips/:tripId/money-agreement` [Built; details Proposed]
 The agreement can already be written while creating a group trip (7.6, Built
-locally). This page is for reading and editing it afterwards, and is the next
-screen to build.
+locally). This page is for reading and editing it afterwards.
 Layout: one main card with the terms (section 6.5) as read-only rows, and a
 right column "Who has agreed" with each member, a tick or "Not yet". Bottom:
 **"I agree"** (primary) for the signed-in person. Admins see **"Edit
@@ -622,7 +617,7 @@ Name, email (read only), theme, "Sign out", and "Delete my account" (danger,
 asks to type the trip name or "delete"). [Proposed: data export and deletion
 for every user, roadmap 3.3]
 
-### 7.21 Join an invite `/join/:inviteCode` [To build, method Open]
+### 7.21 Join an invite `/join/:code` [Built, ADR-0024]
 Shows the trip name, dates, who invited you and "You'll join as crew". Signed
 out: "Create an account to join". Signed in: "Join trip". Expired or cancelled
 invite: "This invite no longer works. Ask an admin for a new one."
@@ -672,7 +667,7 @@ expect, so the fake stores match what the backend will send later.
 
 | Thing | Shape (simplified) | Tag |
 | --- | --- | --- |
-| Trip | `{ id, name, kind: 'solo' \| 'group', startDate, endDate, homeCurrency, createdBy }` | `kind` [Built locally; ADR-0021 still Proposed]; rest [Built] |
+| Trip | `{ id, name, kind: 'solo' \| 'group', startDate, endDate, homeCurrency, createdBy }` | [Built] |
 | Member | `{ id, name, shortName, initials, color, role: 'admin' \| 'crew', removed? }` | Roles in the web app [Built], backend later [Decided, ADR-0020] |
 | Money | Integer minor units (paise), with a currency code | [Built, ADR-0001] |
 | Expense | amount, paidBy, split rule (stored) and shares | [Built, ADR-0002] |
@@ -721,7 +716,7 @@ chat panel shows hand-written answers, like `prototype/` does.
 | 2 | Accounts: sign up and sign in by magic link | Everyone | P0 | [Decided] [Built locally, fake sending, ADR-0022]; real emails after the UI phase |
 | 3 | Demos with no account | Visitors | P0 | [Decided] [Built] |
 | 4 | Admin and crew roles, WhatsApp style | Groups | P0 | [Decided] [Built in web app]; backend to build |
-| 5 | Create a group trip and invite crew | Groups | P0 | [Built locally, ADR-0023]; joining by invite to build, method [Open] |
+| 5 | Create a group trip and invite crew | Groups | P0 | [Built locally, ADR-0023]; joining by link [Built, ADR-0024] |
 | 6 | **Money agreement with dropout rules** | Groups | P0 | [Decided: first] Written during trip creation [Built locally]; the page to read and edit it to build |
 | 7 | Expenses, splits, settle up | Groups | P0 | [Built] |
 | 8 | Itinerary with Plan B, bookings, checklists | Groups | P0 | [Built] |
@@ -754,12 +749,10 @@ All of these run on local demo data and fake stores in this phase.
 2. ~~Sign-up, sign-in, check-your-email, callback screens (7.4) against a fake
    auth store.~~ Done locally.
 3. ~~My trips (7.5) and Create group trip (7.6).~~ Done locally.
-4. Money agreement page (7.10) and its Overview card. **Next.** Editing clears
-   everyone's tick.
-5. Decide how someone joins a trip, then build Join an invite (7.21).
-   Suggestion on file: a link.
-6. Per-trip routes under `/trips/:tripId/...`, so a created group trip opens
-   its own pages instead of the demo. `routes.ts` was built for this.
+4. ~~Money agreement page (7.10).~~ Done 23 Dec.
+5. ~~Join an invite (7.21), with a link.~~ Done 23 Dec.
+6. ~~A page for each trip under `/trips/:tripId`.~~ Done 23 Dec. Its days,
+   bookings and expenses come with step 7 of `BUILD_PLAN.md`.
 7. Ask Caravan panel in the real app (7.19), using the prototype's ten states
    and canned answers. This is where `Toast` with Undo is built.
 8. Account page (7.20).
@@ -780,15 +773,10 @@ a 375 px pass is still owed.
 
 | Question | Where it came from | Suggestion so far |
 | --- | --- | --- |
-| Is a solo trip stored as a group of one? | ADR-0021 (PR 8) | Yes (ADR-0021's suggestion); not answered yet |
-| Which solo version to keep: PR 8's or the one built locally | Section 15 | Utkarsh to choose |
 | Add "Continue with Google" next to the magic link? | Product roadmap 4.3 | Later, if at all |
 | What onboarding asks after the first sign-in | Utkarsh, 18 Dec ("onboarding later") | Only what sections 6.3 and 6.4 list |
-| How does someone join a trip: link, code or phone? | ADR-0020 | Link |
 | Can crew leave a trip? What if the last admin leaves? | ADR-0020 | Last admin picks a new admin first |
-| Must a solo traveller's contact make an account to get alerts? | `SOLO_AND_GROUP_TRAVEL.md` | Yes, because alerts go only to registered users |
 | Which free email sender sends the alerts | ADR-0021 | After the UI phase |
-| Multi-trip routes under `/trips/:tripId` | This file | Yes, when My trips is built |
 
 ---
 
@@ -812,10 +800,8 @@ pages (Today, Safety, Money, Getting around, Meet people), check-ins with the
 trips. Type check, build and all 163 tests pass here too.
 
 **Not built yet:** solo Safety, Money, Getting around and Meet people outside
-PR 8; `Toast` with Undo; per-trip routes; joining by invite (`/join/:code`);
-the standalone money agreement page; private budgets; the AI chat in the real
-app; the account page; sending real emails (links and alerts); accounts and
-roles in the backend.
+PR 8; `Toast` with Undo; private budgets; the AI chat in the real
+app; the account page; sending check-in alerts.
 
 ---
 

@@ -45,10 +45,11 @@ anyone's money.
 | 0017 | One trip can never see another | Built | - |
 | 0018 | Python and FastAPI | Built | - |
 | 0019 | AI | Not built | 12 |
-| 0020 | Admin and crew | Built on both sides, connected when trips get their own pages | 6 |
-| 0021 | Solo and group share one model | Open, on PR 8's branch | 6 |
+| 0020 | Admin and crew | Built | - |
+| 0021 | Solo and group share one model | Built. The four extra solo pages come next | 6 |
 | 0022 | Sign in with an emailed link | Built, screens and backend connected | - |
-| 0023 | Solo or group fork, money agreement | Your screens, fake stores | 6 |
+| 0023 | Solo or group fork, money agreement | Built | - |
+| 0024 | Friends join with a link | Built | - |
 
 ### What changed from the founding document
 
@@ -104,10 +105,16 @@ OK in that PR.
 - **Tests:** your screen tests against a pretend server; CI fails on drift.
 - **Waits on:** steps 2, 3 and 4.
 
-### Step 6. Creating and joining trips (ADR-0021, 0023)
-- **Builds:** group trips with the money agreement saved on the server, solo
-  trips, joining a trip, and each trip opening its own pages.
-- **Waits on:** step 5, and your answers to questions 1, 2 and 3 below.
+### Step 6. Creating and joining trips (ADR-0021, 0023, 0024)
+Two pull requests:
+- **First, done:** group trips with the money agreement saved on the server, solo
+  trips, joining with a link, and each trip opening its own page.
+- **Second:** the four extra solo pages (Safety, Money, Getting around, Meet
+  people), rebuilt on your version.
+- **Tests:** five friends join at the same instant; a removed person tries the link
+  again; two admins change the agreement at once; a friend who joins a solo trip
+  never sees its owner's budget or contacts.
+- **Waits on:** step 5.
 
 ### Step 7. The rest of a trip's data (ADR-0007, 0003)
 - **Builds:** days, bookings, checklists, comments and settlements on the
@@ -120,7 +127,7 @@ OK in that PR.
 - **Builds:** a jobs collection with retries, the 0, 5 and 15 minute check-in
   reminders, and the email to your people.
 - **Tests:** a crash halfway never sends an alert twice, and never loses one.
-- **Waits on:** step 7, question 4, and a real mail provider (your account).
+- **Waits on:** step 7, and a real mail provider (your account).
 - **A risk to know now:** the free Render plan falls asleep after 15 quiet
   minutes. A sleeping server cannot notice a missed check-in, so the 15 minute
   promise cannot be kept there without something that keeps it awake. This
@@ -157,9 +164,9 @@ OK in that PR.
 - **Builds:** Claude or Cursor can read a trip and propose changes.
 - **Waits on:** step 12. It stays last, as the ADR review suggested.
 
-## Questions only you can answer
+## Questions you answered on 23 Dec
 
-| # | Question | Suggestion | Needed by |
+| # | Question | Your answer | Used in |
 | --- | --- | --- | --- |
 | 1 | How does a friend join a trip: a link, a code or a phone number? | A link | Step 6 |
 | 2 | Your solo version is in. Do you also want the four pages only PR 8 had (Safety, Money, Getting around, Meet people)? | Yes, rebuilt on your version | Step 6 |

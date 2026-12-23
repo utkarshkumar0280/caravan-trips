@@ -1,7 +1,7 @@
 # ADR-0020: Trip roles, admin and crew (like a WhatsApp group)
 
 - Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 5). Built in the
-  web app, and in the backend since Dec 23. The two are not connected yet.
+  web app and the backend, connected on Dec 23 at `/trips/:tripId`.
 - Code: `frontend/apps/web/src/lib/roles.ts` (the rules),
   `frontend/apps/web/src/components/crew/CrewRoles.tsx` (the screen)
 
@@ -59,8 +59,8 @@ lets them sign up and join.
 ## Not decided yet (questions for Utkarsh)
 - Leaving a trip: can crew leave by themselves, and what if the last admin
   wants to leave? Our suggestion: the last admin must pick a new admin first.
-- How does someone join: a link, a code, or a phone number?
 
+Answered on Dec 23: friends join with a link (ADR-0024).
 Answered on Dec 18: admins can remove people and take admin away (rule 4),
 and the creator can lose admin like anyone else.
 
@@ -87,8 +87,8 @@ Code: `caravan/domain/roles.py` (the rules), `caravan/services/trips.py`,
 - **A removed person cannot be made an admin** until they are added back.
   Otherwise the last real admin could step down and leave only someone who is
   gone.
-- **Joining is not built.** An invite is only a name until Utkarsh picks how
-  people join (step 6).
+- **Joining** is by link, and always as crew (ADR-0024). Someone removed cannot
+  use it to come back.
 
 ## Update, Dec 21 2026 (Utkarsh's own build, in this repository since Dec 23)
 - Every "are you sure?" on the Crew page now uses the shared `ConfirmDialog`:
@@ -97,8 +97,6 @@ Code: `caravan/domain/roles.py` (the rules), `caravan/services/trips.py`,
   which DESIGN.md section 10 rule 9 requires.
 - Creating a group trip (`/trips/new`, ADR-0023) follows rules 1 and 2: the
   creator is admin, and everyone added there joins as crew.
-- "Copy invite link" exists, but the page that accepts an invite
-  (`/join/:code`) does not, because how someone joins is still open (above).
 
 ## Consequences
 - The rules are a handful of small functions with tests, so they are easy to read and
