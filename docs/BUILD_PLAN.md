@@ -46,7 +46,7 @@ anyone's money.
 | 0018 | Python and FastAPI | Built | - |
 | 0019 | AI | Not built | 12 |
 | 0020 | Admin and crew | Built | - |
-| 0021 | Solo and group share one model | Built. The four extra solo pages come next | 6 |
+| 0021 | Solo and group share one model | Built | - |
 | 0022 | Sign in with an emailed link | Built, screens and backend connected | - |
 | 0023 | Solo or group fork, money agreement | Built | - |
 | 0024 | Friends join with a link | Built | - |
@@ -105,12 +105,13 @@ OK in that PR.
 - **Tests:** your screen tests against a pretend server; CI fails on drift.
 - **Waits on:** steps 2, 3 and 4.
 
-### Step 6. Creating and joining trips (ADR-0021, 0023, 0024)
+### Step 6. Creating and joining trips (ADR-0021, 0023, 0024). Done
 Two pull requests:
-- **First, done:** group trips with the money agreement saved on the server, solo
+- **First:** group trips with the money agreement saved on the server, solo
   trips, joining with a link, and each trip opening its own page.
 - **Second:** the four extra solo pages (Safety, Money, Getting around, Meet
-  people), rebuilt on your version.
+  people), rebuilt on your version. The demo shows all of it. A real trip shows
+  only what is true: no invented fares, and no check-in button until step 8.
 - **Tests:** five friends join at the same instant; a removed person tries the link
   again; two admins change the agreement at once; a friend who joins a solo trip
   never sees its owner's budget or contacts.

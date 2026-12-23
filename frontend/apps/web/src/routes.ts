@@ -37,6 +37,14 @@ export const routes = {
   bookings: '/bookings',
 } as const
 
+/** The pages of a solo trip, after the trip's own address or after /solo in the demo. */
+export const soloPages = {
+  safety: 'safety',
+  money: 'money',
+  gettingAround: 'getting-around',
+  people: 'people',
+} as const
+
 /**
  * `<Route path>` wants the path without the leading slash, because it is
  * matched relative to its parent.

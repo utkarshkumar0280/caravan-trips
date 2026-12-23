@@ -1,5 +1,6 @@
 import { afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
+import { useSoloDemo } from '../store/useSoloDemo'
 
 // jsdom has no layout engine, so Leaflet and Recharts cannot measure anything.
 // Both are replaced with inert stand-ins; the tests here are about whether the
@@ -44,6 +45,7 @@ globalThis.matchMedia ??= ((query: string) => ({
 
 afterEach(() => {
   cleanup()
+  useSoloDemo.getState().reset()
   localStorage.clear()
   sessionStorage.clear()
 })
