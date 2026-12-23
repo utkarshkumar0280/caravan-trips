@@ -7,7 +7,7 @@ from datetime import date, datetime
 
 from caravan.domain import roles
 from caravan.domain.errors import DomainError
-from caravan.domain.ledger import Charge, net_balances, settle_up
+from caravan.domain.ledger import Charge, Payment, net_balances, settle_up
 from caravan.domain.money import Money, exponent_of
 from caravan.persistence.accounts import Account
 from caravan.persistence.documents import (
@@ -20,7 +20,8 @@ from caravan.persistence.documents import (
     TripDocument,
     now,
 )
-from caravan.persistence.mongo import DuplicateIdempotencyKey, ExpenseRepository, TripRepository
+from caravan.persistence.items import DuplicateIdempotencyKey
+from caravan.persistence.mongo import ExpenseRepository, SettlementRepository, TripRepository
 from caravan.services.access import TripAccess
 from caravan.services.changes import MAX_PEOPLE, TripChanges, people_in
 from caravan.services.errors import AgreementChanged, IdempotencyKeyReused, TripNotFound
@@ -42,9 +43,12 @@ class CreatedTrip:
 
 
 class TripService:
-    def __init__(self, trips: TripRepository, expenses: ExpenseRepository) -> None:
+    def __init__(
+        self, trips: TripRepository, expenses: ExpenseRepository, settlements: SettlementRepository
+    ) -> None:
         self._trips = trips
         self._expenses = expenses
+        self._settlements = settlements
         self._changes = TripChanges(trips)
 
     # Creating and reading
@@ -125,8 +129,10 @@ class TripService:
             for expense in await self._expenses.find_by_trip(trip.id)
             if expense.status == PAID
         ]
-        # Settlements arrive with the data model in step 7, so there are no payments yet.
-        net = net_balances(currency, [m.id for m in trip.members], charges)
+        payments = [
+            Payment(s.sender, s.receiver, s.amount) for s in await self._settlements.find_by_trip(trip.id)
+        ]
+        net = net_balances(currency, [m.id for m in trip.members], charges, payments)
         return BalancesResponse(
             currency=currency,
             net_minor={member_id: money.minor_units for member_id, money in net.items()},

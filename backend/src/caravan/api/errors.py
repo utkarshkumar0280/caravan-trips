@@ -21,6 +21,8 @@ from caravan.services.accounts import LinkExpired, LinkNotValid, MailNotSetUp, T
 from caravan.services.errors import (
     AgreementChanged,
     IdempotencyKeyReused,
+    ItemChanged,
+    ItemNotFound,
     JoinLinkNotValid,
     NotAllowed,
     NotSignedIn,
@@ -70,6 +72,15 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(AgreementChanged)
     async def agreement_changed(request: Request, e: AgreementChanged) -> JSONResponse:
         return problem(request, 409, "The agreement changed", str(e))
+
+    @app.exception_handler(ItemNotFound)
+    async def item_not_found(request: Request, e: ItemNotFound) -> JSONResponse:
+        return problem(request, 404, "Not found", str(e))
+
+    @app.exception_handler(ItemChanged)
+    async def item_changed(request: Request, e: ItemChanged) -> JSONResponse:
+        current = e.current.model_dump(by_alias=True, exclude_none=True, mode="json")
+        return problem(request, 409, "Changed by someone else", str(e), current=current)
 
     @app.exception_handler(JoinLinkNotValid)
     async def join_link_not_valid(request: Request, e: JoinLinkNotValid) -> JSONResponse:

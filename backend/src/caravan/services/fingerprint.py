@@ -23,6 +23,9 @@ from caravan.services.schemas import CreateExpenseRequest
 _UNICODE_ESCAPE = re.compile(r"\\(\\|u[0-9a-f]{4})")
 
 
+NEWER_FIELDS = {"note": None, "soloExtraMinor": None, "private": False}
+
+
 def _canonical(value: Any) -> Any:
     if isinstance(value, dict):
         return sorted_by_id({key: _canonical(item) for key, item in value.items()})
@@ -35,6 +38,11 @@ def canonical_json(request: CreateExpenseRequest) -> str:
     body = request.model_dump(by_alias=True, mode="json")
     # SplitDto leaves out the fields its mode does not use; every other null stays.
     body["split"] = {key: item for key, item in body["split"].items() if item is not None}
+    # Fields added since then are left out when unused, so an old request still
+    # hashes the same after the server is updated under a waiting phone.
+    for key, unused in NEWER_FIELDS.items():
+        if body.get(key) == unused:
+            del body[key]
     # Only maps are sorted; the field order of each object stays as declared.
     split = body["split"]
     for key in ("weights", "amountsMinor"):

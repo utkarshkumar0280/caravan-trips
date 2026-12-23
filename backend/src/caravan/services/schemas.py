@@ -11,7 +11,7 @@ is refused instead of being quietly converted.
 import datetime as dt
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_serializer
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints
 from pydantic.alias_generators import to_camel
 
 from caravan.domain.auth import MAX_EMAIL, normalise_email
@@ -34,6 +34,7 @@ from caravan.persistence.documents import (
     ContactDocument,
     ExpenseDocument,
     PersonalDocument,
+    SettlementDocument,
     StyleDocument,
     TripDocument,
 )
@@ -43,6 +44,17 @@ NotBlank = Annotated[str, StringConstraints(pattern=r"\S")]
 # FastAPI hands Pydantic already-parsed JSON, where a date is still text, so
 # dates are the one field allowed to be converted: "2026-12-21" -> date.
 IsoDate = Annotated[dt.date, Field(strict=False)]
+
+
+def _iso_instant(value: dt.datetime) -> str:
+    """``2026-12-18T04:27:21.123Z``: UTC, milliseconds only when there are some."""
+    utc = value.astimezone(dt.UTC)
+    text = utc.strftime("%Y-%m-%dT%H:%M:%S")
+    millis = utc.microsecond // 1000
+    return f"{text}.{millis:03d}Z" if millis else f"{text}Z"
+
+
+Instant = Annotated[dt.datetime, PlainSerializer(_iso_instant, return_type=str, when_used="json")]
 
 
 class Wire(BaseModel):
@@ -99,6 +111,10 @@ class SplitDto(Wire):
         return value
 
 
+Note = Annotated[str, StringConstraints(max_length=500, pattern=r"\S")]
+Version = Annotated[int, Field(ge=1, description="The version you were looking at")]
+
+
 class CreateExpenseRequest(Wire):
     """The body of ``POST /api/trips/{tripId}/expenses``. Field order matters: see ``fingerprint``."""
 
@@ -110,6 +126,17 @@ class CreateExpenseRequest(Wire):
     amount: MoneyDto
     fx_rate: Annotated[str, StringConstraints(pattern=r"^\d+(\.\d+)?$")] | None = None
     split: SplitDto
+    note: Note | None = None
+    solo_extra_minor: Annotated[int, Field(gt=0, le=INT64_MAX)] | None = Field(
+        default=None, description="The part paid only because you were alone, in the home currency"
+    )
+    private: bool = Field(default=False, description="Only you see it. It must be paid by you, for you alone")
+
+
+class ChangeExpenseRequest(CreateExpenseRequest):
+    """The whole expense as it should be now, and the version you were looking at."""
+
+    based_on_version: Version
 
 
 class ExpenseResponse(Wire):
@@ -127,16 +154,15 @@ class ExpenseResponse(Wire):
     amount: MoneyDto
     split: SplitDto
     shares_minor: dict[str, int]
+    note: str | None = None
+    solo_extra_minor: int | None = None
+    private: bool
     added_by: str | None = None
-    created_at: dt.datetime
-
-    @field_serializer("created_at")
-    def _iso_instant(self, value: dt.datetime) -> str:
-        """``2026-12-18T04:27:21.123Z``: UTC, milliseconds only when there are some."""
-        utc = value.astimezone(dt.UTC)
-        text = utc.strftime("%Y-%m-%dT%H:%M:%S")
-        millis = utc.microsecond // 1000
-        return f"{text}.{millis:03d}Z" if millis else f"{text}Z"
+    created_at: Instant
+    version: int
+    changed_by: str | None = None
+    changed_at: Instant | None = None
+    deleted: bool = Field(description="Only ever true in the ``current`` of a 409")
 
     @staticmethod
     def of(doc: ExpenseDocument) -> "ExpenseResponse":
@@ -153,8 +179,54 @@ class ExpenseResponse(Wire):
             amount=MoneyDto.of(doc.amount),
             split=SplitDto.of(doc.split),
             shares_minor=dict(doc.shares),
+            note=doc.note,
+            solo_extra_minor=doc.solo_extra,
+            private=doc.private,
             added_by=doc.added_by,
             created_at=doc.created_at,
+            version=doc.version,
+            changed_by=doc.changed_by,
+            changed_at=doc.changed_at,
+            deleted=doc.deleted,
+        )
+
+
+class CreateSettlementRequest(Wire):
+    """Money one traveller gave another to settle up, in minor units of the home currency."""
+
+    # "from" is a Python keyword, so the field is named sender and sent as "from".
+    sender: NotBlank = Field(alias="from")
+    receiver: NotBlank = Field(alias="to")
+    amount_minor: Annotated[int, Field(gt=0, le=INT64_MAX)]
+    date: IsoDate
+    note: Note | None = None
+
+
+class SettlementResponse(Wire):
+    id: str
+    sender: str = Field(alias="from")
+    receiver: str = Field(alias="to")
+    amount_minor: int
+    date: dt.date
+    note: str | None = None
+    added_by: str | None = None
+    created_at: Instant
+    version: int
+    deleted: bool = Field(description="Only ever true in the ``current`` of a 409")
+
+    @staticmethod
+    def of(doc: SettlementDocument) -> "SettlementResponse":
+        return SettlementResponse(
+            id=doc.id,
+            sender=doc.sender,
+            receiver=doc.receiver,
+            amount_minor=doc.amount.minor_units,
+            date=doc.date,
+            note=doc.note,
+            added_by=doc.added_by,
+            created_at=doc.created_at,
+            version=doc.version,
+            deleted=doc.deleted,
         )
 
 

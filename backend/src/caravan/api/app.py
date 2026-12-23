@@ -25,16 +25,19 @@ from caravan.persistence.accounts import (
 from caravan.persistence.migrations import migrate
 from caravan.persistence.mongo import (
     ExpenseRepository,
+    SettlementRepository,
     TripRepository,
     connect,
     database_of,
     ensure_indexes,
 )
+from caravan.persistence.validators import ensure_validators
 from caravan.services.access import TripDoor
 from caravan.services.accounts import AccountService
 from caravan.services.expenses import ExpenseService
 from caravan.services.joining import JoinService
 from caravan.services.mail import Mail
+from caravan.services.settlements import SettlementService
 from caravan.services.trips import TripService
 
 
@@ -44,19 +47,23 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        # Runs once at start: connect, update old data, make sure indexes exist, load the demo trip.
+        # Runs once at start: connect, update old data, make sure the database's own
+        # checks and indexes are there, load the demo trip.
         client = connect(settings.mongodb_uri)
         db = database_of(client)
         trip_repo, expense_repo = TripRepository(db), ExpenseRepository(db)
+        settlement_repo = SettlementRepository(db)
         await migrate(db)
+        await ensure_validators(db)
         await ensure_indexes(db)
         await ensure_account_indexes(db)
         await seed_if_missing(trip_repo, settings.caravan_demo_enabled)
         app.state.db = db
-        app.state.trip_service = TripService(trip_repo, expense_repo)
+        app.state.trip_service = TripService(trip_repo, expense_repo, settlement_repo)
         app.state.join_service = JoinService(trip_repo)
         app.state.trip_door = TripDoor(trip_repo, DEMO_TRIP_ID if settings.caravan_demo_enabled else None)
         app.state.expense_service = ExpenseService(expense_repo)
+        app.state.settlement_service = SettlementService(settlement_repo)
         app.state.account_service = AccountService(
             AccountRepository(db),
             SignInLinkRepository(db),
@@ -70,7 +77,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
 
     app = FastAPI(
         title="Caravan Trips API",
-        version="0.4.0",
+        version="0.5.0",
         lifespan=lifespan,
         dependencies=[Depends(check_origin)],  # every route, so a new one cannot forget it
     )

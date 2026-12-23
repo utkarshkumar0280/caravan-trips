@@ -4,6 +4,7 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Any
 
+from bson.int64 import Int64
 from fastapi.testclient import TestClient
 from pymongo.database import Database
 
@@ -32,7 +33,7 @@ def test_an_old_demo_trip_gains_roles_and_the_java_one_works_again(mongodb_uri: 
     db["migrations"].delete_many({})
     db["trips"].delete_many({})
     java = {**old_trip("himalayan-2026", "_id"), "_class": "com.caravantrips.persistence.trip.TripDocument"}
-    db["trips"].insert_one(java)
+    db["trips"].insert_one(java, bypass_document_validation=True)
     try:
         with TestClient(create_app(Settings(mongodb_uri=mongodb_uri))) as client:
             trip = client.get("/api/trips/himalayan-2026")
@@ -51,7 +52,7 @@ def test_an_old_demo_trip_gains_roles_and_the_java_one_works_again(mongodb_uri: 
 
 def test_each_migration_runs_once_and_is_safe_to_run_twice(mongodb_uri: str, db: Db) -> None:
     db["migrations"].delete_many({})
-    db["trips"].insert_one(old_trip("old", "id"))
+    db["trips"].insert_one(old_trip("old", "id"), bypass_document_validation=True)
 
     async def go() -> tuple[list[str], list[str], list[list[str]]]:
         mongo = connect(mongodb_uri)
@@ -77,7 +78,37 @@ def test_each_migration_runs_once_and_is_safe_to_run_twice(mongodb_uri: str, db:
     db["trips"].delete_one({"_id": "old"})
 
 
+def test_an_expense_saved_before_versions_can_be_changed(mongodb_uri: str, db: Db) -> None:
+    db["migrations"].delete_many({})
+    db["expenses"].delete_many({})
+    money = {"amountMinor": Int64(90000), "currency": "INR"}
+    old = {
+        "_id": "old-expense",
+        "tripId": "himalayan-2026",
+        "idempotencyKey": "old-key-1",
+        "requestHash": "x",
+        "description": "Taxi",
+        "category": "travel",
+        "date": datetime(2026, 12, 22, tzinfo=UTC),
+        "status": "paid",
+        "paidBy": "ankit",
+        "original": money,
+        "amount": money,
+        "split": {"mode": "equal", "participants": ["ankit"]},
+        "shares": {"ankit": Int64(90000)},
+        "createdAt": datetime(2026, 12, 22, tzinfo=UTC),
+        "schemaVersion": 1,
+        "_class": "com.caravantrips.persistence.expense.ExpenseDocument",
+    }
+    db["expenses"].insert_one(old, bypass_document_validation=True)
+    with TestClient(create_app(Settings(mongodb_uri=mongodb_uri))) as client:
+        [taxi] = client.get("/api/trips/himalayan-2026/expenses").json()
+    assert (taxi["description"], taxi["version"], taxi["private"]) == ("Taxi", 1, False)
+    db["expenses"].delete_many({})
+
+
 def test_every_index_on_trip_data_starts_with_the_trip(client: TestClient, db: Db) -> None:
-    for name, index in db["expenses"].index_information().items():
-        if name != "_id_":
-            assert index["key"][0][0] == "tripId", name
+    for collection in ("expenses", "settlements"):
+        for name, index in db[collection].index_information().items():
+            if name != "_id_":
+                assert index["key"][0][0] == "tripId", name
