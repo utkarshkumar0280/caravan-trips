@@ -8,6 +8,7 @@ but 422 here already means "the shape is fine, a trip rule is broken", and
 the web app's outbox relies on that difference being stable.
 """
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -15,6 +16,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from caravan.ai.assistant import NoAnswer
+from caravan.api.ask import AskedEnough
 from caravan.api.origin import WrongOrigin
 from caravan.domain.errors import DomainError
 from caravan.services.accounts import LinkExpired, LinkNotValid, MailNotSetUp, TooManyLinks
@@ -31,6 +34,8 @@ from caravan.services.errors import (
     TripNotFound,
 )
 from caravan.services.mail import MailFailed
+
+log = logging.getLogger(__name__)
 
 PROBLEM_JSON = "application/problem+json"
 
@@ -65,6 +70,16 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(NotAllowed)
     async def not_allowed(request: Request, e: NotAllowed) -> JSONResponse:
         return problem(request, 403, "You cannot do this", str(e))
+
+    @app.exception_handler(NoAnswer)
+    async def no_answer(request: Request, e: NoAnswer) -> JSONResponse:
+        # Only what kind of error it was. Its text can repeat the question.
+        log.warning("Nobody answered a question: %s", type(e.__cause__).__name__)
+        return problem(request, 503, "Caravan is not answering", "Caravan isn't answering just now.")
+
+    @app.exception_handler(AskedEnough)
+    async def asked_enough(request: Request, e: AskedEnough) -> JSONResponse:
+        return problem(request, 429, "No more questions today", str(e))
 
     @app.exception_handler(TooManyScreens)
     async def too_many_screens(request: Request, e: TooManyScreens) -> JSONResponse:

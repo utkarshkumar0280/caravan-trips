@@ -13,11 +13,15 @@ from opentelemetry import trace
 from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from pydantic_ai.exceptions import ModelHTTPError
+from pydantic_ai.messages import ModelMessage, ModelResponse
+from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError
 
 from caravan.telemetry import _Lines, scrub
 from tests.api.conftest import Inbox, Person, SignIn
+from tests.api.test_ask import Model, call
 from tests.api.test_check_ins import Traveller, _key, yes
 from tests.api.test_trip_permissions import create
 
@@ -146,8 +150,9 @@ def test_nothing_private_is_ever_written_down(
     sign_in: SignIn,
     inbox: Inbox,
     printed: Printed,
+    app: FastAPI,
 ) -> None:
-    """A whole trip: signing in, a friend who joins, money, a booking, and an alarm."""
+    """A whole trip: signing in, a friend who joins, money, a booking, an alarm, and the AI."""
     ankit = sign_in("Ankit")
     link = re.search(r"token=(\S+)", inbox.emails[-1][2])
     assert link is not None
@@ -157,19 +162,38 @@ def test_nothing_private_is_ever_written_down(
     _spend_and_book(solo.utkarsh, solo.url, solo.you)
     solo.due(20)
     solo.tick()
+    _ask_caravan(app, solo)
     ankit.ask("GET", "/api/trips?ankit@example.com=PNR8X7QZ")
     ankit.ask("GET", "/api/ankit@example.com/PNR8X7QZ")
 
     seen = "\n".join(s.to_json() for s in spans.get_finished_spans()) + printed.text
     assert "POST /api/join" in seen
     assert "send an email" in seen
+    assert "ask the model" in seen
+    assert "tool list_expenses" in seen
     private = [
-        *("utkarsh", "ankit", "mum", "example.com", "kaza", "secret dinner", "pnr8x7qz", "987654"),
+        *("utkarsh", "ankit", "mum", "example.com", "kaza", "secret dinner", "pnr8x7qz", "987654", "zebra"),
         *(link.group(1), joining, *solo.codes.values()),
         ankit._cookie.split("=", 1)[1],
     ]
     for one in private:
         assert one.lower() not in seen.lower(), f"{one} was written down"
+
+
+def _ask_caravan(app: FastAPI, solo: Traveller) -> None:
+    """A question that is answered, one that is not, and one where the model is down."""
+
+    def down(_: list[ModelMessage], __: AgentInfo) -> ModelResponse:
+        raise ModelHTTPError(400, "down", "You asked: is the zebra packed?")
+
+    model = Model()
+    question = {"question": "Did the zebra pay for the secret dinner?", "today": "2027-06-02"}
+    app.state.ai_model = FunctionModel(model, model_name="played")
+    for steps in ((call("list_expenses"), "The zebra did."), [call("list_expenses")] * 20):
+        model.will(*steps)
+        assert solo.utkarsh.ask("POST", f"{solo.url}/ask", json=question).status_code == 200
+    app.state.ai_model = FunctionModel(down, model_name="down")
+    assert solo.utkarsh.ask("POST", f"{solo.url}/ask", json=question).status_code == 503
 
 
 def _spend_and_book(person: Person, url: str, you: str) -> None:

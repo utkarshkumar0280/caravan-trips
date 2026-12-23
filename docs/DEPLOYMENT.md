@@ -109,6 +109,20 @@ step is for.
       "I'm OK". You get an email at that time.
 - [ ] In Atlas, **Browse Collections**, the trip is under `caravan.trips`.
 
+## 7. The AI, only if you want it
+
+It is off online. A free server is far too small for a model, so there Google would answer,
+on the free plan of Gemini. That is a choice for you to make first, because Google may keep
+what is asked, let people read it, and learn from it. The app tells everyone this before their
+first question, and sends nothing until they say it is fine.
+
+1. Make a free key at [Google AI Studio](https://aistudio.google.com/apikey).
+2. In Render, open your service, then **Environment**, and add `AI_PROVIDER` with the value
+   `gemini`, and `AI_GEMINI_API_KEY` with your key. Don't put the key anywhere else.
+3. Save. Render starts the API again, and "Ask Caravan" shows up on your trips.
+
+To turn it off, delete `AI_PROVIDER`.
+
 ## From now on
 
 Merge a pull request, and both sites update by themselves. Render waits until the

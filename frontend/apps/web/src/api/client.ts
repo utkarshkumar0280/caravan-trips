@@ -36,6 +36,8 @@ export interface CallOptions {
   query?: Record<string, string>
   /** Makes a retry safe: the same key never does the same thing twice (ADR-0003). */
   idempotencyKey?: string
+  /** This one is known to take long, so give it more time, and don't say that the server is waking up. */
+  patienceMs?: number
 }
 
 export type CallApi = <Answer>(
@@ -79,19 +81,19 @@ export function createApi(
     if (body !== undefined) headers['Content-Type'] = 'application/json'
     const search = options.query ? `?${new URLSearchParams(options.query)}` : ''
     if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
-    const response = await noticeWhenSlow(
-      fetchImpl(`${baseUrl}${fill(path, options.params)}${search}`, {
-        method,
-        credentials: 'same-origin',
-        headers,
-        signal: AbortSignal.timeout(TOO_LONG_MS),
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      }).catch((error: unknown) => {
-        // To everyone who asks, a line that went dead is the same as no signal.
-        const gaveUp = error instanceof DOMException && error.name === 'TimeoutError'
-        throw gaveUp ? new TypeError('No answer in time') : error
-      }),
-    )
+    const { patienceMs } = options
+    const answering = fetchImpl(`${baseUrl}${fill(path, options.params)}${search}`, {
+      method,
+      credentials: 'same-origin',
+      headers,
+      signal: AbortSignal.timeout(patienceMs ?? TOO_LONG_MS),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    }).catch((error: unknown) => {
+      // To everyone who asks, a line that went dead is the same as no signal.
+      const gaveUp = error instanceof DOMException && error.name === 'TimeoutError'
+      throw gaveUp ? new TypeError('No answer in time') : error
+    })
+    const response = await (patienceMs ? answering : noticeWhenSlow(answering))
     if (response.status === 204) return undefined as Answer
     // A proxy may answer with an HTML error page, so reading it can fail too.
     const answer: unknown = await response.json().catch(() => ({}))

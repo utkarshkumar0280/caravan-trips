@@ -9,6 +9,7 @@ import { routes, soloPages } from '../../routes'
 import { PublicShell } from '../public/PublicShell'
 import { SoloToday } from '../solo/SoloToday'
 import type { SoloPageProps } from '../solo/useSoloView'
+import { BesideAsk } from '../../components/ask/AskCaravan'
 import { AgreementPage } from './AgreementPage'
 import { GroupTripHome } from './GroupTripHome'
 import { SoloSafety } from '../solo/SoloSafety'
@@ -103,6 +104,8 @@ function WithTrip({ children }: { children: (trip: SavedTrip) => React.ReactNode
   // Every page of your own trip hears it when a friend changes something.
   useLiveTrip(trip?.members ? trip.id : undefined)
 
+  // The server's own trips only: Ask Caravan reads them there.
+  if (trip?.members) return <BesideAsk trip={trip}>{children(trip)}</BesideAsk>
   if (trip) return children(trip)
   return (
     <PublicShell>

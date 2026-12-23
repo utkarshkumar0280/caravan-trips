@@ -3,9 +3,11 @@ import { expect } from 'vitest'
 import App from '../App'
 import { createApi, type Schemas } from '../api/client'
 import { momentOf } from '../lib/checkIns'
+import { apiAsk } from '../sync/askServer'
 import { apiSignIn } from '../sync/signInServer'
 import { apiTripData } from '../sync/tripDataServer'
 import { apiTrips } from '../sync/tripsServer'
+import { connectAsk, useAsk } from '../store/useAsk'
 import { connectSignIn, useAuthStore } from '../store/useAuthStore'
 import { connectLive } from '../store/useLiveTrip'
 import { connectTripData, useTripData } from '../store/useTripData'
@@ -103,6 +105,10 @@ export const world = {
   lookingOutFor: [] as Schemas['LookingOutFor'][],
   /** What a safety contact's link shows. */
   asked: {} as Schemas['SafetyPreview'],
+  /** Is there an Ask Caravan, and what will it say? A number is an error. */
+  ai: { on: false } as Schemas['AiState'],
+  answers: [] as (Schemas['AskResponse'] | Promise<Schemas['AskResponse']> | number)[],
+  questions: [] as Schemas['AskRequest'][],
 }
 let disconnect: () => void
 
@@ -145,6 +151,16 @@ export const server = (async (url: string, init: RequestInit) => {
       ...(world.removed ? [] : [{ ...group, ...world.group, you: world.you }]),
       { ...solo, ...world.solo },
     ])
+  if (path === '/api/ask') return say(world.ai)
+  if (path.endsWith('/ask')) {
+    world.questions.push(body)
+    const answer = world.answers.shift()
+    return answer instanceof Promise
+      ? say(await answer)
+      : typeof answer === 'number'
+        ? say({ detail: "Caravan isn't answering just now." }, answer)
+        : say(answer)
+  }
   if (path === '/api/safety') return say(world.lookingOutFor)
   if (path === '/api/safety/look') return say(world.asked)
   if (path === '/api/safety/yes') return say((world.asked = { ...world.asked, state: 'yours' }))
@@ -206,6 +222,7 @@ function connect(to: typeof fetch) {
     connectTrips(apiTrips(api)),
     connectTripData(apiTripData(api)),
     connectLive('', FakeLine.open),
+    connectAsk(apiAsk(api)),
   ]
   disconnect = () => offs.reverse().forEach((off) => off())
 }
@@ -226,6 +243,9 @@ export function freshServer(shelf: Partial<Shelf> = {}) {
   world.removed = false
   FakeLine.all = []
   world.lookingOutFor = []
+  world.ai = { on: false }
+  world.answers = []
+  world.questions = []
   world.shelf = {
     expenses: [],
     settlements: [],
@@ -243,6 +263,7 @@ export function closeApp() {
     disconnect()
     useAuthStore.setState({ account: null, pending: null })
     useTripsStore.setState({ trips: [], cached: null })
+    useAsk.setState({ mayLeave: {} })
     useTripData.setState({ books: {}, loaded: {}, stalled: false })
   })
 }

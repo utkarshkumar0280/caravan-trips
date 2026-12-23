@@ -50,6 +50,11 @@ class ExpenseService(ItemService[ExpenseDocument]):
     async def list_for_trip(self, access: TripAccess) -> list[ExpenseResponse]:
         return [ExpenseResponse.of(doc) for doc in await self._list(access)]
 
+    def check(self, access: TripAccess, request: CreateExpenseRequest) -> dict[str, int]:
+        """Would this be accepted, and who would pay how much? Saves nothing."""
+        shares_: dict[str, int] = _checked(access.trip, request, access.member_id)["shares"]
+        return shares_
+
     async def create(
         self, access: TripAccess, idempotency_key: str, request: CreateExpenseRequest
     ) -> Created:

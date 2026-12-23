@@ -16,6 +16,7 @@ FORBIDDEN = {
     "domain": (
         "caravan.persistence",
         "caravan.services",
+        "caravan.ai",
         "caravan.api",
         "fastapi",
         "starlette",
@@ -23,8 +24,10 @@ FORBIDDEN = {
         "pymongo",
         "bson",
     ),
-    "persistence": ("caravan.services", "caravan.api", "fastapi", "starlette"),
-    "services": ("caravan.api", "fastapi", "starlette"),
+    "persistence": ("caravan.services", "caravan.ai", "caravan.api", "fastapi", "starlette"),
+    "services": ("caravan.ai", "caravan.api", "fastapi", "starlette"),
+    # The helper uses the services, with their rules. Nothing under it knows that it exists.
+    "ai": ("caravan.api", "fastapi", "starlette"),
 }
 
 

@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai State
+         * @description Whether there is anyone to ask. The web app shows nothing when there is not.
+         */
+        get: operations["ai_state_api_ask_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/links": {
         parameters: {
             query?: never;
@@ -260,6 +280,23 @@ export interface paths {
          * @description Tick "I agree", for yourself only.
          */
         post: operations["agree_api_trips__trip_id__agreement_agree_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Caravan */
+        post: operations["ask_caravan_api_trips__trip_id__ask_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -859,6 +896,48 @@ export interface components {
             perPersonEstimateMinor?: number | null;
             splitRule: components["schemas"]["AgreedSplit"];
         };
+        /** AiState */
+        AiState: {
+            /**
+             * Leaves
+             * @description Who else reads the questions, and the parts of the trip they are about
+             */
+            leaves?: "google" | null;
+            /** On */
+            on: boolean;
+        };
+        /** AskRequest */
+        AskRequest: {
+            /**
+             * Earlier
+             * @default []
+             */
+            earlier: components["schemas"]["Turn"][];
+            /**
+             * Mayleave
+             * @description They read who else gets this, and said it is fine
+             * @default false
+             */
+            mayLeave: boolean;
+            /** Question */
+            question: string;
+            /**
+             * Today
+             * Format: date
+             * @description The day where the person is. The server may still be in yesterday
+             */
+            today: string;
+        };
+        /** AskResponse */
+        AskResponse: {
+            draft?: components["schemas"]["DraftResponse"] | null;
+            /** Lefttoday */
+            leftToday: number;
+            /** Lookedat */
+            lookedAt: ("expenses" | "plan" | "bookings" | "checklists")[];
+            /** Text */
+            text: string;
+        };
         /**
          * BalancesResponse
          * @description Who owes whom, in minor units of the home currency.
@@ -1407,6 +1486,17 @@ export interface components {
             startDate: string;
             yourSetup?: components["schemas"]["PersonalDto"] | null;
         };
+        /**
+         * DraftResponse
+         * @description Send ``request`` to ``POST /expenses`` to save it. Until then it is only a suggestion.
+         */
+        DraftResponse: {
+            request: components["schemas"]["CreateExpenseRequest"];
+            /** Sharesminor */
+            sharesMinor: {
+                [key: string]: number;
+            };
+        };
         /** @enum {string} */
         DropoutRule: "they-pay" | "group-covers" | "only-if-replaced";
         /**
@@ -1875,6 +1965,13 @@ export interface components {
             /** @description Only ever your own */
             yourSetup?: components["schemas"]["PersonalDto"] | null;
         };
+        /** Turn */
+        Turn: {
+            /** Answer */
+            answer: string;
+            /** Question */
+            question: string;
+        };
         /** UseLinkRequest */
         UseLinkRequest: {
             /** Token */
@@ -1889,6 +1986,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    ai_state_api_ask_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiState"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     send_link_api_auth_links_post: {
         parameters: {
             query?: never;
@@ -2446,6 +2572,57 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ask_caravan_api_trips__trip_id__ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
+                };
+            };
+            /** @description No more questions today */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nobody answers */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Something is wrong with the request */
             "4XX": {

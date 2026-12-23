@@ -7,9 +7,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import App from '../App'
 import { createApi, type Schemas } from '../api/client'
+import { apiAsk } from '../sync/askServer'
 import { apiSignIn } from '../sync/signInServer'
 import { apiTripData } from '../sync/tripDataServer'
 import { apiTrips } from '../sync/tripsServer'
+import { connectAsk, useAsk, type Turn } from '../store/useAsk'
 import { connectSignIn, useAuthStore } from '../store/useAuthStore'
 import { connectTripData, useTripData } from '../store/useTripData'
 import { connectTrips, useTripsStore } from '../store/useTripsStore'
@@ -137,6 +139,8 @@ const api = (async (url: string, init: RequestInit) => {
     return say({ ...(LISTS['check-ins'][0] as object), doneAt: dinner.createdAt })
   if (list in LISTS && init.body)
     return say({ ticks: {}, ...(LISTS[list][0] as object), ...JSON.parse(init.body as string) })
+  if (url === '/api/ask') return say({ on: true })
+  if (url.endsWith('/ask')) return say({ text: 'Hello.', lookedAt: ['plan'], leftToday: 9 })
   if (url === '/api/join/look')
     return say({
       tripName: 'Spiti',
@@ -166,6 +170,9 @@ let who: 'nobody' | 'demo' | 'server' = 'nobody'
 let off = () => {}
 const opened: string[] = []
 
+/** What the Ask Caravan panel shows, for the visits that look inside it. */
+let talk: { leaves?: 'google'; turns?: Turn[] } | null = null
+
 async function open(path: string) {
   localStorage.clear()
   sessionStorage.clear()
@@ -183,13 +190,24 @@ async function open(path: string) {
   const a = connectSignIn(apiSignIn(call))
   const b = connectTrips(apiTrips(call))
   const c = connectTripData(apiTripData(call))
+  const d = connectAsk(apiAsk(call))
   off = () => {
+    d()
     c()
     b()
     a()
   }
   render(<App />)
   await act(() => new Promise((r) => setTimeout(r, 25)))
+  const inside = talk
+  if (inside)
+    act(() =>
+      useAsk.setState({
+        open: true,
+        leaves: inside.leaves ?? null,
+        talks: { g: inside.turns ?? [], s: inside.turns ?? [] },
+      }),
+    )
 }
 const close = () => {
   act(() => off())
@@ -273,11 +291,13 @@ beforeEach(() => {
   window.print = () => void opened.push('print')
 })
 
-afterEach(close)
+afterEach(() => {
+  talk = null
+  close()
+})
 
 describe('every button does something', () => {
-  it.each(VISITS)('as %s on %s', { timeout: 30_000 }, async (person, path) => {
-    who = person
+  const pressAll = async (path: string) => {
     await open(path)
     expect(document.querySelectorAll('a button, button a')).toHaveLength(0)
 
@@ -296,6 +316,36 @@ describe('every button does something', () => {
       if (state() === before) dead.push(label(button))
     }
     expect(dead).toEqual([])
+  }
+
+  it.each(VISITS)('as %s on %s', { timeout: 30_000 }, async (person, path) => {
+    who = person
+    await pressAll(path)
+  })
+
+  const expense = { ...dinner, desc: 'Dinner', amount: 80000, category: 'food', status: 'paid' }
+  const turns = [
+    { id: '1', question: 'Hello?', problem: 'No answer.' },
+    {
+      id: '2',
+      question: 'I paid 800',
+      answer: {
+        text: 'A draft.',
+        lookedAt: ['bookings'],
+        leftToday: 3,
+        draft: { expense, shares: { m1: 40000, m2: 40000 } },
+      },
+    },
+  ] as Turn[]
+  it.each([
+    ['on the first visit', '/trips/g', {}],
+    ['when Google answers', '/trips/g', { leaves: 'google' }],
+    ['with a draft', '/trips/g', { turns }],
+    ['with a draft on a solo trip', '/trips/s', { turns }],
+  ] as const)('in Ask Caravan %s', { timeout: 30_000 }, async (_, path, inside) => {
+    who = 'server'
+    talk = inside
+    await pressAll(path)
   })
 })
 

@@ -28,7 +28,7 @@ type ApiExpense = Schemas['ExpenseResponse']
 type ApiSettlement = Schemas['SettlementResponse']
 type Saved = { deleted: boolean }
 
-function splitFromApi(split: ApiExpense['split']): Split {
+export function splitFromApi(split: Schemas['CreateExpenseRequest']['split']): Split {
   switch (split.mode) {
     case 'equal':
       return { mode: 'equal', participants: split.participants ?? [] }

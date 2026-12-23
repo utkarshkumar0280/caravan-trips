@@ -12,7 +12,9 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from caravan.api import auth, contract, crew, errors, expenses, joining, live, planning, safety, trips
+from caravan.ai.models import model_for
+from caravan.ai.settings import AiSettings
+from caravan.api import ask, auth, contract, crew, errors, expenses, joining, live, planning, safety, trips
 from caravan.api.demo import DEMO_TRIP_ID, seed_if_missing
 from caravan.api.origin import check_origin
 from caravan.api.settings import Settings
@@ -55,7 +57,7 @@ from caravan.services.settlements import SettlementService
 from caravan.services.trips import TripService
 from caravan.telemetry import WatchRequests, switch_on
 
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 
 
 def create_app(settings: Settings | None = None, mail: Mail | None = None) -> FastAPI:
@@ -91,6 +93,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         app.state.booking_service = BookingService(booking_repo)
         app.state.checklist_service = ChecklistService(ChecklistRepository(db))
         app.state.comment_service = CommentService(CommentRepository(db), booking_repo, expense_repo)
+        app.state.throttles = ThrottleRepository(db)
         app.state.account_service = AccountService(
             account_repo,
             SignInLinkRepository(db),
@@ -135,6 +138,8 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         dependencies=[Depends(check_origin)],  # every route, so a new one cannot forget it
     )
     app.state.settings = settings
+    app.state.ai_settings = ai = AiSettings()
+    app.state.ai_model = model_for(ai)
     app.add_middleware(WatchRequests)
     errors.install(app)
     contract.install(app)
@@ -145,6 +150,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
     app.include_router(safety.router)
     app.include_router(crew.router)
     app.include_router(live.router)
+    app.include_router(ask.router)
     app.include_router(joining.router)
 
     @app.get("/health", tags=["health"])
