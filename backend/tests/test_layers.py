@@ -26,8 +26,10 @@ FORBIDDEN = {
     ),
     "persistence": ("caravan.services", "caravan.ai", "caravan.api", "fastapi", "starlette"),
     "services": ("caravan.ai", "caravan.api", "fastapi", "starlette"),
+    # Outside assistants read through the same functions as our own helper.
+    "mcp": ("caravan.api", "fastapi"),
     # The helper uses the services, with their rules. Nothing under it knows that it exists.
-    "ai": ("caravan.api", "fastapi", "starlette"),
+    "ai": ("caravan.mcp", "caravan.api", "fastapi", "starlette"),
 }
 
 

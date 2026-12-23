@@ -235,7 +235,24 @@ AI_PROVIDER=ollama uv run python -m evals.run
 
 Run it before and after you change a prompt or a model. A lower score does not go in.
 
-## 6. When something is wrong
+## 6. Let Claude Code or Cursor read a trip
+
+You need the app running, an account and a trip with an expense in it.
+
+- [ ] On **Your trips**, press **Assistants**. Write "Claude Code on my laptop" and press **Make a key**.
+- [ ] Press **Copy** under "Claude Code", paste it in a terminal and press Enter. For Cursor, put
+      the other text in `~/.cursor/mcp.json`. If that file already has something in it, add only the
+      `caravan` part.
+- [ ] Start Claude Code and type `/mcp`. `caravan` is in the list, connected.
+- [ ] Ask "Who owes whom on my trip?". The answer is the same as on the Expenses page.
+- [ ] Ask it to add an expense in Caravan. It can't: it has only tools that read.
+- [ ] On **Assistants**, press **Switch off**. Ask again. It gets nothing.
+
+The key is like a password. It is in the text that you copied, so don't put that in a chat or on
+GitHub. What the assistant reads goes to the company that runs it. How it works is in
+[ADR-0014](adr/0014-mcp-server.md).
+
+## 7. When something is wrong
 
 Write down three things: the page's address, what you pressed, and what you saw.
 A screenshot is best. Then send it in the chat.
@@ -248,7 +265,7 @@ A screenshot is best. Then send it in the chat.
 | "Caravan isn't answering just now" | Ollama is not running, or the model is not there. `ollama list` shows what you have |
 | You want to start from zero | `docker compose -f infra/compose/docker-compose.yml down -v`. This deletes the trips saved on your laptop |
 
-## 7. Look inside while it runs
+## 8. Look inside while it runs
 
 Start it with one more file:
 
@@ -267,5 +284,5 @@ It needs almost 4 GB on your disk. How it works is in
 
 ## What does not work yet
 
-Notifications on your phone, and asking the AI about things outside your trip. What comes
-next is in [the build plan](BUILD_PLAN.md).
+Notifications on your phone, asking the AI about things outside your trip, and reading trips
+from the Claude app on the web or the phone (Claude Code and Cursor work). What comes next is in [the build plan](BUILD_PLAN.md).

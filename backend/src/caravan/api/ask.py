@@ -7,7 +7,8 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Request
 from pydantic import Field, StringConstraints
 
-from caravan.ai.assistant import Answer, Books, Desk, NoAnswer, Said, ask
+from caravan.ai.assistant import Answer, NoAnswer, Said, ask
+from caravan.ai.desk import Desk
 from caravan.ai.settings import AiSettings
 from caravan.api.access import Access
 from caravan.api.auth import SignedInAccount
@@ -97,17 +98,8 @@ async def ask_caravan(
     if count > settings.questions_a_day:
         raise AskedEnough
 
-    books = Books(
-        state.trip_service,
-        state.expense_service,
-        state.plan_service,
-        state.booking_service,
-        state.checklist_service,
-        state.comment_service,
-        state.ai_meanings,
-    )
     me = next(m for m in access.trip.members if m.id == member)
-    desk = Desk(books, access, me, body.today)
+    desk = Desk(state.books, access, me, body.today)
     earlier = [Said(t.question, t.answer) for t in body.earlier]
     try:
         async with asyncio.timeout(settings.longest_seconds):

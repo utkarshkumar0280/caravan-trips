@@ -4,10 +4,12 @@ import App from '../App'
 import { createApi, type Schemas } from '../api/client'
 import { momentOf } from '../lib/checkIns'
 import { apiAsk } from '../sync/askServer'
+import { apiAssistants } from '../sync/assistantsServer'
 import { apiSignIn } from '../sync/signInServer'
 import { apiTripData } from '../sync/tripDataServer'
 import { apiTrips } from '../sync/tripsServer'
 import { connectAsk, useAsk } from '../store/useAsk'
+import { connectAssistants } from '../store/useAssistants'
 import { connectSignIn, useAuthStore } from '../store/useAuthStore'
 import { connectLive } from '../store/useLiveTrip'
 import { connectTripData, useTripData } from '../store/useTripData'
@@ -105,6 +107,7 @@ export const world = {
   lookingOutFor: [] as Schemas['LookingOutFor'][],
   /** What a safety contact's link shows. */
   asked: {} as Schemas['SafetyPreview'],
+  assistantKeys: [] as Schemas['KeyResponse'][],
   /** Is there an Ask Caravan, and what will it say? A number is an error. */
   ai: { on: false } as Schemas['AiState'],
   answers: [] as (Schemas['AskResponse'] | Promise<Schemas['AskResponse']> | number)[],
@@ -151,6 +154,22 @@ export const server = (async (url: string, init: RequestInit) => {
       ...(world.removed ? [] : [{ ...group, ...world.group, you: world.you }]),
       { ...solo, ...world.solo },
     ])
+  if (path === '/api/assistant-keys') {
+    if (init.method === 'GET') return say(world.assistantKeys)
+    if (world.assistantKeys.length >= 5) return say({ detail: 'You have 5 keys already.' }, 409)
+    const key = {
+      id: `k${world.assistantKeys.length}`,
+      name: body.name,
+      createdAt: saved.createdAt,
+      expiresAt: '2027-09-01T00:00:00Z',
+    }
+    world.assistantKeys.push(key)
+    return say({ key, secret: 'caravan_only-once' }, 201)
+  }
+  if (path.startsWith('/api/assistant-keys/')) {
+    world.assistantKeys = world.assistantKeys.filter((k) => !path.endsWith(k.id))
+    return say(null, 204)
+  }
   if (path === '/api/ask') return say(world.ai)
   if (path.endsWith('/ask')) {
     world.questions.push(body)
@@ -223,6 +242,7 @@ function connect(to: typeof fetch) {
     connectTripData(apiTripData(api)),
     connectLive('', FakeLine.open),
     connectAsk(apiAsk(api)),
+    connectAssistants(apiAssistants(api)),
   ]
   disconnect = () => offs.reverse().forEach((off) => off())
 }
@@ -244,6 +264,7 @@ export function freshServer(shelf: Partial<Shelf> = {}) {
   FakeLine.all = []
   world.lookingOutFor = []
   world.ai = { on: false }
+  world.assistantKeys = []
   world.answers = []
   world.questions = []
   world.shelf = {

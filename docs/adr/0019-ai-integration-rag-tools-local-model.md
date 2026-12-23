@@ -3,7 +3,8 @@
 - Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 4). Built: tools, the
   model switch, drafts, the panel, the evaluations, and search in comments and notes. For Utkarsh and the friends working on Caravan Trips to build from.
 - Code: `backend/src/caravan/ai/`, `backend/src/caravan/api/ask.py`, `backend/evals/`, and
-  `frontend/apps/web/src/components/ask/`. Still to come: `caravan/mcp/`.
+  `frontend/apps/web/src/components/ask/`. The door for outside
+  assistants is `backend/src/caravan/mcp/`, in [ADR-0014](0014-mcp-server.md).
 - **Changed while building, for Utkarsh to accept with that PR** (the reasons are in
   [the build guide, section 0.2](../AI_BUILD_GUIDE.md)): a draft is not stored on the
   server and needs no confirm endpoint; plans, bookings and checklists are read with tools,

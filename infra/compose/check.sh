@@ -49,4 +49,15 @@ send -o /dev/null -H "Idempotency-Key: check-$RANDOM-$RANDOM" \
 has "$(send "$WEB/api/trips")" '"Check trip"' || fail "the trip was not saved"
 ok "a trip is saved and comes back"
 
+MADE=$(send -d '{"name":"Check"}' "$WEB/api/assistant-keys") || fail "making a key for an assistant"
+KEY=$(printf '%s' "$MADE" | sed -n 's/.*"secret":"\([^"]*\)".*/\1/p')
+KEY_ID=$(printf '%s' "$MADE" | sed -n 's/.*"key":{"id":"\([^"]*\)".*/\1/p')
+# Without the cookie, as an assistant has none.
+has "$(curl -fsS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' -H 'MCP-Protocol-Version: 2025-06-18' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_trips","arguments":{}}}' \
+  "$WEB/api/mcp")" 'Check trip' || fail "an assistant with a key can't read the trip"
+send -o /dev/null -X DELETE "$WEB/api/assistant-keys/$KEY_ID" || fail "switching the key off"
+ok "an assistant with a key can read the trip"
+
 echo "Everything is up and connected."

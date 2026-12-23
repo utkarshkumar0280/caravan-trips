@@ -41,7 +41,7 @@ anyone's money.
 | 0011 | Live updates | Built | 9 |
 | 0012 | No cache until we measure a need | Nothing to build | - |
 | 0013 | AI layer | Replaced by 0019 | 12 |
-| 0014 | MCP server | Not built | 13 |
+| 0014 | MCP server | Built, for reading | 13 |
 | 0015 | Monitoring | Built | 10 |
 | 0016 | Same split engine in two languages | Already built, with shared test cases | - |
 | 0017 | One trip can never see another | Built | - |
@@ -87,7 +87,7 @@ changed. Each line is one or more pull requests.
 | 5, built | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
 | 6, built | 10. Monitoring | One request followed through the whole app | Traces, metrics, logs without private data | Nothing |
 | 7, built | 12. AI | "Who still owes Vikas?" answered, and an expense made from a sentence | Tools, structured output, evaluation, then RAG | Whether Google may answer online. On your laptop, nothing |
-| 8 | 13. MCP server | Claude or Cursor can read your trip | The Model Context Protocol, scoped access | Nothing |
+| 8, built | 13. MCP server | Claude or Cursor can read your trip | The Model Context Protocol, scoped access | Nothing |
 
 **Is one day enough?** The building can go on without a stop. What sets the pace
 is yours: opening the accounts, and reading and merging each PR. If a day runs
@@ -235,6 +235,8 @@ Two pull requests:
 ### Step 13. MCP server (ADR-0014)
 - **Builds:** Claude or Cursor can read a trip and propose changes.
 - **Waits on:** step 12. It stays last, as the ADR review suggested.
+- **Built:** the reading half, with a key that you make on the **Assistants** page and can switch
+  off. Changes are left out on purpose, and [ADR-0014](adr/0014-mcp-server.md) says why.
 
 ## Questions you answered on 23 Dec
 

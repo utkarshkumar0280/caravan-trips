@@ -8,10 +8,12 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import App from '../App'
 import { createApi, type Schemas } from '../api/client'
 import { apiAsk } from '../sync/askServer'
+import { apiAssistants } from '../sync/assistantsServer'
 import { apiSignIn } from '../sync/signInServer'
 import { apiTripData } from '../sync/tripDataServer'
 import { apiTrips } from '../sync/tripsServer'
 import { connectAsk, useAsk, type Turn } from '../store/useAsk'
+import { connectAssistants } from '../store/useAssistants'
 import { connectSignIn, useAuthStore } from '../store/useAuthStore'
 import { connectTripData, useTripData } from '../store/useTripData'
 import { connectTrips, useTripsStore } from '../store/useTripsStore'
@@ -139,6 +141,16 @@ const api = (async (url: string, init: RequestInit) => {
     return say({ ...(LISTS['check-ins'][0] as object), doneAt: dinner.createdAt })
   if (list in LISTS && init.body)
     return say({ ticks: {}, ...(LISTS[list][0] as object), ...JSON.parse(init.body as string) })
+  if (url.startsWith('/api/assistant-keys')) {
+    const key = {
+      id: 'k',
+      name: 'Claude',
+      createdAt: saved.createdAt,
+      expiresAt: '2099-01-01T00:00:00Z',
+    }
+    if (init.method === 'DELETE') return new Response(null, { status: 204 })
+    return init.method === 'GET' ? say([key]) : say({ key, secret: 'caravan_x' }, 201)
+  }
   if (url === '/api/ask') return say({ on: true })
   if (url.endsWith('/ask')) return say({ text: 'Hello.', lookedAt: ['plan'], leftToday: 9 })
   if (url === '/api/join/look')
@@ -191,7 +203,9 @@ async function open(path: string) {
   const b = connectTrips(apiTrips(call))
   const c = connectTripData(apiTripData(call))
   const d = connectAsk(apiAsk(call))
+  const e = connectAssistants(apiAssistants(call))
   off = () => {
+    e()
     d()
     c()
     b()
@@ -241,6 +255,7 @@ const MINE = [
   '/trips/g/safety',
   '/trips',
   '/trips/new',
+  '/assistants',
   '/trips/g',
   '/trips/g/money-agreement',
   '/trips/n',

@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button'
 import { ButtonLink } from '../components/ui/ButtonLink'
 import { Badge, Card, EmptyState } from '../components/ui/Card'
 import { formatShortDate } from '../lib/dates'
+import { useAssistants } from '../store/useAssistants'
 import { useAuthStore } from '../store/useAuthStore'
 import {
   peopleIn,
@@ -26,6 +27,7 @@ export function MyTrips() {
   const trips = useTrips()
   const status = useTripsStore((s) => s.status)
   const [params] = useSearchParams()
+  const assistants = useAssistants((s) => s.possible)
   const justMade = params.get('new')
 
   return (
@@ -38,7 +40,10 @@ export function MyTrips() {
               Signed in as {account?.email}
             </p>
           </div>
-          <Button onClick={signOut}>Sign out</Button>
+          <div className="flex flex-wrap gap-2">
+            {assistants ? <ButtonLink to={routes.assistants}>Assistants</ButtonLink> : null}
+            <Button onClick={signOut}>Sign out</Button>
+          </div>
         </div>
 
         {justMade ? (

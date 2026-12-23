@@ -11,14 +11,32 @@ from contextlib import asynccontextmanager, suppress
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
+from mcp.server.transport_security import TransportSecuritySettings
+from starlette.routing import Route
 
+from caravan.ai.desk import Books
 from caravan.ai.models import model_for, search_model_for
 from caravan.ai.search import Meanings
 from caravan.ai.settings import AiSettings
-from caravan.api import ask, auth, contract, crew, errors, expenses, joining, live, planning, safety, trips
+from caravan.api import (
+    ask,
+    assistant_keys,
+    auth,
+    contract,
+    crew,
+    errors,
+    expenses,
+    joining,
+    live,
+    planning,
+    safety,
+    trips,
+)
 from caravan.api.demo import DEMO_TRIP_ID, seed_if_missing
+from caravan.api.mcp import PATH, AssistantDoor
 from caravan.api.origin import check_origin
 from caravan.api.settings import Settings
+from caravan.mcp.server import Library, make_server
 from caravan.persistence.accounts import (
     AccountRepository,
     SessionRepository,
@@ -29,6 +47,7 @@ from caravan.persistence.accounts import (
 from caravan.persistence.changes import ChangeFeed
 from caravan.persistence.check_ins import CheckInRepository, ensure_check_in_indexes
 from caravan.persistence.jobs import JobRepository, ensure_job_indexes
+from caravan.persistence.keys import AssistantKeyRepository, ensure_key_indexes
 from caravan.persistence.meanings import MeaningRepository, ensure_meaning_indexes
 from caravan.persistence.migrations import migrate
 from caravan.persistence.mongo import (
@@ -48,6 +67,7 @@ from caravan.persistence.mongo import (
 from caravan.persistence.validators import ensure_validators
 from caravan.services.access import TripDoor
 from caravan.services.accounts import AccountService
+from caravan.services.assistant_keys import AssistantKeyService
 from caravan.services.clockwork import Clockwork
 from caravan.services.expenses import ExpenseService
 from caravan.services.joining import JoinService
@@ -59,13 +79,23 @@ from caravan.services.settlements import SettlementService
 from caravan.services.trips import TripService
 from caravan.telemetry import WatchRequests, switch_on
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 
 
 def create_app(settings: Settings | None = None, mail: Mail | None = None) -> FastAPI:
     """``mail`` lets a test read the emails instead of sending them."""
     settings = settings or Settings()
     switch_on(collector=settings.otel_exporter_otlp_endpoint, as_json=settings.is_https, version=VERSION)
+
+    mcp_server = make_server(lambda: Library(app.state.trip_door, app.state.books))
+    mcp_server.streamable_http_app(
+        # Nothing to remember between two calls, so any copy of the API can answer the next one.
+        stateless_http=True,
+        json_response=True,
+        # Our own door checks who comes in (AssistantDoor). Behind a proxy the host has another name.
+        transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+    )
+    assistants = mcp_server.session_manager
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -82,6 +112,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         await ensure_check_in_indexes(db)
         await ensure_job_indexes(db)
         await ensure_meaning_indexes(db)
+        await ensure_key_indexes(db)
         await seed_if_missing(trip_repo, settings.caravan_demo_enabled)
         app.state.db = db
         app.state.trip_service = TripService(trip_repo, expense_repo, settlement_repo)
@@ -99,6 +130,18 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         app.state.throttles = ThrottleRepository(db)
         search_model = search_model_for(ai)
         app.state.ai_meanings = Meanings(search_model, MeaningRepository(db)) if search_model else None
+        app.state.books = Books(
+            app.state.trip_service,
+            app.state.expense_service,
+            app.state.plan_service,
+            app.state.booking_service,
+            app.state.checklist_service,
+            app.state.comment_service,
+            app.state.ai_meanings,
+        )
+        app.state.assistant_keys = AssistantKeyService(
+            AssistantKeyRepository(db), account_repo, app.state.throttles
+        )
         app.state.account_service = AccountService(
             account_repo,
             SignInLinkRepository(db),
@@ -126,7 +169,8 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         if settings.caravan_clock_seconds > 0:
             ticking = app.state.clockwork.run_forever(settings.caravan_clock_seconds)
             background.append(asyncio.create_task(ticking))
-        yield
+        async with assistants.run():
+            yield
         for task in background:
             task.cancel()
             with suppress(asyncio.CancelledError):
@@ -156,6 +200,8 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
     app.include_router(crew.router)
     app.include_router(live.router)
     app.include_router(ask.router)
+    app.include_router(assistant_keys.router)
+    app.router.routes.append(Route(PATH, AssistantDoor(assistants)))
     app.include_router(joining.router)
 
     @app.get("/health", tags=["health"])

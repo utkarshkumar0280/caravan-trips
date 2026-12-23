@@ -21,6 +21,7 @@ from caravan.api.ask import AskedEnough
 from caravan.api.origin import WrongOrigin
 from caravan.domain.errors import DomainError
 from caravan.services.accounts import LinkExpired, LinkNotValid, MailNotSetUp, TooManyLinks
+from caravan.services.assistant_keys import TooManyKeys
 from caravan.services.errors import (
     AgreementChanged,
     IdempotencyKeyReused,
@@ -76,6 +77,10 @@ def install(app: FastAPI) -> None:
         # Only what kind of error it was. Its text can repeat the question.
         log.warning("Nobody answered a question: %s", type(e.__cause__).__name__)
         return problem(request, 503, "Caravan is not answering", "Caravan isn't answering just now.")
+
+    @app.exception_handler(TooManyKeys)
+    async def too_many_keys(request: Request, e: TooManyKeys) -> JSONResponse:
+        return problem(request, 409, "Too many keys", str(e))
 
     @app.exception_handler(AskedEnough)
     async def asked_enough(request: Request, e: AskedEnough) -> JSONResponse:

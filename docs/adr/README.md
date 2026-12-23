@@ -17,6 +17,7 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0009](0009-free-hosting.md) | Where it runs for free: Cloudflare, Render, Atlas and Brevo | Accepted, built, not deployed yet |
 | [0010](0010-jobs-and-check-in-alerts.md) | A clock and a list of emails in MongoDB send the check-in alerts | Proposed, built |
 | [0011](0011-live-updates.md) | Live updates: the server rings a bell, and the app looks again | Proposed, built |
+| [0014](0014-mcp-server.md) | Your own assistant can read your trips, with a key you can take back | Proposed, built |
 | [0015](0015-monitoring.md) | One number follows a request everywhere, and nothing private is written down | Proposed, built |
 | [0017](0017-one-trip-never-sees-another.md) | One trip can never see another | Accepted, built |
 | [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Accepted, built |

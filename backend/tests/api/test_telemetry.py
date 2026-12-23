@@ -152,7 +152,7 @@ def test_nothing_private_is_ever_written_down(
     printed: Printed,
     app: FastAPI,
 ) -> None:
-    """A whole trip: signing in, a friend who joins, money, a booking, an alarm, and the AI."""
+    """A whole trip: signing in, a friend who joins, money, a booking, an alarm, the AI, and a key."""
     ankit = sign_in("Ankit")
     link = re.search(r"token=(\S+)", inbox.emails[-1][2])
     assert link is not None
@@ -163,6 +163,7 @@ def test_nothing_private_is_ever_written_down(
     solo.due(20)
     solo.tick()
     _ask_caravan(app, solo)
+    key = _let_an_assistant_read(solo)
     ankit.ask("GET", "/api/trips?ankit@example.com=PNR8X7QZ")
     ankit.ask("GET", "/api/ankit@example.com/PNR8X7QZ")
 
@@ -171,9 +172,10 @@ def test_nothing_private_is_ever_written_down(
     assert "send an email" in seen
     assert "ask the model" in seen
     assert "tool list_expenses" in seen
+    assert "tool list_bookings" in seen
     private = [
         *("utkarsh", "ankit", "mum", "example.com", "kaza", "secret dinner", "pnr8x7qz", "987654", "zebra"),
-        *(link.group(1), joining, *solo.codes.values()),
+        *(link.group(1), joining, key, *solo.codes.values()),
         ankit._cookie.split("=", 1)[1],
     ]
     for one in private:
@@ -194,6 +196,31 @@ def _ask_caravan(app: FastAPI, solo: Traveller) -> None:
         assert solo.utkarsh.ask("POST", f"{solo.url}/ask", json=question).status_code == 200
     app.state.ai_model = FunctionModel(down, model_name="down")
     assert solo.utkarsh.ask("POST", f"{solo.url}/ask", json=question).status_code == 503
+
+
+def _let_an_assistant_read(solo: Traveller) -> str:
+    """A trip that is there, a trip that is not, and words where the library expects none."""
+    made = solo.utkarsh.ask("POST", "/api/assistant-keys", json={"name": "Zebra's laptop"})
+    secret: str = made.json()["secret"]
+    headers = {
+        "Authorization": f"Bearer {secret}",
+        "Accept": "application/json, text/event-stream",
+        "MCP-Protocol-Version": "2025-06-18",
+    }
+    trip = solo.url.rsplit("/", 1)[1]
+    answers = []
+    for tool, arguments in (
+        ("list_bookings", {"trip": trip}),
+        ("search_notes", {"trip": trip, "looking_for": "zebra"}),
+        ("list_plans", {"trip": "zebra"}),
+        ("list_plans", {"trip": ["zebra"]}),
+        ("zebra", {}),
+    ):
+        call = {"name": tool, "arguments": arguments}
+        body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": call}
+        answers.append(solo.utkarsh.ask("POST", "/api/mcp", json=body, headers=headers).text)
+    assert "PNR8X7QZ" in answers[0]
+    return secret
 
 
 def _spend_and_book(person: Person, url: str, you: str) -> None:

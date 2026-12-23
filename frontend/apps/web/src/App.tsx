@@ -37,6 +37,7 @@ import { routePath, routes, soloPages } from './routes'
 import { Overview } from './pages/Overview'
 import { Checklists } from './pages/Checklists'
 import { Crew } from './pages/Crew'
+import { Assistants } from './pages/Assistants'
 import { Bookings } from './pages/Bookings'
 import { NotFound } from './pages/NotFound'
 
@@ -93,6 +94,7 @@ export default function App() {
         <Route element={<RequireAccount />}>
           <Route path={routePath(routes.trips)} element={<MyTrips />} />
           <Route path={routePath(routes.newTrip)} element={<CreateTrip />} />
+          <Route path={routePath(routes.assistants)} element={<Assistants />} />
           <Route path={routePath(routes.trip(':tripId'))} element={<TripPage />} />
           <Route path={routePath(routes.agreement(':tripId'))} element={<TripAgreementPage />} />
           <Route

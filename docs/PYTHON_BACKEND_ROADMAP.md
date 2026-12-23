@@ -24,7 +24,7 @@ backend/src/caravan/
   api/           FastAPI: HTTP, validation, errors, auth
   worker/        background jobs: imports, reminders, agent runs   (phase 4)
   ai/            model client, prompts, tools, retrieval, evals    (phase 5)
-  mcp/           MCP server over the same services                 (phase 6)
+  mcp/           MCP server over the same services                 (built, ADR-0014)
 ```
 
 Arrows only point down the list's dependency order: `api`, `worker`, `ai` and
