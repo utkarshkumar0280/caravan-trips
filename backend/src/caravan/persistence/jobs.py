@@ -15,6 +15,7 @@ from pymongo import ASCENDING, ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from caravan.persistence.mongo import JOBS, Database
+from caravan.telemetry import where_we_are
 
 KEPT_FOR = dt.timedelta(days=7)
 """A finished job stays this long, so that "who was told?" has an answer. Then MongoDB deletes it."""
@@ -34,6 +35,8 @@ class EmailJob:
     give_up_at: dt.datetime
     """A reminder for a check-in is worth nothing an hour later. An alarm still is."""
     attempts: int = 0
+    trace: str | None = None
+    """The trace that wrote it down, so that sending it shows up there too."""
 
     @staticmethod
     def from_bson(doc: Mapping[str, Any]) -> "EmailJob":
@@ -46,6 +49,7 @@ class EmailJob:
             run_at=doc["runAt"],
             give_up_at=doc["giveUpAt"],
             attempts=int(doc["attempts"]),
+            trace=doc.get("trace"),
         )
 
 
@@ -73,6 +77,7 @@ class JobRepository:
             "runAt": job.run_at,
             "giveUpAt": job.give_up_at,
             "attempts": 0,
+            **({"trace": here} if (here := where_we_are()) else {}),
         }
         with suppress(DuplicateKeyError):  # another copy of the API wrote it down at the same instant
             await self._jobs.update_one({"_id": job.id}, {"$setOnInsert": doc}, upsert=True)

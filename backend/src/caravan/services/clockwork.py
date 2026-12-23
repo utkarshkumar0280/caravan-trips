@@ -16,6 +16,8 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from opentelemetry.trace import Span
+
 from caravan.domain.check_ins import STEPS, turn
 from caravan.persistence.accounts import AccountRepository
 from caravan.persistence.check_ins import CheckInDocument, CheckInRepository
@@ -26,6 +28,7 @@ from caravan.services.items import now_millis
 from caravan.services.mail import Mail
 from caravan.services.safety import WORTH_SENDING, call_off
 from caravan.services.safety_emails import plan_of_the_day, remind, tell
+from caravan.telemetry import emails, failed, step
 
 log = logging.getLogger(__name__)
 
@@ -85,14 +88,16 @@ class Clockwork:
             if check_in is None:
                 break
             try:
-                await self._look_at(check_in)
+                with step("look at a check-in", check_in=check_in.id):
+                    await self._look_at(check_in)
             except Exception:
                 log.exception("Check-in %s could not be handled. It comes up again in a minute.", check_in.id)
         for _ in range(AT_ONCE):
             job = await self._jobs.take(self._clock(), LEASE)
             if job is None:
                 break
-            await self._send(job)
+            with step("send an email", job.trace, job=_nameless(job), attempt=job.attempts) as span:
+                await self._send(job, span)
 
     async def _look_at(self, check_in: CheckInDocument) -> None:
         now = self._clock()
@@ -172,11 +177,12 @@ class Clockwork:
                 EmailJob(job_id, check_in.id, reader.email, subject, body, now, now + WORTH_SENDING)
             )
 
-    async def _send(self, job: EmailJob) -> None:
+    async def _send(self, job: EmailJob, span: Span) -> None:
         now = self._clock()
         if now > job.give_up_at:
             log.error("Gave up on email %s after %s tries", _nameless(job), job.attempts - 1)
             await self._jobs.end(job.id, "given-up", now)
+            emails.add(1, {"result": "given up"})
             return
         try:
             if self._mail is None:
@@ -186,8 +192,11 @@ class Clockwork:
             wait = min(dt.timedelta(seconds=5 * 2**job.attempts), LONGEST_WAIT)
             log.warning("Email %s did not go out (%s). Next try in %s.", _nameless(job), e, wait)
             await self._jobs.try_again(job.id, now + wait)
+            failed(span, e)
+            emails.add(1, {"result": "try again"})
             return
         await self._jobs.end(job.id, "sent", self._clock())
+        emails.add(1, {"result": "sent"})
 
 
 def _nameless(job: EmailJob) -> str:

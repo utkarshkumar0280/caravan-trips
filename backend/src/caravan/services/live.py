@@ -15,6 +15,7 @@ from contextlib import contextmanager
 from caravan.persistence.changes import Change, ChangeFeed
 from caravan.services.access import TripAccess
 from caravan.services.errors import NotSignedIn, TooManyScreens
+from caravan.telemetry import open_lines
 
 log = logging.getLogger(__name__)
 
@@ -59,10 +60,12 @@ class LiveUpdates:
             raise TooManyScreens
         listener = Listener(access.member_id)
         here.add(listener)
+        open_lines.add(1)
         try:
             yield listener
         finally:
             here.discard(listener)
+            open_lines.add(-1)
             if not here:
                 self._listeners.pop(access.trip.id, None)
 

@@ -53,11 +53,15 @@ from caravan.services.planning import BookingService, ChecklistService, CommentS
 from caravan.services.safety import CheckInService, ContactService
 from caravan.services.settlements import SettlementService
 from caravan.services.trips import TripService
+from caravan.telemetry import WatchRequests, switch_on
+
+VERSION = "0.9.0"
 
 
 def create_app(settings: Settings | None = None, mail: Mail | None = None) -> FastAPI:
     """``mail`` lets a test read the emails instead of sending them."""
     settings = settings or Settings()
+    switch_on(collector=settings.otel_exporter_otlp_endpoint, as_json=settings.is_https, version=VERSION)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -123,11 +127,15 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
 
     app = FastAPI(
         title="Caravan Trips API",
-        version="0.8.0",
+        version=VERSION,
         lifespan=lifespan,
+        # FastAPI's own tracing writes down whole addresses, with whatever someone typed in
+        # them, and the words of exceptions. Ours writes down less (``caravan.telemetry``).
+        telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False},
         dependencies=[Depends(check_origin)],  # every route, so a new one cannot forget it
     )
     app.state.settings = settings
+    app.add_middleware(WatchRequests)
     errors.install(app)
     contract.install(app)
     app.include_router(auth.router)

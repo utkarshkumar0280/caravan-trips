@@ -21,6 +21,7 @@ from caravan.persistence.plan_documents import (
     CommentDocument,
     PlanDocument,
 )
+from caravan.telemetry import WatchMongo
 
 type Database = AsyncDatabase[dict[str, Any]]
 
@@ -40,7 +41,7 @@ IN_A_TRIP = (EXPENSES, SETTLEMENTS, PLANS, BOOKINGS, CHECKLIST, COMMENTS, CHECK_
 
 def connect(uri: str) -> AsyncMongoClient[dict[str, Any]]:
     # tz_aware: dates come back with their time zone (UTC), never as naive datetimes.
-    return AsyncMongoClient(uri, tz_aware=True)
+    return AsyncMongoClient(uri, tz_aware=True, event_listeners=[WatchMongo()])
 
 
 def database_of(client: AsyncMongoClient[dict[str, Any]]) -> Database:

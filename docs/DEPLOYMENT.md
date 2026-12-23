@@ -116,6 +116,7 @@ tests on GitHub pass.
 
 | You see | What it means |
 | --- | --- |
+| "Something went wrong on our side. The code is …" | Open Render's **Logs** and search for that code. The line next to it says what broke |
 | "The server is waking up" | It was asleep. Wait about a minute. If you see it often, the timer in Cloudflare is not running |
 | Render says the free hours are used up | The timer keeps one free server awake all month, about 744 of 750 hours. A second free service on the same account does not fit |
 | "API_ORIGIN is missing in Cloudflare" | Step 5.3 is not done |

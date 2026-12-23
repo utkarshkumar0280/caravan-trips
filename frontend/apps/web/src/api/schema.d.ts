@@ -1692,6 +1692,8 @@ export interface components {
             retryAfterSeconds?: number;
             status: number;
             title: string;
+            /** @description Only on 500: the code to look for in our log */
+            traceId?: string;
             type: string;
         };
         /** ReactionRequest */

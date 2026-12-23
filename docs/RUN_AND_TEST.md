@@ -185,9 +185,27 @@ A screenshot is best. Then send it in the chat.
 
 | You see | Try |
 | --- | --- |
+| "Something went wrong on our side. The code is 4bf92f35." | Look for that code: `docker compose -f infra/compose/docker-compose.yml logs api \| grep 4bf92f35` |
 | `port is already allocated` | Something else uses that port. Stop it, or stop an older Caravan with `docker compose -f infra/compose/docker-compose.yml down` |
 | The app opens but sign-in fails | `docker compose -f infra/compose/docker-compose.yml logs api` |
 | You want to start from zero | `docker compose -f infra/compose/docker-compose.yml down -v`. This deletes the trips saved on your laptop |
+
+## 6. Look inside while it runs
+
+Start it with one more file:
+
+```bash
+docker compose -f infra/compose/docker-compose.yml -f infra/compose/watch.yml up --build
+```
+
+- [ ] Open http://localhost:3001, then **Dashboards**, **Caravan Trips**.
+- [ ] Click around in the app for a minute. The lines move.
+- [ ] In the log at the bottom, open a line and copy its `trace_id`. Go to **Explore**, pick
+      **Tempo**, and paste it. You see every step of that click, and how long each one took.
+- [ ] Look for your own name or email anywhere in there. You should not find it.
+
+It needs almost 4 GB on your disk. How it works is in
+[ADR-0015](adr/0015-monitoring.md).
 
 ## What does not work yet
 

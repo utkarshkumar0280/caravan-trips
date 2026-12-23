@@ -1,0 +1,19 @@
+# Look inside the app while it runs (ADR-0015). Add it to the normal file:
+#
+#   docker compose -f infra/compose/docker-compose.yml -f infra/compose/watch.yml up --build
+#
+# Then open http://localhost:3001. It is a big box: almost 4 GB on your disk.
+services:
+  watch:
+    # Grafana, and behind it one store each for traces, numbers and logs. All in one box,
+    # for learning. Everything in it is gone when it stops.
+    image: grafana/otel-lgtm:0.44.0
+    ports:
+      - "3001:3000"
+    volumes:
+      - ../grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/caravan.yaml:ro
+      - ../grafana/caravan.json:/otel-lgtm/caravan.json:ro
+
+  api:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://watch:4318

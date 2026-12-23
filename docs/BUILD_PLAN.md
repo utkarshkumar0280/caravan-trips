@@ -42,7 +42,7 @@ anyone's money.
 | 0012 | No cache until we measure a need | Nothing to build | - |
 | 0013 | AI layer | Replaced by 0019 | 12 |
 | 0014 | MCP server | Not built | 13 |
-| 0015 | Monitoring | Not built | 10 |
+| 0015 | Monitoring | Built | 10 |
 | 0016 | Same split engine in two languages | Already built, with shared test cases | - |
 | 0017 | One trip can never see another | Built | - |
 | 0018 | Python and FastAPI | Built | - |
@@ -85,7 +85,7 @@ changed. Each line is one or more pull requests.
 | 3, built | 7. Days, bookings, checklists, comments | A whole trip that is yours, not the demo | Data modelling: when to embed, when to keep apart | A look at the choices in the PR |
 | 4, built | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
 | 5, built | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
-| 6 | 10. Monitoring | One request followed through the whole app | Traces, metrics, logs without private data | Nothing |
+| 6, built | 10. Monitoring | One request followed through the whole app | Traces, metrics, logs without private data | Nothing |
 | 7 | 12. AI | "Who still owes Vikas?" answered, and an expense made from a sentence | Tools, structured output, evaluation, then RAG | A free Gemini key for the hosted app |
 | 8 | 13. MCP server | Claude or Cursor can read your trip | The Model Context Protocol, scoped access | Nothing |
 
@@ -198,7 +198,7 @@ Two pull requests:
 ### Step 10. Monitoring (ADR-0015)
 - **Builds:** follow one request through the whole app; logs that never hold
   emails, links or booking codes, with a test that proves it.
-- **Waits on:** step 4.
+- **Waits on:** step 4. Built.
 
 ### Step 11. Online for free (ADR-0009). Built, not deployed yet
 - **Builds:** the web app on Cloudflare Workers, a small Worker that passes

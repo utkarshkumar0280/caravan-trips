@@ -124,6 +124,17 @@ def install(app: FastAPI) -> None:
         errors = [{"field": _where(tuple(err["loc"])), "message": err["msg"]} for err in e.errors()]
         return problem(request, 400, "Bad Request", "Invalid request content.", errors=errors)
 
+    @app.exception_handler(Exception)
+    async def our_fault(request: Request, e: Exception) -> JSONResponse:
+        # The code is all we tell. What broke is in the log, next to the same code.
+        return problem(
+            request,
+            500,
+            "Something broke",
+            "Something went wrong on our side.",
+            traceId=request.state.trace_id,
+        )
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, e: StarletteHTTPException) -> JSONResponse:
         titles = {404: "Not Found", 405: "Method Not Allowed"}

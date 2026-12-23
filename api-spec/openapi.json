@@ -2446,6 +2446,10 @@
           "title": {
             "type": "string"
           },
+          "traceId": {
+            "description": "Only on 500: the code to look for in our log",
+            "type": "string"
+          },
           "type": {
             "type": "string"
           }
@@ -2979,7 +2983,7 @@
   },
   "info": {
     "title": "Caravan Trips API",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
   "openapi": "3.1.0",
   "paths": {

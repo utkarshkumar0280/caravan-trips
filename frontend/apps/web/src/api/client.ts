@@ -19,7 +19,9 @@ export class ApiProblem extends Error {
   readonly current: unknown
 
   constructor(status: number, problem: Partial<Schemas['Problem']>) {
-    super(problem.detail ?? 'Something went wrong. Please try again.')
+    // With this code, what broke can be found in the server's log (ADR-0015).
+    const code = problem.traceId ? ` The code is ${problem.traceId.slice(0, 8)}.` : ''
+    super((problem.detail ?? 'Something went wrong. Please try again.') + code)
     this.name = 'ApiProblem'
     this.status = status
     this.title = problem.title ?? 'Error'
@@ -52,6 +54,18 @@ function fill(path: string, params: Record<string, string> = {}): string {
   })
 }
 
+/**
+ * A number for this one request, in the form every tracing tool knows. The server, MongoDB
+ * and any email it causes write it down too, so all of it can be found together.
+ */
+function newTrace(): string {
+  const hex = (bytes: number) =>
+    Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (b) =>
+      b.toString(16).padStart(2, '0'),
+    ).join('')
+  return `00-${hex(16)}-${hex(8)}-01`
+}
+
 /** A free server that slept needs about a minute to wake up. After this it is a dead line. */
 const TOO_LONG_MS = 90_000
 
@@ -61,7 +75,7 @@ export function createApi(
   fetchImpl: typeof fetch = (...args) => fetch(...args),
 ): CallApi {
   return async <Answer>(method: string, path: Path, body?: unknown, options: CallOptions = {}) => {
-    const headers: Record<string, string> = {}
+    const headers: Record<string, string> = { traceparent: newTrace() }
     if (body !== undefined) headers['Content-Type'] = 'application/json'
     const search = options.query ? `?${new URLSearchParams(options.query)}` : ''
     if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
