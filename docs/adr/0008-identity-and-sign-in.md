@@ -1,7 +1,6 @@
 # ADR-0008: Who are you? Our own emailed links, not a login server
 
-- Status: Proposed on Dec 23 2026. It becomes Accepted when Utkarsh merges the
-  PR that adds it.
+- Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 17).
 - Replaces: the Keycloak recommendation in the founding architecture and in
   the ADR review of Dec 15.
 - How sign-in works, step by step: [ADR-0022](0022-sign-in-with-a-single-use-emailed-link.md).

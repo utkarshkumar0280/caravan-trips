@@ -1,0 +1,27 @@
+"""What can go wrong in a service. The API turns each one into an HTTP answer."""
+
+
+class TripNotFound(Exception):
+    def __init__(self, trip_id: str) -> None:
+        super().__init__(f"There is no trip with id {trip_id}")
+
+
+class IdempotencyKeyReused(Exception):
+    def __init__(self) -> None:
+        super().__init__(
+            "This Idempotency-Key was already used for a different request. Send a new key for a new request."
+        )
+
+
+class NotSignedIn(Exception):
+    def __init__(self) -> None:
+        super().__init__("Please sign in first.")
+
+
+class NotAllowed(Exception):
+    """The person is in the trip, but this needs an admin (ADR-0020)."""
+
+
+class TripIsBusy(Exception):
+    def __init__(self) -> None:
+        super().__init__("Several people are changing this crew at once. Please try again.")

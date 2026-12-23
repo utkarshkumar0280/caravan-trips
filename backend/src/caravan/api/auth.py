@@ -10,15 +10,11 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field, StringConstraints
 
 from caravan.api.origin import client_address
-from caravan.api.schemas import Wire
 from caravan.domain.auth import LINK_LIFETIME, MAX_EMAIL, MAX_NAME, RESEND_WAIT, SESSION_LIFETIME, TripKind
 from caravan.persistence.accounts import Account
 from caravan.services.accounts import AccountService
-
-
-class NotSignedIn(Exception):
-    def __init__(self) -> None:
-        super().__init__("Please sign in first.")
+from caravan.services.errors import NotSignedIn
+from caravan.services.schemas import Wire
 
 
 class SendLinkRequest(Wire):
@@ -87,6 +83,8 @@ async def signed_in(account: Annotated[Account | None, Depends(current_account)]
     return account
 
 
+SignedInAccount = Annotated[Account, Depends(signed_in)]
+
 router = APIRouter(prefix="/api/auth", tags=["sign-in"])
 
 
@@ -108,9 +106,7 @@ async def use_link(body: UseLinkRequest, request: Request, response: Response) -
 
 
 @router.get("/me", responses={401: {"description": "Nobody is signed in"}})
-async def me(
-    account: Annotated[Account, Depends(signed_in)], request: Request, response: Response
-) -> AccountResponse:
+async def me(account: SignedInAccount, request: Request, response: Response) -> AccountResponse:
     """Who am I? The web app asks this when it opens, which also restarts the 30 days."""
     secret = _session_secret(request)
     if secret:

@@ -32,7 +32,7 @@ anyone's money.
 | 0004 | Java and Spring Boot | Replaced by 0018 | - |
 | 0005 | React web app | Built | - |
 | 0006 | API contract | Not built | 5 |
-| 0007 | MongoDB rules: migrations, validators | Repositories built; migrations and validators not | 4 and 7 |
+| 0007 | MongoDB rules: migrations, validators | Repositories and migrations built; validators not | 7 |
 | 0008 | Identity and sign-in | Built. Its Keycloak idea is replaced by your emailed links (0022) | - |
 | 0009 | Free runtime | Local part built; hosting not | 11 |
 | 0010 | Background jobs | Not built | 8 |
@@ -42,10 +42,10 @@ anyone's money.
 | 0014 | MCP server | Not built | 13 |
 | 0015 | Monitoring | Not built | 10 |
 | 0016 | Same split engine in two languages | Already built, with shared test cases | - |
-| 0017 | One trip can never see another | Partly: queries name the trip, nothing checks who asks | 4 |
+| 0017 | One trip can never see another | Built | - |
 | 0018 | Python and FastAPI | Built | - |
 | 0019 | AI | Not built | 12 |
-| 0020 | Admin and crew | Web app only | 4 |
+| 0020 | Admin and crew | Built on both sides, not connected yet | 5 |
 | 0021 | Solo and group share one model | Open, on PR 8's branch | 6 |
 | 0022 | Sign in with an emailed link | Your screens and the backend are built, not connected yet | 5 |
 | 0023 | Solo or group fork, money agreement | Your screens, fake stores | 6 |
@@ -87,7 +87,7 @@ OK in that PR.
   requests, a request from another website.
 - **Later:** choosing the real mail provider.
 
-### Step 4. Permissions (ADR-0020, 0017, and 0007's migrations)
+### Step 4. Permissions (ADR-0020, 0017, and 0007's migrations). Done
 - **Builds:** real trips with an admin and crew; every trip address checks
   "are you in this trip, and may you do this?" in one place; add, remove,
   promote and step down; the last admin can never vanish, even when two admins

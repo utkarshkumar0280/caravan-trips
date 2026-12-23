@@ -15,8 +15,8 @@ import json
 import re
 from typing import Any
 
-from caravan.api.schemas import CreateExpenseRequest
 from caravan.domain.ordering import sorted_by_id
+from caravan.services.schemas import CreateExpenseRequest
 
 # JSON escapes control characters as \u001f. Java's Jackson writes the hex in
 # capitals (\u001F); match it so both sides hash the same bytes.

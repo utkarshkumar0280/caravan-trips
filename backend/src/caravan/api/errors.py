@@ -15,25 +15,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from caravan.api.auth import NotSignedIn
 from caravan.api.origin import WrongOrigin
 from caravan.domain.errors import DomainError
 from caravan.services.accounts import LinkExpired, LinkNotValid, MailNotSetUp, TooManyLinks
+from caravan.services.errors import IdempotencyKeyReused, NotAllowed, NotSignedIn, TripIsBusy, TripNotFound
 from caravan.services.mail import MailFailed
 
 PROBLEM_JSON = "application/problem+json"
-
-
-class TripNotFound(Exception):
-    def __init__(self, trip_id: str) -> None:
-        super().__init__(f"There is no trip with id {trip_id}")
-
-
-class IdempotencyKeyReused(Exception):
-    def __init__(self) -> None:
-        super().__init__(
-            "This Idempotency-Key was already used for a different request. Send a new key for a new expense."
-        )
 
 
 def problem(request: Request, status: int, title: str, detail: str, **extra: Any) -> JSONResponse:
@@ -62,6 +50,14 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(NotSignedIn)
     async def not_signed_in(request: Request, e: NotSignedIn) -> JSONResponse:
         return problem(request, 401, "Not signed in", str(e))
+
+    @app.exception_handler(NotAllowed)
+    async def not_allowed(request: Request, e: NotAllowed) -> JSONResponse:
+        return problem(request, 403, "Only an admin can do this", str(e))
+
+    @app.exception_handler(TripIsBusy)
+    async def trip_is_busy(request: Request, e: TripIsBusy) -> JSONResponse:
+        return problem(request, 409, "Try again", str(e))
 
     @app.exception_handler(WrongOrigin)
     async def wrong_origin(request: Request, e: WrongOrigin) -> JSONResponse:

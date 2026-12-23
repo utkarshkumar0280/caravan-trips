@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from caravan.domain import roles
 from caravan.domain.ledger import Transfer, settle_up
 from caravan.domain.money import FxRate, Money
 from caravan.domain.split import allocate
@@ -44,3 +45,17 @@ def test_converts_exactly_as_the_answer_key_says(case: dict[str, Any]) -> None:
     rate = FxRate.of(case["from"], case["to"], case["rate"])
 
     assert rate.convert(Money(case["amountMinor"], case["from"])) == Money(case["expectedMinor"], case["to"])
+
+
+@pytest.mark.parametrize("case", cases("roles.json"))
+def test_crew_rules_say_what_the_answer_key_says(case: dict[str, Any]) -> None:
+    crew, removed, actor, target = case["roles"], case["removed"], case["actor"], case["target"]
+    answers = {
+        "addMembers": roles.can_add_members(crew, actor),
+        "makeAdmin": roles.can_make_admin(crew, actor, target),
+        "removeAdmin": roles.can_remove_admin(crew, actor, target),
+        "removeMember": roles.can_remove_member(crew, removed, actor, target),
+        "addBack": roles.can_add_back(crew, removed, actor, target),
+    }
+
+    assert {question: answers[question] for question in case["can"]} == case["can"]

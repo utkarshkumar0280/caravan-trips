@@ -1,7 +1,7 @@
 """The fingerprint must not change by accident: retries of old requests depend on it."""
 
-from caravan.api.fingerprint import canonical_json, fingerprint
-from caravan.api.schemas import CreateExpenseRequest
+from caravan.services.fingerprint import canonical_json, fingerprint
+from caravan.services.schemas import CreateExpenseRequest
 
 
 def request(json_text: str) -> CreateExpenseRequest:

@@ -16,6 +16,7 @@ from pydantic.alias_generators import to_camel
 
 from caravan.domain.errors import DomainError
 from caravan.domain.money import INT64_MAX, INT64_MIN, Money
+from caravan.domain.roles import Role
 from caravan.domain.split import Equal, Exact, SplitRule, Weighted
 from caravan.persistence.documents import ExpenseDocument, TripDocument
 
@@ -108,6 +109,7 @@ class ExpenseResponse(Wire):
     amount: MoneyDto
     split: SplitDto
     shares_minor: dict[str, int]
+    added_by: str | None = None
     created_at: dt.datetime
 
     @field_serializer("created_at")
@@ -133,32 +135,66 @@ class ExpenseResponse(Wire):
             amount=MoneyDto.of(doc.amount),
             split=SplitDto.of(doc.split),
             shares_minor=dict(doc.shares),
+            added_by=doc.added_by,
             created_at=doc.created_at,
         )
+
+
+class CreateTripRequest(Wire):
+    """The body of ``POST /api/trips``. Whoever sends it becomes the trip's first admin."""
+
+    name: Annotated[str, StringConstraints(min_length=1, max_length=80, pattern=r"\S")]
+    destination: Annotated[str, StringConstraints(min_length=1, max_length=120, pattern=r"\S")] | None = None
+    start_date: IsoDate
+    end_date: IsoDate
+    home_currency: Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")] = "INR"
+
+
+class InviteRequest(Wire):
+    name: Annotated[str, StringConstraints(min_length=1, max_length=80, pattern=r"\S")]
 
 
 class Member(Wire):
     id: str
     name: str
+    role: Role
+    removed: bool
+
+
+class Invite(Wire):
+    id: str
+    name: str
+    invited_by: str
 
 
 class TripResponse(Wire):
     id: str
     name: str
+    destination: str | None = None
     home_currency: str
     start_date: dt.date
     end_date: dt.date
+    created_by: str
     members: list[Member]
+    invites: list[Invite]
+    you: str | None = Field(
+        default=None, description="Which member is asking. Missing for a visitor to the demo"
+    )
 
     @staticmethod
-    def of(trip: TripDocument) -> "TripResponse":
+    def of(trip: TripDocument, you: str | None) -> "TripResponse":
+        """Emails and account ids are left out on purpose: the crew never needs them."""
         return TripResponse(
             id=trip.id,
             name=trip.name,
+            destination=trip.destination,
             home_currency=trip.home_currency,
             start_date=trip.start_date,
             end_date=trip.end_date,
-            members=[Member(id=m.id, name=m.name) for m in trip.members],
+            created_by=trip.created_by,
+            members=[Member(id=m.id, name=m.name, role=m.role, removed=m.removed) for m in trip.members],
+            invites=[Invite(id=i.id, name=i.name, invited_by=i.invited_by) for i in trip.invites],
+            you=you,
         )
 
 

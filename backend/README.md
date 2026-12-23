@@ -7,8 +7,8 @@ with [uv](https://docs.astral.sh/uv/). Why Python: see
 ```
 src/caravan/
   domain/        money, splits, settle-up. Plain Python, no web or database code
-  persistence/   MongoDB documents, indexes and repositories
-  services/      what the app can do: accounts and sign-in, sending mail. No HTTP
+  persistence/   MongoDB documents, indexes, repositories and migrations
+  services/      what the app can do: sign-in, trips, crew, expenses, mail. No HTTP
   api/           FastAPI routes, request and response shapes, error handling
 tests/
   domain/        unit tests and the shared golden vectors in ../test-vectors
@@ -36,22 +36,12 @@ lets you try it in the browser.
 Set `MONGODB_URI_FOR_TESTS` to use a MongoDB you already have running instead
 of starting one in Docker for the API tests.
 
-## If every trip request fails with `KeyError: 'id'`
+## If every trip request failed with `KeyError: 'id'`
 
-Your MongoDB still holds trips written by the old Java backend (they carry
-`_class: com.caravantrips...` and key members by `_id`, where the Python code
-expects `id`). The Python app only seeds its demo trip when no trip exists, so
-it never replaces them. Utkarsh hit this between Dec 18 and 21 2026. Fix it like this:
-
-```bash
-# 1. Keep a copy of the old data, just in case
-docker compose -f ../infra/compose/docker-compose.yml exec -T mongo \
-  mongodump --db caravan --archive > old-caravan-data.archive
-# 2. Drop the old database
-docker compose -f ../infra/compose/docker-compose.yml exec mongo \
-  mongosh caravan --eval 'db.dropDatabase()'
-# 3. Restart the API; it seeds its own demo trip
-```
+That was a trip saved by the old Java backend. The API now repairs it by itself
+when it starts (migration 1, see
+[ADR-0007](../docs/adr/0007-mongodb-for-a-money-app.md)), so there is nothing to
+drop any more.
 
 ## Signing in on your laptop
 
