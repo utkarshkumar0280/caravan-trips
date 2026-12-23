@@ -1,4 +1,9 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import type {
+  ComponentPropsWithRef,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react'
 import { useId } from 'react'
 import { cx } from '../../lib/cx'
 
@@ -32,7 +37,7 @@ export function Field({ label, hint, error, children, className }: LabelledProps
   )
 }
 
-export function TextInput({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+export function TextInput({ className, ...rest }: ComponentPropsWithRef<'input'>) {
   return <input className={cx(control, className)} {...rest} />
 }
 

@@ -18,6 +18,9 @@ export interface TrustedContact {
   email: string
   /** Whether they see the plan, or only get told when you go quiet. */
   seesPlan: boolean
+  /** Real trips only: for the link you send them, and where alerts go once they said yes. */
+  code?: string
+  alertsGoTo?: string
 }
 
 export interface SoloStyle {

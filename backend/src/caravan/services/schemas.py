@@ -28,6 +28,7 @@ from caravan.domain.trips import (
     Pace,
     Sleep,
     TripKind,
+    new_join_code,
 )
 from caravan.persistence.documents import (
     AgreementDocument,
@@ -307,6 +308,12 @@ class ContactDto(Wire):
     email: Annotated[str, StringConstraints(min_length=3, max_length=MAX_EMAIL)]
     relation: Annotated[str, StringConstraints(max_length=40)] = ""
     sees_plan: bool = True
+    code: str | None = Field(
+        default=None, description="For the link that you send them, so they can say yes. Ignored in a request"
+    )
+    alerts_go_to: str | None = Field(
+        default=None, description="Their account's address, once they said yes. Ignored in a request"
+    )
 
 
 class PersonalDto(Wire):
@@ -330,7 +337,14 @@ class PersonalDto(Wire):
             else None,
             check_in=doc.check_in,
             contacts=[
-                ContactDto(name=c.name, email=c.email, relation=c.relation, sees_plan=c.sees_plan)
+                ContactDto(
+                    name=c.name,
+                    email=c.email,
+                    relation=c.relation,
+                    sees_plan=c.sees_plan,
+                    code=c.code,
+                    alerts_go_to=c.account_email,
+                )
                 for c in doc.contacts
             ],
         )
@@ -343,7 +357,9 @@ class PersonalDto(Wire):
                 raise DomainError("You cannot be your own safety contact. Pick someone else.")
             if email in contacts:
                 raise DomainError(f"{email} is on your list twice.")
-            contacts[email] = ContactDocument(c.name.strip(), email, c.relation.strip(), c.sees_plan)
+            contacts[email] = ContactDocument(
+                c.name.strip(), email, c.relation.strip(), c.sees_plan, code=new_join_code()
+            )
         style = self.style
         return PersonalDocument(
             style=StyleDocument(style.pace, style.sleep, style.company, style.daily_budget_minor)

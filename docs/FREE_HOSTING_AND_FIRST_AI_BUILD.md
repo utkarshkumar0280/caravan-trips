@@ -51,7 +51,7 @@ Think of the app as a small shop.
 flowchart LR
   U[Browser or phone] --> C["Cloudflare (free)<br/>React web app + a small Worker<br/>caravan-trips.YOUR-NAME.workers.dev"]
   C -->|"/api/* passed on by the Worker"| R["Render (free)<br/>FastAPI in our Docker image"]
-  C -.->|"a timer, every 5 minutes (step 8)"| R
+  C -.->|"a timer, every 5 minutes"| R
   R --> A[("MongoDB Atlas Free<br/>accounts, trips, expenses,<br/>later ai_chunks + vector index")]
   R -->|"HTTPS, not SMTP"| B["Brevo (free)<br/>sign-in emails"]
   R -->|"AI_PROVIDER=gemini"| G["Gemini API free tier<br/>chat + embeddings"]
@@ -347,7 +347,7 @@ every start, which also covers the time the API was asleep.
   plain Docker image keep us free to move: Koyeb or another container host
   for the API, Vercel or Netlify for the web app.
 - **The first request after a nap takes about a minute.** The Worker waits for
-  it; Cloudflare sets no time limit on waiting. The step 8 timer makes naps rare.
+  it; Cloudflare sets no time limit on waiting. The timer makes naps rare.
 - **Two embedding models.** Local and hosted databases each use their own
   model. Never copy `ai_chunks` from one to the other; re-index instead.
 

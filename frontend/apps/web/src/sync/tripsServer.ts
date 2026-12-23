@@ -10,6 +10,9 @@ import {
 /** What someone holding a join link sees before they join. */
 export type InvitePreview = Schemas['InvitePreview']
 
+export type SafetyPreview = Schemas['SafetyPreview']
+export type LookingOutFor = Schemas['LookingOutFor']
+
 /** Everything the screens ask of the server about trips (ADR-0020, 0021, 0023, 0024). */
 export interface TripsServer {
   mine(): Promise<SavedTrip[]>
@@ -33,6 +36,12 @@ export interface TripsServer {
   stopJoinLink(tripId: string): Promise<SavedTrip>
   look(code: string): Promise<InvitePreview>
   join(code: string, inviteId: string | null): Promise<SavedTrip>
+
+  /** Being someone's safety contact (ADR-0010): who asks, saying yes, and stopping. */
+  lookAtSafetyLink(code: string): Promise<SafetyPreview>
+  sayYes(code: string): Promise<SafetyPreview>
+  stopAlerts(code: string): Promise<void>
+  lookingOutFor(): Promise<LookingOutFor[]>
 }
 
 /** What a traveller keeps to themselves about a trip. */
@@ -80,6 +89,8 @@ export function tripFromApi(trip: Trip): SavedTrip {
       email: c.email,
       relation: c.relation ?? '',
       seesPlan: c.seesPlan ?? true,
+      code: c.code ?? undefined,
+      alertsGoTo: c.alertsGoTo ?? undefined,
     })),
     checkIn: yourSetup?.checkIn ?? undefined,
     you: trip.you ?? undefined,
@@ -208,6 +219,11 @@ export function apiTrips(
       tripFromApi(
         await call<Trip>('POST', '/api/join', { code, inviteId } satisfies Schemas['JoinRequest']),
       ),
+
+    lookAtSafetyLink: (code) => call<SafetyPreview>('POST', '/api/safety/look', { code }),
+    sayYes: (code) => call<SafetyPreview>('POST', '/api/safety/yes', { code }),
+    stopAlerts: (code) => call<void>('POST', '/api/safety/stop', { code }),
+    lookingOutFor: () => call<LookingOutFor[]>('GET', '/api/safety'),
   }
 }
 

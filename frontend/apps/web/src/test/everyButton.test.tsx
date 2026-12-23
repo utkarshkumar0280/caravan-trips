@@ -7,9 +7,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import App from '../App'
 import { createApi, type Schemas } from '../api/client'
+import { apiAsk } from '../sync/askServer'
 import { apiSignIn } from '../sync/signInServer'
 import { apiTripData } from '../sync/tripDataServer'
 import { apiTrips } from '../sync/tripsServer'
+import { connectAsk, useAsk, type Turn } from '../store/useAsk'
 import { connectSignIn, useAuthStore } from '../store/useAuthStore'
 import { connectTripData, useTripData } from '../store/useTripData'
 import { connectTrips, useTripsStore } from '../store/useTripsStore'
@@ -55,7 +57,9 @@ const trips: Schemas['TripResponse'][] = [
     members: people.slice(0, 1),
     invites: [],
     yourSetup: {
-      contacts: [{ name: 'Mum', email: 'mum@example.com', relation: 'Mother', seesPlan: true }],
+      contacts: [
+        { name: 'Mum', email: 'mum@example.com', relation: 'Mother', seesPlan: true, code: 'abc' },
+      ],
       checkIn: 'night',
       style: { pace: 'slow', sleep: 'dorm', company: 'meet', dailyBudgetMinor: 200000 },
     },
@@ -75,6 +79,52 @@ const dinner = {
   addedBy: 'm1',
   createdAt: '2027-06-02T15:00:00Z',
 }
+const saved = { version: 1, deleted: false, addedBy: 'm1', createdAt: '2027-06-02T15:00:00Z' }
+const reactions = { '👍': ['m2'] }
+const checkIn = (id: string, due: Date) => ({
+  ...saved,
+  id,
+  date: due.toISOString().slice(0, 10),
+  time: due.toISOString().slice(11, 16),
+  zone: 'UTC',
+  label: id,
+  due: due.toISOString(),
+  told: 0,
+})
+const LISTS: Record<string, unknown[]> = {
+  expenses: [dinner],
+  settlements: [],
+  plans: [{ ...saved, id: 'p1', date: '2027-06-01', kind: 'travel', title: 'Bus', time: '10:00' }],
+  bookings: [
+    {
+      ...saved,
+      id: 'b1',
+      type: 'bus',
+      title: 'Night bus',
+      booked: false,
+      date: '2027-06-01',
+      who: ['m1'],
+    },
+    {
+      ...saved,
+      id: 'b2',
+      type: 'stay',
+      title: 'Hostel',
+      booked: true,
+      date: '2027-06-02',
+      who: ['m1'],
+    },
+  ],
+  checklist: [{ ...saved, id: 'c1', group: 'before', text: 'Taxi', perPerson: false, ticks: {} }],
+  'check-ins': [
+    checkIn('k1', new Date(Date.now() - 3_600_000)),
+    checkIn('k2', new Date(Date.now() + 86_400_000)),
+  ],
+  comments: [
+    { ...saved, id: 'w1', about: 'trip', text: 'Hello', reactions },
+    { ...saved, id: 'w2', about: 'booking', aboutId: 'b1', text: 'Seats?', reactions },
+  ],
+}
 let calls = 0
 const api = (async (url: string, init: RequestInit) => {
   calls += 1
@@ -82,8 +132,15 @@ const api = (async (url: string, init: RequestInit) => {
   if (url === '/api/auth/me')
     return who === 'server' ? say(me) : say({ title: 'Not signed in' }, 401)
   if (url === '/api/trips' && init.method === 'GET') return say(trips)
-  if (url.endsWith('/expenses') && init.method === 'GET') return say([dinner])
-  if (url.endsWith('/settlements') && init.method === 'GET') return say([])
+  const [, trip, list] = url.match(/^\/api\/trips\/(\w+)\/([\w-]+)/) ?? []
+  // The bare trip has nothing in it, so its "start here" buttons are pressed too.
+  if (init.method === 'GET' && list in LISTS) return say(trip === 'n' ? [] : LISTS[list])
+  if (url.endsWith('/ok'))
+    return say({ ...(LISTS['check-ins'][0] as object), doneAt: dinner.createdAt })
+  if (list in LISTS && init.body)
+    return say({ ticks: {}, ...(LISTS[list][0] as object), ...JSON.parse(init.body as string) })
+  if (url === '/api/ask') return say({ on: true })
+  if (url.endsWith('/ask')) return say({ text: 'Hello.', lookedAt: ['plan'], leftToday: 9 })
   if (url === '/api/join/look')
     return say({
       tripName: 'Spiti',
@@ -93,6 +150,17 @@ const api = (async (url: string, init: RequestInit) => {
       people: 2,
       waitingFor: [{ id: 'i', name: 'Utkarsh', invitedBy: 'x' }],
     })
+  if (url === '/api/safety')
+    return say([{ code: 'c', traveller: 'Suraj', startDate: '2027-06-01', endDate: '2027-06-08' }])
+  if (url === '/api/safety/stop') return new Response(null, { status: 204 })
+  if (url.startsWith('/api/safety/'))
+    return say({
+      traveller: 'Suraj',
+      startDate: '2027-06-01',
+      endDate: '2027-06-08',
+      seesPlan: true,
+      state: url.endsWith('yes') ? 'yours' : 'open',
+    })
   if (url.startsWith('/api/auth/links'))
     return say({ maskedEmail: 'u', testInbox: 'http://localhost:8025' }, 202)
   if (url.startsWith('/api/auth/session')) return new Response(null, { status: 204 })
@@ -101,6 +169,9 @@ const api = (async (url: string, init: RequestInit) => {
 let who: 'nobody' | 'demo' | 'server' = 'nobody'
 let off = () => {}
 const opened: string[] = []
+
+/** What the Ask Caravan panel shows, for the visits that look inside it. */
+let talk: { leaves?: 'google'; turns?: Turn[] } | null = null
 
 async function open(path: string) {
   localStorage.clear()
@@ -119,13 +190,24 @@ async function open(path: string) {
   const a = connectSignIn(apiSignIn(call))
   const b = connectTrips(apiTrips(call))
   const c = connectTripData(apiTripData(call))
+  const d = connectAsk(apiAsk(call))
   off = () => {
+    d()
     c()
     b()
     a()
   }
   render(<App />)
   await act(() => new Promise((r) => setTimeout(r, 25)))
+  const inside = talk
+  if (inside)
+    act(() =>
+      useAsk.setState({
+        open: true,
+        leaves: inside.leaves ?? null,
+        talks: { g: inside.turns ?? [], s: inside.turns ?? [] },
+      }),
+    )
 }
 const close = () => {
   act(() => off())
@@ -153,26 +235,39 @@ const SOLO = [
 const DEMO = ['/', '/itinerary', '/expenses', '/checklists', '/crew', '/bookings']
 const MINE = [
   '/trips/g/expenses',
+  '/trips/g/plan',
+  '/trips/g/bookings',
+  '/trips/g/checklists',
+  '/trips/g/safety',
   '/trips',
   '/trips/new',
   '/trips/g',
   '/trips/g/money-agreement',
   '/trips/n',
   '/trips/n/money-agreement',
+  '/trips/n/plan',
+  '/trips/n/bookings',
+  '/trips/n/checklists',
+  '/trips/n/safety',
   '/trips/s',
   '/trips/s/safety',
   '/trips/s/money',
   '/trips/s/getting-around',
   '/trips/s/people',
+  '/trips/s/plan',
+  '/trips/s/bookings',
+  '/trips/s/checklists',
   '/trips/unknown',
 ]
 
 const VISITS = [
-  ...[...START, ...SOLO, '/auth/callback?token=x', '/join/c'].map(
+  ...[...START, ...SOLO, '/auth/callback?token=x', '/join/c', '/safety/c'].map(
     (path) => ['nobody', path] as const,
   ),
   ...DEMO.map((path) => ['demo', path] as const),
-  ...[...MINE, ...START, '/solo/people', '/join/c'].map((path) => ['server', path] as const),
+  ...[...MINE, ...START, '/solo/people', '/join/c', '/safety/c'].map(
+    (path) => ['server', path] as const,
+  ),
 ]
 
 /** These do their work where a test cannot see it, or have nothing to do yet. */
@@ -196,11 +291,13 @@ beforeEach(() => {
   window.print = () => void opened.push('print')
 })
 
-afterEach(close)
+afterEach(() => {
+  talk = null
+  close()
+})
 
 describe('every button does something', () => {
-  it.each(VISITS)('as %s on %s', { timeout: 30_000 }, async (person, path) => {
-    who = person
+  const pressAll = async (path: string) => {
     await open(path)
     expect(document.querySelectorAll('a button, button a')).toHaveLength(0)
 
@@ -219,6 +316,36 @@ describe('every button does something', () => {
       if (state() === before) dead.push(label(button))
     }
     expect(dead).toEqual([])
+  }
+
+  it.each(VISITS)('as %s on %s', { timeout: 30_000 }, async (person, path) => {
+    who = person
+    await pressAll(path)
+  })
+
+  const expense = { ...dinner, desc: 'Dinner', amount: 80000, category: 'food', status: 'paid' }
+  const turns = [
+    { id: '1', question: 'Hello?', problem: 'No answer.' },
+    {
+      id: '2',
+      question: 'I paid 800',
+      answer: {
+        text: 'A draft.',
+        lookedAt: ['bookings'],
+        leftToday: 3,
+        draft: { expense, shares: { m1: 40000, m2: 40000 } },
+      },
+    },
+  ] as Turn[]
+  it.each([
+    ['on the first visit', '/trips/g', {}],
+    ['when Google answers', '/trips/g', { leaves: 'google' }],
+    ['with a draft', '/trips/g', { turns }],
+    ['with a draft on a solo trip', '/trips/s', { turns }],
+  ] as const)('in Ask Caravan %s', { timeout: 30_000 }, async (_, path, inside) => {
+    who = 'server'
+    talk = inside
+    await pressAll(path)
   })
 })
 

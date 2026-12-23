@@ -10,6 +10,8 @@
  *    "Admin" means admin of this trip, never of the whole app.
  * 5. A trip always keeps at least one admin. The last admin cannot lose
  *    admin, and nobody can remove themselves here (leaving comes later).
+ * 6. Anyone can add an expense. Only whoever added it, or an admin, can
+ *    change or delete it (Utkarsh, Dec 23).
  *
  * These are plain functions with no React and no store, so they are easy to
  * test and the backend can copy them line for line later.
@@ -47,10 +49,24 @@ export function canMakeAdmin(
 }
 
 /** Returns the new roles, or the same object if the rule says no. */
-export function makeAdmin(roles: Roles, actorId: string | null | undefined, targetId: string): Roles {
+export function makeAdmin(
+  roles: Roles,
+  actorId: string | null | undefined,
+  targetId: string,
+): Roles {
   if (!canMakeAdmin(roles, actorId, targetId)) return roles
   return { ...roles, [targetId]: 'admin' }
 }
+
+/**
+ * Rule 6: only whoever added a shared expense, or an admin, may change or delete it
+ * (Utkarsh, Dec 23). Anyone may add one.
+ */
+export const canChangeExpense = (
+  roles: Roles,
+  actorId: string | null | undefined,
+  addedBy: string | undefined,
+): boolean => Boolean(actorId) && (actorId === addedBy || isAdmin(roles, actorId))
 
 /** How many admins the trip has right now. */
 export const adminCount = (roles: Roles): number =>
