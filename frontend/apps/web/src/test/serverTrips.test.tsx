@@ -231,7 +231,21 @@ describe('creating a trip on the server', () => {
     expect(screen.queryByRole('button', { name: "I'm OK" })).toBeNull()
     expect(screen.queryByText('Ganga Aarti at Triveni Ghat')).toBeNull()
 
+    // Your people can change later, and the rest of your setup goes along untouched.
+    answers['PUT /api/trips/t1/my-setup'] = ok({
+      ...solo,
+      yourSetup: { ...solo.yourSetup, contacts: [] },
+    })
+    fireEvent.click(screen.getByRole('link', { name: 'Safety' }))
+    await press('Remove Mum')
+    await waitFor(() => expect(screen.queryByText('mum@example.com')).toBeNull())
+    expect(sent('PUT /api/trips/t1/my-setup')[0].body).toMatchObject({
+      checkIn: 'night',
+      contacts: [],
+    })
+
     // A solo trip has no link until you ask for one.
+    fireEvent.click(screen.getByRole('link', { name: 'Meet people' }))
     answers['POST /api/trips/t1/join-link'] = ok({ ...solo, joinLink: spiti().joinLink })
     await press('Make an invite link')
     const link = await screen.findByLabelText<HTMLInputElement>('Invite link')

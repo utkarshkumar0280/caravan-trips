@@ -587,23 +587,29 @@ suggests"** (violet AI draft badge, Confirm / Not now), and the whole trip as
 day cards. The local version also lets you expand **"If you go quiet"** to see
 the 0, 5 and 15 minute timeline.
 
-### 7.15 Solo Safety `/solo/safety` [Built in PR 8]
+The four pages below show the whole idea in the demo. The same pages open for your
+own solo trip under `/trips/:tripId/...`, where they show only what is real: your
+people, your budget and your invite link. **Never put an invented fare, plan or
+"your people know you are fine" on a real trip.**
+
+### 7.15 Solo Safety `/solo/safety` [Built]
 Missed check-in banner (red tint, "I'm OK now"), Check-ins list with status
 (done, upcoming, due, missed), **"If you go quiet"** timeline, **"Who knows
 where you are"** (each contact toggles "Sees my plan" / "Alerts only"),
 **Emergency card** (country, emergency number, stay, hospital, insurance;
 works with no signal). The demo has "Skip ahead 20 min" and "Reset demo".
 
-### 7.16 Solo Money `/solo/money` [Built in PR 8]
+### 7.16 Solo Money `/solo/money` [Built]
 Daily budget ("How much can I spend today?"), "What you spent", "Add a spend"
 (with an optional "extra because I was alone" amount), **"Cut the solo tax"**
 with tips.
 
-### 7.17 Solo Getting around `/solo/getting-around` [Built in PR 8]
+### 7.17 Solo Getting around `/solo/getting-around` [Built]
 One card per leg: mode icon, from → to, times, **fair fare range**, step-by-step
-arrival plan, "Watch out for" scam note, and "Send my ride to my contacts".
+arrival plan and a "Watch out for" scam note. "Send my ride to my contacts" waits
+until emails to contacts exist (step 8).
 
-### 7.18 Solo Meet people `/solo/people` [Built in PR 8]
+### 7.18 Solo Meet people `/solo/people` [Built]
 Meetup cards (title, host hostel or guide, where, time, spots left, safety
 note), "Eating alone, made easy" tips, and **"Bring a friend along"**.
 
@@ -799,8 +805,7 @@ pages (Today, Safety, Money, Getting around, Meet people), check-ins with the
 `lib/checkIns.ts`; `/trips/new` with the money agreement inside; `/trips` My
 trips. Type check, build and all 163 tests pass here too.
 
-**Not built yet:** solo Safety, Money, Getting around and Meet people outside
-PR 8; `Toast` with Undo; private budgets; the AI chat in the real
+**Not built yet:** `Toast` with Undo; private budgets; the AI chat in the real
 app; the account page; sending check-in alerts.
 
 ---
@@ -822,8 +827,9 @@ the two were not mixed. PR 8 was closed without merging. Its branch,
 | `soloMoney.ts`, `useSoloStore.ts`, `types/solo.ts` | What those pages need |
 | ADR-0021, `docs/SOLO_AND_GROUP_TRAVEL.md` | The decision and the research |
 
-[Open] Bringing those four pages over, rebuilt on Utkarsh's version, is step 6
-of [the build plan](BUILD_PLAN.md).
+**Settled on 23 Dec:** Utkarsh's version stays, and the four pages were rebuilt on
+it. One demo plan was hosted by another traveller, against the 18 Dec decision, so
+it is now hosted by the hostel.
 
 **Old data in MongoDB.** The local Mongo volume still held trips written by
 the old Java backend (members keyed by `_id`, not `id`), which made every trip

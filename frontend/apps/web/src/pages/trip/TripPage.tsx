@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { Compass } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/Card'
@@ -6,6 +6,7 @@ import { useTrips, useTripsStore, type SavedTrip } from '../../store/useTripsSto
 import { routes } from '../../routes'
 import { PublicShell } from '../public/PublicShell'
 import { SoloToday } from '../solo/SoloToday'
+import type { SoloPageProps } from '../solo/useSoloView'
 import { AgreementPage } from './AgreementPage'
 import { GroupTripHome } from './GroupTripHome'
 
@@ -14,6 +15,17 @@ export function TripPage() {
   return (
     <WithTrip>
       {(trip) => (trip.kind === 'solo' ? <SoloToday trip={trip} /> : <GroupTripHome trip={trip} />)}
+    </WithTrip>
+  )
+}
+
+/** A page only a solo trip has. Once a friend joins, its address leads to the group's home. */
+export function SoloTripPage({ page: Page }: { page: (props: SoloPageProps) => React.ReactNode }) {
+  return (
+    <WithTrip>
+      {(trip) =>
+        trip.kind === 'solo' ? <Page trip={trip} /> : <Navigate to={routes.trip(trip.id)} replace />
+      }
     </WithTrip>
   )
 }

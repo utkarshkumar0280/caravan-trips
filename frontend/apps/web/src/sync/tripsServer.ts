@@ -26,11 +26,17 @@ export interface TripsServer {
   setAgreement(tripId: string, terms: AgreementTerms, basedOn: number): Promise<SavedTrip>
   agree(tripId: string, version: number): Promise<SavedTrip>
 
+  /** Your own style, budget, check-in time and safety contacts. Only you ever see them. */
+  saveSetup(tripId: string, setup: YourSetup): Promise<SavedTrip>
+
   newJoinLink(tripId: string): Promise<SavedTrip>
   stopJoinLink(tripId: string): Promise<SavedTrip>
   look(code: string): Promise<InvitePreview>
   join(code: string, inviteId: string | null): Promise<SavedTrip>
 }
+
+/** What a traveller keeps to themselves about a trip. */
+export type YourSetup = Pick<SavedTrip, 'style' | 'contacts' | 'checkIn'>
 
 type Trip = Schemas['TripResponse']
 
@@ -95,8 +101,27 @@ function termsToApi(terms: AgreementTerms): Schemas['AgreementTermsDto'] {
   }
 }
 
+function setupToApi({ style, contacts, checkIn }: YourSetup): Schemas['PersonalDto'] {
+  return {
+    style: style
+      ? {
+          pace: style.pace,
+          sleep: style.sleep,
+          company: style.company,
+          dailyBudgetMinor: style.dailyBudget,
+        }
+      : null,
+    checkIn: checkIn ?? null,
+    contacts: (contacts ?? []).map(({ name, email, relation, seesPlan }) => ({
+      name,
+      email,
+      relation,
+      seesPlan,
+    })),
+  }
+}
+
 function newTripToApi(trip: NewTrip): Schemas['CreateTripRequest'] {
-  const { style } = trip
   return {
     kind: trip.kind,
     name: trip.name,
@@ -106,26 +131,7 @@ function newTripToApi(trip: NewTrip): Schemas['CreateTripRequest'] {
     homeCurrency: trip.currency,
     invites: trip.invited ?? [],
     agreement: trip.agreement ? termsToApi(trip.agreement) : null,
-    yourSetup:
-      trip.kind === 'solo'
-        ? {
-            style: style
-              ? {
-                  pace: style.pace,
-                  sleep: style.sleep,
-                  company: style.company,
-                  dailyBudgetMinor: style.dailyBudget,
-                }
-              : null,
-            checkIn: trip.checkIn ?? null,
-            contacts: (trip.contacts ?? []).map(({ name, email, relation, seesPlan }) => ({
-              name,
-              email,
-              relation,
-              seesPlan,
-            })),
-          }
-        : null,
+    yourSetup: trip.kind === 'solo' ? setupToApi(trip) : null,
   }
 }
 
@@ -188,6 +194,9 @@ export function apiTrips(
       change('POST', '/api/trips/{trip_id}/agreement/agree', id, {
         body: { version } satisfies Schemas['AgreeRequest'],
       }),
+
+    saveSetup: (id, setup) =>
+      change('PUT', '/api/trips/{trip_id}/my-setup', id, { body: setupToApi(setup) }),
 
     newJoinLink: (id) => change('POST', '/api/trips/{trip_id}/join-link', id),
     stopJoinLink: (id) => change('DELETE', '/api/trips/{trip_id}/join-link', id),

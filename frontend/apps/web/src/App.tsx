@@ -14,10 +14,14 @@ import { AuthCallback } from './pages/public/AuthCallback'
 import { JoinTrip } from './pages/public/JoinTrip'
 import { MyTrips } from './pages/MyTrips'
 import { CreateTrip } from './pages/CreateTrip'
-import { TripAgreementPage, TripPage } from './pages/trip/TripPage'
+import { SoloTripPage, TripAgreementPage, TripPage } from './pages/trip/TripPage'
 import { SoloSetup } from './pages/solo/SoloSetup'
 import { SoloToday } from './pages/solo/SoloToday'
-import { routePath, routes } from './routes'
+import { SoloSafety } from './pages/solo/SoloSafety'
+import { SoloMoney } from './pages/solo/SoloMoney'
+import { SoloGettingAround } from './pages/solo/SoloGettingAround'
+import { SoloPeople } from './pages/solo/SoloPeople'
+import { routePath, routes, soloPages } from './routes'
 import { Overview } from './pages/Overview'
 import { Checklists } from './pages/Checklists'
 import { Crew } from './pages/Crew'
@@ -28,6 +32,14 @@ import { NotFound } from './pages/NotFound'
 // demand keeps the first paint light on a hotel wifi connection.
 const Itinerary = lazy(() => import('./pages/Itinerary').then((m) => ({ default: m.Itinerary })))
 const Expenses = lazy(() => import('./pages/Expenses').then((m) => ({ default: m.Expenses })))
+
+/** The same four pages for the demo under /solo, and for your own trip under /trips/:tripId. */
+const SOLO_PAGES = [
+  { path: soloPages.safety, page: SoloSafety },
+  { path: soloPages.money, page: SoloMoney },
+  { path: soloPages.gettingAround, page: SoloGettingAround },
+  { path: soloPages.people, page: SoloPeople },
+] as const
 
 /**
  * Clean URLs such as /expenses (ADR-005). A refresh on a deep link works
@@ -60,12 +72,22 @@ export default function App() {
         {/* The solo trip runs on demo data, so it needs no account yet. */}
         <Route path={routePath(routes.soloSetup)} element={<SoloSetup />} />
         <Route path={routePath(routes.solo)} element={<SoloToday />} />
+        {SOLO_PAGES.map(({ path, page: Page }) => (
+          <Route key={path} path={routePath(`${routes.solo}/${path}`)} element={<Page />} />
+        ))}
 
         <Route element={<RequireAccount />}>
           <Route path={routePath(routes.trips)} element={<MyTrips />} />
           <Route path={routePath(routes.newTrip)} element={<CreateTrip />} />
           <Route path={routePath(routes.trip(':tripId'))} element={<TripPage />} />
           <Route path={routePath(routes.agreement(':tripId'))} element={<TripAgreementPage />} />
+          {SOLO_PAGES.map(({ path, page }) => (
+            <Route
+              key={path}
+              path={routePath(`${routes.trip(':tripId')}/${path}`)}
+              element={<SoloTripPage page={page} />}
+            />
+          ))}
         </Route>
         <Route element={<RequireSignIn />}>
           <Route element={<AppLayout />}>

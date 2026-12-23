@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Trash2, UserPlus } from 'lucide-react'
-import { Button } from '../../components/ui/Button'
+import { ContactList } from '../../components/solo/ContactList'
 import { ChoiceGroup } from '../../components/ui/ChoiceGroup'
 import { Field, TextInput } from '../../components/ui/Field'
 import { StepForm } from '../../components/ui/StepForm'
@@ -17,7 +16,6 @@ import {
   type Sleep,
   type TrustedContact,
 } from '../../data/soloTrip'
-import { isValidEmail } from '../../lib/auth'
 import { formatMoney, rupeesToPaise } from '../../lib/money'
 import { GRACE_MINUTES } from '../../lib/checkIns'
 import { useAuthStore } from '../../store/useAuthStore'
@@ -109,15 +107,29 @@ export function SoloSetup() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First day">
             {(id) => (
-              <TextInput id={id} type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              <TextInput
+                id={id}
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
             )}
           </Field>
           <Field
             label="Last day"
-            error={startDate && endDate && endDate < startDate ? 'The last day comes before the first.' : null}
+            error={
+              startDate && endDate && endDate < startDate
+                ? 'The last day comes before the first.'
+                : null
+            }
           >
             {(id) => (
-              <TextInput id={id} type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+              <TextInput
+                id={id}
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
             )}
           </Field>
         </div>
@@ -168,7 +180,11 @@ export function SoloSetup() {
         />
         <Field
           label="Budget per day"
-          hint={dailyBudget > 0 ? `${formatMoney(dailyBudget)} a day, food and beds included.` : 'In rupees.'}
+          hint={
+            dailyBudget > 0
+              ? `${formatMoney(dailyBudget)} a day, food and beds included.`
+              : 'In rupees.'
+          }
           error={dailyBudget <= 0 ? 'Put in a number above zero.' : null}
         >
           {(id) => (
@@ -202,7 +218,14 @@ export function SoloSetup() {
         onNext={next}
         skip={{ label: 'Skip for now', onSkip: next }}
       >
-        <ContactList contacts={contacts} onChange={setContacts} />
+        <div>
+          <ContactList contacts={contacts} onChange={setContacts} />
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Alerts go by email only, and only to people with a Caravan account. We save your list
+            now. The emails are not switched on yet, so tell your people your plan yourself until
+            they are.
+          </p>
+        </div>
         <ChoiceGroup
           name="checkIn"
           legend="When should we expect to hear from you?"
@@ -258,85 +281,6 @@ function Summary({ label, value }: { label: string; value: string }) {
     <div className="flex flex-wrap justify-between gap-2 py-2.5">
       <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
       <dd className="font-medium">{value}</dd>
-    </div>
-  )
-}
-
-/** Add the people who get an email if you go quiet. */
-function ContactList({
-  contacts,
-  onChange,
-}: {
-  contacts: TrustedContact[]
-  onChange: (contacts: TrustedContact[]) => void
-}) {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const canAdd = name.trim() !== '' && isValidEmail(email)
-
-  const add = () => {
-    if (!canAdd) return
-    onChange([
-      ...contacts,
-      {
-        id: `${Date.now()}`,
-        name: name.trim(),
-        relation: '',
-        email: email.trim().toLowerCase(),
-        seesPlan: true,
-      },
-    ])
-    setName('')
-    setEmail('')
-  }
-
-  return (
-    <div>
-      {contacts.length ? (
-        <ul className="mb-3 divide-y divide-alpine-100 dark:divide-slate-800">
-          {contacts.map((contact) => (
-            <li key={contact.id} className="flex items-center gap-3 py-2 text-sm">
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">{contact.name}</span>
-                <span className="block text-xs text-slate-500 dark:text-slate-400">{contact.email}</span>
-              </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={`Remove ${contact.name}`}
-                onClick={() => onChange(contacts.filter((c) => c.id !== contact.id))}
-                icon={<Trash2 size={14} />}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <div className="flex flex-wrap items-end gap-2">
-        <Field label="Their name" className="min-w-36 flex-1">
-          {(id) => (
-            <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="Mum" />
-          )}
-        </Field>
-        <Field label="Their email" className="min-w-48 flex-1">
-          {(id) => (
-            <TextInput
-              id={id}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="mum@example.com"
-            />
-          )}
-        </Field>
-        <Button onClick={add} disabled={!canAdd} icon={<UserPlus size={15} />}>
-          Add
-        </Button>
-      </div>
-      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-        Alerts go by email only, and only to people with a Caravan account. We save your list now.
-        The emails are not switched on yet, so tell your people your plan yourself until they are.
-      </p>
     </div>
   )
 }
