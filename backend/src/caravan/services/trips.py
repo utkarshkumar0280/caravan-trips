@@ -13,6 +13,7 @@ from caravan.persistence.accounts import Account
 from caravan.persistence.documents import (
     PAID,
     AgreementDocument,
+    ContactDocument,
     CreationKey,
     ExpenseDocument,
     InviteDocument,
@@ -249,9 +250,21 @@ class TripService:
         personal = setup.to_document(account.email)
 
         def change(trip: TripDocument, actor: str) -> TripDocument:
-            return _with(trip, replace(_person(trip, actor), personal=personal))
+            me = _person(trip, actor)
+            before = {c.email: c for c in me.personal.contacts} if me.personal else {}
+            contacts = tuple(_still_said_yes(c, before.get(c.email)) for c in personal.contacts)
+            return _with(trip, replace(me, personal=replace(personal, contacts=contacts)))
 
         return await self._changes.as_member(access, change)
+
+
+def _still_said_yes(contact: ContactDocument, before: ContactDocument | None) -> ContactDocument:
+    """Changing a contact's name must not make them say yes again."""
+    if before is None:
+        return contact
+    return replace(
+        contact, code=before.code, account_id=before.account_id, account_email=before.account_email
+    )
 
 
 def _agreement(

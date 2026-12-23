@@ -55,6 +55,7 @@ def test_crew_rules_say_what_the_answer_key_says(case: dict[str, Any]) -> None:
         "makeAdmin": roles.can_make_admin(crew, actor, target),
         "removeAdmin": roles.can_remove_admin(crew, actor, target),
         "removeMember": roles.can_remove_member(crew, removed, actor, target),
+        "changeTheirExpense": roles.can_change_expense(crew, actor, target),
         "addBack": roles.can_add_back(crew, removed, actor, target),
     }
 

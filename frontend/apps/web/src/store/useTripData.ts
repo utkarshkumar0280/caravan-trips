@@ -8,13 +8,16 @@ import {
   swapInRealId,
   withPile,
   type Change,
+  type Mark,
 } from '../lib/pendingChanges'
-import type { Expense, Settlement } from '../types/trip'
+import type { PlannedCheckIn } from '../lib/checkIns'
+import type { Check, Plan, Ticket } from '../types/plan'
+import type { Comment, Expense, Settlement } from '../types/trip'
 import { activeAdapter, createPersistStorage, loadedFromDevice } from './storage'
 import { useAuthStore } from './useAuthStore'
 
 /**
- * What is inside your own trips: expenses and payments. It works with no signal
+ * What is inside your own trips: money, plans, bookings, checklists and comments. It works with no signal
  * (ADR-0003), and it never lets two people overwrite each other (ADR-0025).
  *
  * Three things are kept on this device, for each person who signs in here:
@@ -25,14 +28,20 @@ import { useAuthStore } from './useAuthStore'
  *   anyone typed is ever thrown away without telling them.
  */
 
-/** Everything a trip holds. The next part of step 7 adds days, bookings and checklists. */
+/** Everything a trip holds. */
 export interface TripItems {
   expenses: Expense
   settlements: Settlement
+  plans: Plan
+  bookings: Ticket
+  checklist: Check
+  comments: Comment
+  /** Only ever your own. */
+  checkIns: PlannedCheckIn
 }
 export type Kind = keyof TripItems
 export type AnyChange = { [K in Kind]: Change<TripItems[K], K> }[Kind]
-type Lists = { [K in Kind]: TripItems[K][] }
+export type Lists = { [K in Kind]: TripItems[K][] }
 
 /** Someone else changed it first. `theirs` is null when they deleted it. */
 export interface Clash {
@@ -64,7 +73,8 @@ export type Answer =
   | { is: 'later' }
 
 export interface TripDataServer {
-  load(tripId: string): Promise<Lists>
+  /** Only these lists, so a friend's new plan does not fetch every expense again. */
+  load(tripId: string, kinds: readonly Kind[]): Promise<Partial<Lists>>
   send(change: AnyChange): Promise<Answer>
 }
 
@@ -77,7 +87,16 @@ interface TripDataState {
 }
 
 const EMPTY: Book = { trips: {}, pile: [], clashes: [], refused: [] }
-const NOTHING: Lists = { expenses: [], settlements: [] }
+const NOTHING: Lists = {
+  expenses: [],
+  settlements: [],
+  plans: [],
+  bookings: [],
+  checklist: [],
+  comments: [],
+  checkIns: [],
+}
+export const ALL_KINDS = Object.keys(NOTHING) as Kind[]
 
 export const useTripData = create<TripDataState>()(
   persist((): TripDataState => ({ books: {}, loaded: {}, stalled: false }), {
@@ -102,7 +121,8 @@ function edit(owner: string, work: (book: Book) => Partial<Book>): void {
   })
 }
 
-const listsOf = (book: Book, tripId: string) => book.trips[tripId] ?? NOTHING
+/** A copy saved by an older version of the app may miss the newer lists. */
+const listsOf = (book: Book, tripId: string): Lists => ({ ...NOTHING, ...book.trips[tripId] })
 
 /** The book's trips after the server said how one item is now. */
 function putIn(book: Book, change: AnyChange, now: TripItems[Kind] | null): Book['trips'] {
@@ -144,6 +164,35 @@ export function removeItem<K extends Kind>(kind: K, tripId: string, item: TripIt
   queue(changeTo(kind, tripId, item, 'remove', crypto.randomUUID()) as AnyChange)
 }
 
+/** Tick or react, take it back, or say "I'm OK". */
+export function markItem(
+  kind: 'checklist' | 'comments' | 'checkIns',
+  tripId: string,
+  item: Check | Comment | PlannedCheckIn,
+  mark: Omit<Mark, 'at'>,
+): void {
+  queue({
+    ...changeTo(kind, tripId, item as TripItems[Kind], 'mark', crypto.randomUUID()),
+    mark: { ...mark, at: new Date().toISOString() },
+  } as AnyChange)
+}
+
+/** What a mark does to an item. The server does the same to its own copy. */
+function doMark(item: TripItems[Kind], { by, on, at, emoji }: Mark): TripItems[Kind] {
+  if (emoji && 'reactions' in item) {
+    const others = (item.reactions[emoji] ?? []).filter((id) => id !== by)
+    const { [emoji]: _, ...rest } = item.reactions
+    const who = on ? [...others, by] : others
+    return { ...item, reactions: who.length ? { ...rest, [emoji]: who } : rest }
+  }
+  if ('zone' in item) return { ...item, doneAt: at }
+  if (!('ticks' in item)) return item
+  if (on) return { ...item, ticks: { ...item.ticks, [by]: at } }
+  const { [by]: _, ...others } = item.ticks
+  // A shared job has one tick. Anyone may take it away.
+  return { ...item, ticks: item.perPerson ? others : {} }
+}
+
 /** The person looked at both. Keeping mine sends it again, now knowing about theirs. */
 export function settleClash(clash: Clash, keep: 'mine' | 'theirs'): void {
   const owner = me()
@@ -163,6 +212,8 @@ export function dismissRefused(key: string): void {
 /** How long to wait before trying again by ourselves. The free server may be waking up. */
 const TRY_AGAIN_MS = 30_000
 let sending = false
+/** The signal came back while a try from before it was still failing. */
+let nudged = false
 let again: ReturnType<typeof setTimeout> | undefined
 
 function stall(): void {
@@ -182,6 +233,7 @@ export const rowKey = (id: string): string => firstIds.get(id) ?? id
 export async function sendPile(): Promise<void> {
   if (sending) return // the loop below picks up anything added meanwhile
   sending = true
+  nudged = false
   try {
     await loadedFromDevice(useTripData)
     for (;;) {
@@ -193,7 +245,11 @@ export async function sendPile(): Promise<void> {
       const tried = { ...next, tries: next.tries + 1 }
       edit(owner, (book) => ({ pile: book.pile.map((c) => (c.key === next.key ? tried : c)) }))
       const answer = await from.send(tried)
-      if (answer.is === 'later') return stall()
+      if (answer.is === 'later') {
+        if (!nudged) return stall()
+        nudged = false
+        continue
+      }
       useTripData.setState({ stalled: false })
       if (tried.do === 'add' && answer.is === 'done' && answer.item)
         firstIds.set(answer.item.id, tried.id)
@@ -210,14 +266,17 @@ function afterAnswer(
   answer: Exclude<Answer, { is: 'later' }>,
 ): Partial<Book> {
   const rest = book.pile.filter((c) => c.key !== change.key)
+  const about = (c: AnyChange) => c.kind === change.kind && c.id === change.id
   // Later changes to the same thing were built on this one. The newest says what
   // this person wants, so when this one fails, that is what they get to see.
-  const same = (c: AnyChange) => c.kind === change.kind && c.id === change.id
+  // Ticks and reactions were not built on it, so they still go out.
+  const same = (c: AnyChange) => about(c) && c.do !== 'mark'
   const newest = rest.findLast(same) ?? change
   switch (answer.is) {
     case 'done': {
       const id = answer.item?.id
-      const pile = change.do === 'add' && id ? swapInRealId(rest, change.key, id) : rest
+      if (change.do !== 'add' || !id) return { pile: rest, trips: putIn(book, change, answer.item) }
+      const pile = swapInRealId(rest, change.key, id).map((c) => talksAbout(c, change.key, id))
       return { pile, trips: putIn(book, change, answer.item) }
     }
     case 'clash': {
@@ -235,14 +294,47 @@ function afterAnswer(
     }
     case 'refused':
       return {
-        pile: rest.filter((c) => !same(c)),
+        // With nothing to tick any more, the ticks go too.
+        pile: rest.filter((c) => !(change.do === 'add' ? about(c) : same(c))),
         refused: [...book.refused, { change: newest, why: answer.why }],
       }
   }
 }
 
-/** Ask the server for one trip's things. With no signal, the copy we have stays. */
-export async function loadTripData(tripId: string): Promise<void> {
+/** A comment written about an expense that had no real id yet. Now it has one. */
+function talksAbout(change: AnyChange, key: string, id: string): AnyChange {
+  if (change.kind !== 'comments' || change.item.targetId !== key) return change
+  return { ...change, item: { ...change.item, targetId: id } }
+}
+
+const wanted = new Map<string, Set<Kind>>()
+const loading = new Map<string, Promise<void>>()
+
+/**
+ * Ask the server for one trip's things. With no signal, the copy we have stays.
+ *
+ * One round at a time for each trip. Asking again meanwhile adds one more round, so
+ * ten quick changes by a friend cost two, and a slow old answer never lands on top of
+ * a newer one.
+ */
+export function loadTripData(tripId: string, kinds: readonly Kind[] = ALL_KINDS): Promise<void> {
+  wanted.set(tripId, new Set([...(wanted.get(tripId) ?? []), ...kinds]))
+  const running = loading.get(tripId)
+  if (running) return running
+  const rounds = async () => {
+    for (let next = wanted.get(tripId); next; next = wanted.get(tripId)) {
+      wanted.delete(tripId)
+      await loadOnce(tripId, [...next])
+    }
+  }
+  const round = rounds().finally(() => {
+    if (loading.get(tripId) === round) loading.delete(tripId)
+  })
+  loading.set(tripId, round)
+  return round
+}
+
+async function loadOnce(tripId: string, kinds: readonly Kind[]): Promise<void> {
   const owner = me()
   const from = server
   if (!owner || !from) return
@@ -254,10 +346,12 @@ export async function loadTripData(tripId: string): Promise<void> {
   for (let again = 0; again < 5; again += 1) {
     const before = changes
     try {
-      const lists = await from.load(tripId)
+      const lists = await from.load(tripId, kinds)
       if (server !== from || me() !== owner) return
       if (changes !== before) continue // something was saved meanwhile, so this list is old
-      edit(owner, (book) => ({ trips: { ...book.trips, [tripId]: lists } }))
+      edit(owner, (book) => ({
+        trips: { ...book.trips, [tripId]: { ...listsOf(book, tripId), ...lists } },
+      }))
       return say('ready')
     } catch {
       return say('offline')
@@ -268,7 +362,9 @@ export async function loadTripData(tripId: string): Promise<void> {
 /** Let the server own what is inside the trips. Returns "disconnect". */
 export function connectTripData(next: TripDataServer): () => void {
   server = next
+  loading.clear()
   const wake = () => {
+    nudged = true
     void sendPile().then(() => {
       for (const tripId of Object.keys(useTripData.getState().loaded)) void loadTripData(tripId)
     })
@@ -315,14 +411,26 @@ export function useTripItems(tripId: string) {
       withPile<TripItems[K]>(
         lists[kind] as TripItems[K][],
         pile.filter((c) => c.kind === kind) as unknown as Change<TripItems[K]>[],
+        doMark as unknown as (item: TripItems[K], mark: Mark) => TripItems[K],
       )
     const expenses = of('expenses')
     const settlements = of('settlements')
+    const plans = of('plans')
+    const bookings = of('bookings')
+    const checklist = of('checklist')
+    const comments = of('comments')
+    const checkIns = of('checkIns')
+    const waiting = [expenses, settlements, plans, bookings, checklist, comments, checkIns]
     return {
       expenses: expenses.items,
       settlements: settlements.items,
+      plans: plans.items,
+      bookings: bookings.items,
+      checklist: checklist.items,
+      comments: comments.items,
+      checkIns: checkIns.items,
       /** Ids of what the server has not taken yet. */
-      waiting: new Set(stalled ? [...expenses.waiting, ...settlements.waiting] : []),
+      waiting: new Set(stalled ? waiting.flatMap((w) => [...w.waiting]) : []),
       waitingCount: stalled ? pile.length : 0,
       clashes: book.clashes.filter((c) => c.mine.tripId === tripId),
       refused: book.refused.filter((r) => r.change.tripId === tripId),

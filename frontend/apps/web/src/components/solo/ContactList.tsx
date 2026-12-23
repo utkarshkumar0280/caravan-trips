@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Eye, EyeOff, Trash2, UserPlus } from 'lucide-react'
+import { Copy, Eye, EyeOff, ShieldCheck, Trash2, UserPlus } from 'lucide-react'
 import type { TrustedContact } from '../../data/soloTrip'
 import { isValidEmail } from '../../lib/auth'
+import { routes } from '../../routes'
 import { Button } from '../ui/Button'
 import { Field, TextInput } from '../ui/Field'
 
@@ -36,12 +37,13 @@ export function ContactList({
       {contacts.length ? (
         <ul className="mb-3 divide-y divide-alpine-100 dark:divide-slate-800">
           {contacts.map((contact) => (
-            <li key={contact.id} className="flex items-center gap-2 py-2 text-sm">
+            <li key={contact.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{contact.name}</span>
                 <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
-                  {contact.email}
+                  {contact.alertsGoTo ?? contact.email}
                 </span>
+                {contact.code ? <SaidYes contact={contact} /> : null}
               </span>
               <Button
                 size="sm"
@@ -105,5 +107,44 @@ export function ContactList({
         </Button>
       </div>
     </div>
+  )
+}
+
+/** Nobody gets an alarm they didn't agree to. So until they say yes, you send them their link. */
+function SaidYes({ contact }: { contact: TrustedContact }) {
+  const [copied, setCopied] = useState(false)
+  if (contact.alertsGoTo)
+    return (
+      <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-300">
+        <ShieldCheck size={12} />
+        Said yes, and gets alerts
+      </span>
+    )
+  const url = window.location.origin + routes.safetyLink(contact.code ?? '')
+  const copy = () =>
+    navigator.clipboard
+      .writeText(
+        `Will you be my safety contact while I travel? If I miss a check-in, you get an email. Say yes here: ${url}`,
+      )
+      .then(
+        () => setCopied(true),
+        () => setCopied(false),
+      )
+  return (
+    <span className="mt-1 block space-y-1">
+      <span className="block text-xs text-amber-800 dark:text-amber-300">
+        Has not said yes yet, so gets no alerts. Send them this link.
+      </span>
+      <TextInput
+        readOnly
+        value={url}
+        aria-label={`Link for ${contact.name}`}
+        onFocus={(e) => e.target.select()}
+        className="text-xs"
+      />
+      <Button size="sm" icon={<Copy size={13} />} onClick={() => void copy()}>
+        {copied ? 'Copied' : `Copy a message for ${contact.name}`}
+      </Button>
+    </span>
   )
 }

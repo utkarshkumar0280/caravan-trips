@@ -1,36 +1,19 @@
 import { ExpensesView } from '../../components/expenses/ExpensesView'
-import { TripMoneyBook, useMoneyBook } from '../../components/expenses/MoneyBook'
-import { ChangesToLookAt } from '../../components/trip/ChangesToLookAt'
-import { WaitingChanges } from '../../components/trip/WaitingChanges'
+import { useMoneyBook } from '../../components/expenses/MoneyBook'
 import { Card, SectionHeader } from '../../components/ui/Card'
 import { ProgressBar } from '../../components/ui/ProgressBar'
 import { formatMoney } from '../../lib/money'
-import { useTripItems } from '../../store/useTripData'
 import type { SavedTrip } from '../../store/useTripsStore'
-import { TripShell } from './TripShell'
+import { TripFrame } from './TripFrame'
 
 /** `/trips/:tripId/expenses`: the money of a real group trip, shared and never overwritten. */
 export function TripExpenses({ trip }: { trip: SavedTrip }) {
-  const money = useTripItems(trip.id)
-  const nameOf = (id: string | undefined) =>
-    trip.members?.find((m) => m.id === id)?.name.split(' ')[0] ?? 'Someone'
-
   return (
-    <TripShell trip={trip}>
-      <ChangesToLookAt money={money} nameOf={nameOf} />
-      <WaitingChanges money={money} />
-      {money.known ? (
-        <TripMoneyBook trip={trip} money={money}>
-          <ExpensesView beforeChart={<YourShare estimate={trip.agreement?.perPersonEstimate} />} />
-        </TripMoneyBook>
-      ) : (
-        <p role="status" className="py-16 text-center text-sm text-slate-400">
-          {money.offline
-            ? 'This trip has not been opened on this device before, so its expenses need a connection.'
-            : 'Loading...'}
-        </p>
+    <TripFrame trip={trip}>
+      {() => (
+        <ExpensesView beforeChart={<YourShare estimate={trip.agreement?.perPersonEstimate} />} />
       )}
-    </TripShell>
+    </TripFrame>
   )
 }
 

@@ -39,9 +39,11 @@ class Mail(Protocol):
 
 class ConsoleMail:
     async def send(self, to: str, subject: str, body: str) -> None:
-        # A warning, because Python shows warnings even when nobody set up logging.
-        log.warning(
-            "No mail server is set, so here is the email.\nTo: %s\nSubject: %s\n\n%s", to, subject, body
+        # Printed, not logged. A log never holds an email or a link (ADR-0015), and
+        # this one is for the person who runs the API on their own laptop.
+        print(
+            f"No mail server is set, so here is the email.\nTo: {to}\nSubject: {subject}\n\n{body}",
+            flush=True,
         )
 
 

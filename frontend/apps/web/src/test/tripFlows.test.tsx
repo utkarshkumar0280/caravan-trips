@@ -78,7 +78,7 @@ describe('the solo demo', () => {
 
     expect(screen.getByText('If you go quiet')).toBeTruthy()
     expect(screen.getByText('We email Mum and Ankit')).toBeTruthy()
-    expect(screen.getByText(/Never more than 15 minutes, and by email only/)).toBeTruthy()
+    expect(screen.getByText(/Within 15 minutes, by email only/)).toBeTruthy()
   })
 
   it('checks you in', () => {

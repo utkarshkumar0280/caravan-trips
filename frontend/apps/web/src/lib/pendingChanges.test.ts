@@ -55,6 +55,18 @@ describe('the pile of changes that wait for a signal', () => {
     expect([...waiting]).toEqual(['a', 'k3'])
   })
 
+  it('drops a tick that was taken back before it was sent', () => {
+    const tick = (on: boolean, key: string) => ({
+      ...changeTo('things', 't', thing('Boots'), 'mark', key),
+      mark: { by: 'me', on, at: '' },
+    })
+    const once = addToPile([], tick(true, 'k1'))
+    expect(once).toHaveLength(1)
+    expect(addToPile(once, tick(false, 'k2'))).toEqual([])
+    // It may have arrived already, so then the server must hear both.
+    expect(addToPile([{ ...once[0], tries: 1 }], tick(false, 'k2'))).toHaveLength(2)
+  })
+
   it('points later changes at the real id once the server gives one', () => {
     const [next] = swapInRealId([edit(thing('Tea', 1, 'k1'), 'k2')], 'k1', 'real')
     expect([next.id, next.item.id]).toEqual(['real', 'real'])

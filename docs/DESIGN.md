@@ -119,9 +119,11 @@ Where the code goes:
    removing people and taking admin away from another admin. "Admin" means
    admin of this one trip, as a user. It never means a maintainer of the app.
 5. **A trip always keeps at least one admin.**
+6. **Anyone can add a shared expense. Only whoever added it, or an admin, can
+   change or delete it** (Utkarsh, Dec 23).
 
 Crew can do everything else: edit the plan, add expenses, tick checklists,
-comment, use the AI chat. Roles only control who is in the group.
+comment, use the AI chat.
 
 Edge cases [Decided, ADR-0020, accepted when merged]:
 
@@ -199,7 +201,8 @@ flowchart TD
 | `/solo/safety`, `/solo/money`, `/solo/getting-around`, `/solo/people` | Solo trip pages | Demo: anyone. Real: signed in | [Built] |
 | `/`, `/itinerary`, `/itinerary/:dayId`, `/expenses`, `/checklists`, `/crew`, `/bookings` | Group trip pages | Signed in (demo sign-in today) | [Built] |
 | `/trips/:tripId/money-agreement` | Group money agreement | In the trip | Built [Decided: first group money feature] |
-| `/trips/:tripId` | One trip's own home | In the trip | Built; days and bookings to come |
+| `/trips/:tripId` | One trip's own home | In the trip | Built, with the crew wall |
+| `/trips/:tripId/plan`, `/bookings`, `/checklists` | Its days, tickets and lists, on group and solo trips | In the trip | [Built, ADR-0026] |
 | `/trips/:tripId/expenses` | Its expenses. On a solo trip: `/money` | In the trip | [Built, ADR-0025] |
 | `/account` | Name, email, sign out, delete account | Signed in | To build |
 
@@ -404,19 +407,19 @@ privately; the group sees only the overlap, never anyone's numbers.
 - If you miss it, Caravan reminds **you** first, then **emails** your people.
 - **As close to instant as possible, 15 minutes at most** before anyone else
   is told. [Decided; was 30 minutes] The prototype reminds you at 0 and 5
-  minutes and emails contacts at 15. [Built in the demo,
-  `lib/checkIns.ts`, `GRACE_MINUTES = 15`]
+  minutes and emails contacts at 15. [Built, for real trips too: ADR-0010. The
+  email leaves at 14 minutes, so that it has arrived by 15]
 - **Email only.** No SMS, no WhatsApp. [Decided]
 - **Only to registered Caravan users' emails.** For a group: every member on
   the trip. For a solo traveller: their trusted contacts. [Decided]
 - The email holds today's plan and where the person is staying (only if that
   contact "sees my plan"). [Built]
 - [Decided 23 Dec: yes] Must a solo traveller's contact (for example Mom) make a Caravan
-  account to get alerts? The rule above suggests yes. Build the "Add contact"
-  form so it can show "They'll get an email to join Caravan" if so.
+  account to get alerts? [Built: you send them a link, `/safety/:code`. They sign in
+  and say yes, and can stop at any time.]
 - Real alerts must be sent by the server, because a lost or flat phone sends
-  nothing. Picking a free email sender is its own small ADR, after the UI
-  phase. In the prototype, alerts are only shown on screen, never sent.
+  nothing. [Built, sent through Brevo: ADR-0009 and ADR-0010] In the demo,
+  alerts are only shown on screen, never sent.
 
 Every screen that sets up a check-in shows **"If you go quiet"**: the timeline
 of who is told and when, so nobody is surprised. [Built]
@@ -544,6 +547,9 @@ the "Ask Caravan" entry points.
 Day list and a day page: Morning, Afternoon, Evening, Getting around, Where to
 eat, Where to stay, Book or confirm, insider tip, **Plan B**, warnings, and a
 Leaflet map of the day's route.
+Your own trips have a simpler `/trips/:tripId/plan`: a strip of days, and one day from
+morning to night with that day's tickets in between. Plans come from the trip's crew,
+so there are no written-up tips.
 
 ### 7.9 Expenses `/expenses` [Built]
 New expense form, list with filters, Budget panel, Settle up panel ("who pays
@@ -551,7 +557,8 @@ whom"), "Where it goes" chart, "Costs people forget", export to Excel/PDF.
 Your own trips use the same screens at `/trips/:tripId/expenses`, with "Your
 share" next to the money agreement's figure in place of the demo's budgets. When two people changed the same
 expense, a card at the top shows both, with "Keep mine" and "Keep the other one". "Only I can
-see this" hides a personal expense from the rest.
+see this" hides a personal expense from the rest. Edit, Delete and "Mark as paid"
+show only to whoever added the expense and to admins. Everyone else reads who to ask.
 
 ### 7.10 Money agreement `/trips/:tripId/money-agreement` [Built; details Proposed]
 The agreement can already be written while creating a group trip (7.6, Built
@@ -567,6 +574,8 @@ waiting for some, everyone agreed (pine banner "Everyone agreed on 19 Dec").
 
 ### 7.11 Checklists `/checklists` [Built]
 Groups of items, shared or just for you, tick to done, export pack.
+On your own trips: four groups, "Start with the usual things" on an empty list, and
+for packing it says who has theirs.
 
 ### 7.12 Crew `/crew` [Built, `components/crew/CrewRoles.tsx`]
 "Members and admins": each person with avatar, name, role badge (Admin =
@@ -581,7 +590,8 @@ with no buttons and "Ask an admin: Utkarsh, Ankit". Also the Crew wall and
 ### 7.13 Bookings `/bookings` [Built]
 Booked and to-book lists, "In the order Rajiv would attack them", offline copy
 hint. Booking references come from a local private file and are never
-committed.
+committed. On your own trips there is no box for a booking code, and the note asks
+people to leave it out. Costs go in Expenses.
 
 ### 7.14 Solo Today `/solo` [Built]
 Today's title, the **check-in card** at the top ("Check-in due: lunch" with
@@ -602,6 +612,13 @@ where you are"** (each contact toggles "Sees my plan" / "Alerts only"),
 **Emergency card** (country, emergency number, stay, hospital, insurance;
 works with no signal). The demo has "Skip ahead 20 min" and "Reset demo".
 
+**On a real trip, solo or group, `/trips/:tripId/safety`** [Built]: the next check-in
+or the one you missed, with "I'm OK"; "Switch on check-ins" for every night or morning;
+"Add a check-in" for one moment; and your contacts, each with "Said yes" or the link to
+send them. "I'm OK" opens three hours before. On a group trip a due check-in shows on
+top of the other pages too. `/safety/:code` is the page a contact opens, and My trips
+lists the people you look out for.
+
 ### 7.16 Solo Money `/solo/money` [Built]
 Daily budget ("How much can I spend today?"), "What you spent", "Add a spend"
 (with an optional "extra because I was alone" amount), **"Cut the solo tax"**
@@ -610,7 +627,7 @@ with tips.
 ### 7.17 Solo Getting around `/solo/getting-around` [Built]
 One card per leg: mode icon, from → to, times, **fair fare range**, step-by-step
 arrival plan and a "Watch out for" scam note. "Send my ride to my contacts" waits
-until emails to contacts exist (step 8).
+for a later step.
 
 ### 7.18 Solo Meet people `/solo/people` [Built]
 Meetup cards (title, host hostel or guide, where, time, spots left, safety
@@ -730,7 +747,7 @@ chat panel shows hand-written answers, like `prototype/` does.
 | 7 | Expenses, splits, settle up | Groups | P0 | [Built] |
 | 8 | Itinerary with Plan B, bookings, checklists | Groups | P0 | [Built] |
 | 9 | Solo setup and solo Today | Solo | P0 | [Built] |
-| 10 | **Check-ins with email alerts within 15 minutes** | Solo, groups | P0 | [Decided] Demo built; real sending is step 8 of `BUILD_PLAN.md` |
+| 10 | **Check-ins with email alerts within 15 minutes** | Solo, groups | P0 | [Built] |
 | 11 | Emergency card | Solo, groups | P1 | [Built] |
 | 12 | Arrival plans with fair fares | Solo | P1 | [Built] |
 | 13 | Budget for one and the solo tax | Solo | P1 | [Built] |
@@ -785,7 +802,6 @@ a 375 px pass is still owed.
 | Add "Continue with Google" next to the magic link? | Product roadmap 4.3 | Later, if at all |
 | What onboarding asks after the first sign-in | Utkarsh, 18 Dec ("onboarding later") | Only what sections 6.3 and 6.4 list |
 | Can crew leave a trip? What if the last admin leaves? | ADR-0020 | Last admin picks a new admin first |
-| Which free email sender sends the alerts | ADR-0021 | After the UI phase |
 
 ---
 
@@ -804,7 +820,7 @@ backend (no accounts or roles yet), the AI chat prototype in `prototype/`.
 trips. Type check, build and all 163 tests pass here too.
 
 **Not built yet:** `Toast` with Undo; private budgets; the AI chat in the real
-app; the account page; sending check-in alerts.
+app; the account page.
 
 ---
 

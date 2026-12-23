@@ -12,6 +12,8 @@
     // Only these wake the Worker. Files stay free and unlimited.
     "run_worker_first": ["/api/*"]
   },
+  // Keeps the free API awake, so it notices a missed check-in (ADR-0010).
+  "triggers": { "crons": ["*/5 * * * *"] },
   // API_ORIGIN and CARAVAN_PROXY_SECRET are typed into Cloudflare's dashboard.
   // Without this line, each deploy would wipe what you typed there.
   "keep_vars": true
