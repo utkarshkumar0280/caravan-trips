@@ -45,6 +45,9 @@ class ItemService[T: TripItem]:
         """An item someone may not see is treated exactly like one that does not exist."""
         return True
 
+    def _check_may_change(self, access: TripAccess, item: T, *, deleting: bool) -> None:
+        """Raise ``NotAllowed`` here when not everyone in the trip may change every item."""
+
     async def _list(self, access: TripAccess) -> list[T]:
         return [i for i in await self._items.find_by_trip(access.trip.id) if self._may_see(access, i)]
 
@@ -81,8 +84,10 @@ class ItemService[T: TripItem]:
             return item  # a retry of a change we already have
         if item.version != based_on:
             raise self._changed(item)
+        after = edit(item)
+        self._check_may_change(access, item, deleting=after.deleted)
         after = replace(
-            edit(item),
+            after,
             changed_by=actor,
             changed_at=self._clock(),
             change_keys=(*item.change_keys, key)[-REMEMBERED_KEYS:],

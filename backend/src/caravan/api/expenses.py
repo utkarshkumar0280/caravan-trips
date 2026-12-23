@@ -47,7 +47,7 @@ def _settlements(request: Request) -> SettlementService:
     return service
 
 
-def _created(item: Wire, location: str, *, replayed: bool) -> JSONResponse:
+def created(item: Wire, location: str, *, replayed: bool) -> JSONResponse:
     return JSONResponse(
         item.model_dump(by_alias=True, exclude_none=True, mode="json"),
         status_code=201,
@@ -69,7 +69,7 @@ async def create_expense(
     and the same key again on a retry."""
     result = await _expenses(request).create(access, idempotency_key, body)
     location = f"/api/trips/{access.trip.id}/expenses/{result.expense.id}"
-    return _created(result.expense, location, replayed=result.replayed)
+    return created(result.expense, location, replayed=result.replayed)
 
 
 @router.put("/expenses/{expense_id}", response_model_exclude_none=True, responses=RULES | CHANGED)
@@ -100,7 +100,7 @@ async def record_settlement(
     """Note that one traveller paid another back. This app never moves money itself."""
     result = await _settlements(request).record(access, idempotency_key, body)
     location = f"/api/trips/{access.trip.id}/settlements/{result.settlement.id}"
-    return _created(result.settlement, location, replayed=result.replayed)
+    return created(result.settlement, location, replayed=result.replayed)
 
 
 @router.delete("/settlements/{settlement_id}", status_code=204, responses=CHANGED)

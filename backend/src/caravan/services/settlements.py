@@ -1,7 +1,6 @@
 """Writing down that someone paid someone back. No money moves here: this is only the note of it."""
 
 import datetime as dt
-import hashlib
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -12,6 +11,7 @@ from caravan.persistence.documents import SettlementDocument
 from caravan.persistence.mongo import SettlementRepository
 from caravan.services.access import TripAccess
 from caravan.services.expenses import require_member
+from caravan.services.fingerprint import simple_fingerprint
 from caravan.services.items import ItemService, member_of, now_millis
 from caravan.services.schemas import CreateSettlementRequest, SettlementResponse
 
@@ -37,7 +37,7 @@ class SettlementService(ItemService[SettlementDocument]):
     async def record(self, access: TripAccess, key: str, request: CreateSettlementRequest) -> Recorded:
         trip = access.trip
         who = member_of(access)
-        request_hash = hashlib.sha256(request.model_dump_json(by_alias=True).encode("utf-8")).hexdigest()
+        request_hash = simple_fingerprint(request)
 
         def build() -> SettlementDocument:
             require_member(trip, request.sender)

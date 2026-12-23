@@ -16,7 +16,16 @@ from typing import Any
 
 from pymongo.errors import CollectionInvalid
 
-from caravan.persistence.mongo import EXPENSES, SETTLEMENTS, TRIPS, Database
+from caravan.persistence.mongo import (
+    BOOKINGS,
+    CHECKLIST,
+    COMMENTS,
+    EXPENSES,
+    PLANS,
+    SETTLEMENTS,
+    TRIPS,
+    Database,
+)
 
 type Schema = dict[str, Any]
 
@@ -109,6 +118,34 @@ VALIDATORS: dict[str, Schema] = {
         **SHARES_ADD_UP,
     },
     SETTLEMENTS: _needs({**LABEL, "date": WHEN, "from": TEXT, "to": TEXT, "amount": MONEY}),
+    PLANS: _needs({**LABEL, "date": WHEN, "kind": TEXT, "title": TEXT}),
+    BOOKINGS: _needs(
+        {
+            **LABEL,
+            "type": TEXT,
+            "title": TEXT,
+            "booked": FLAG,
+            "date": WHEN,
+            "who": {"bsonType": "array", "minItems": 1, "items": TEXT},
+        }
+    ),
+    CHECKLIST: _needs(
+        {
+            **LABEL,
+            "group": TEXT,
+            "text": TEXT,
+            "perPerson": FLAG,
+            "ticks": {"bsonType": "object", "additionalProperties": WHEN},
+        }
+    ),
+    COMMENTS: _needs(
+        {
+            **LABEL,
+            "about": {"enum": ["trip", "day", "booking", "expense"]},
+            "text": TEXT,
+            "reactions": {"bsonType": "object", "additionalProperties": {"bsonType": "array"}},
+        }
+    ),
 }
 
 
