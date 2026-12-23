@@ -19,6 +19,7 @@ import { Avatar } from '../components/ui/Avatar'
 import { Badge, Card, EmptyState, SectionHeader } from '../components/ui/Card'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { CommentThread } from '../components/CommentThread'
+import { routes } from '../routes'
 
 export function Overview() {
   const countdown = daysUntil(trip.trip.startDate)
@@ -37,14 +38,14 @@ export function Overview() {
           label="Spent so far"
           value={formatMoney(ledger.totalPaid)}
           hint={`${formatMoneyShort(ledger.totalPlanned)} more planned`}
-          to="/expenses"
+          to={routes.expenses}
         />
         <StatCard
           icon={<Ticket size={16} />}
           label="Bookings"
           value={`${booked.length} done`}
           hint={`${toBook.length} still to book`}
-          to="/bookings"
+          to={routes.bookings}
           urgent={toBook.length > 0}
         />
         <StatCard
@@ -52,14 +53,14 @@ export function Overview() {
           label="Checklist"
           value={`${checklist.done} / ${checklist.total}`}
           hint="ticks across the crew"
-          to="/checklists"
+          to={routes.checklists}
         />
         <StatCard
           icon={<MapPin size={16} />}
           label="Route"
           value="8 days"
           hint="Chandigarh to Chandigarh"
-          to="/itinerary"
+          to={routes.itinerary}
         />
       </div>
 
@@ -197,7 +198,7 @@ function BookFirst() {
           ))}
       </ol>
       <Link
-        to="/bookings"
+        to={routes.bookings}
         className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-alpine-700 hover:text-alpine-900 dark:text-alpine-300"
       >
         See every booking <ArrowRight size={14} />
@@ -286,7 +287,7 @@ function TripShape() {
             </span>
           </div>
           <Link
-            to="/expenses"
+            to={routes.expenses}
             className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-alpine-700 hover:text-alpine-900 dark:text-alpine-300"
           >
             Open the tracker <ArrowRight size={14} />

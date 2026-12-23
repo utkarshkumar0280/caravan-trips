@@ -15,6 +15,7 @@ import { relativeTime } from '../../lib/dates'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 import { Card, SectionHeader } from '../ui/Card'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { TextInput } from '../ui/Field'
 import { RoleBadge } from '../RoleBadge'
 
@@ -113,17 +114,24 @@ function MemberRow({ travellerId }: { travellerId: string }) {
   const isMe = travellerId === me
   const name = traveller.shortName
 
-  const question: Record<Exclude<Pending, null>, string> = {
-    promote: `Make ${name} an admin? They will be able to do everything an admin can, including removing people.`,
-    demote: isMe
-      ? 'Step down as admin? You stay in the trip as crew.'
-      : `Take admin away from ${name}? They stay in the trip as crew.`,
-    remove: `Remove ${name} from the trip? They can no longer sign in to it. Their expenses and balances stay, so the money still adds up.`,
-  }
-  const confirmLabel: Record<Exclude<Pending, null>, string> = {
-    promote: 'Yes, make admin',
-    demote: isMe ? 'Yes, step down' : 'Yes, take admin away',
-    remove: 'Yes, remove',
+  const asked: Record<Exclude<Pending, null>, { title: string; question: string; confirmLabel: string }> = {
+    promote: {
+      title: `Make ${name} an admin?`,
+      question: `They will be able to do everything an admin can, including removing people.`,
+      confirmLabel: 'Yes, make admin',
+    },
+    demote: {
+      title: isMe ? 'Step down as admin?' : `Take admin away from ${name}?`,
+      question: isMe
+        ? 'You stay in the trip as crew.'
+        : `${name} stays in the trip as crew.`,
+      confirmLabel: isMe ? 'Yes, step down' : 'Yes, take admin away',
+    },
+    remove: {
+      title: `Remove ${name} from the trip?`,
+      question: `They can no longer sign in to it. Their expenses and balances stay, so the money still adds up.`,
+      confirmLabel: 'Yes, remove',
+    },
   }
   const run = (action: Exclude<Pending, null>) => {
     if (action === 'promote') promoteToAdmin(travellerId)
@@ -148,42 +156,33 @@ function MemberRow({ travellerId }: { travellerId: string }) {
           ) : null}
         </span>
         <RoleBadge role={roleOf(roles, travellerId)} />
-        {pending === null ? (
-          <span className="flex gap-1.5">
-            {canMakeAdmin(roles, me, travellerId) ? (
-              <Button size="sm" onClick={() => setPending('promote')}>
-                Make admin
-              </Button>
-            ) : null}
-            {canRemoveAdmin(roles, me, travellerId) ? (
-              <Button size="sm" onClick={() => setPending('demote')}>
-                {isMe ? 'Step down' : 'Remove admin'}
-              </Button>
-            ) : null}
-            {canRemoveMember(roles, removed, me, travellerId) ? (
-              <Button size="sm" variant="danger" onClick={() => setPending('remove')}>
-                Remove
-              </Button>
-            ) : null}
-          </span>
-        ) : null}
+        <span className="flex gap-1.5">
+          {canMakeAdmin(roles, me, travellerId) ? (
+            <Button size="sm" onClick={() => setPending('promote')}>
+              Make admin
+            </Button>
+          ) : null}
+          {canRemoveAdmin(roles, me, travellerId) ? (
+            <Button size="sm" onClick={() => setPending('demote')}>
+              {isMe ? 'Step down' : 'Remove admin'}
+            </Button>
+          ) : null}
+          {canRemoveMember(roles, removed, me, travellerId) ? (
+            <Button size="sm" variant="danger" onClick={() => setPending('remove')}>
+              Remove
+            </Button>
+          ) : null}
+        </span>
       </div>
       {pending ? (
-        <div className="mt-2 ml-11 rounded-lg bg-alpine-50 p-3 text-sm dark:bg-slate-800">
-          <p>{question[pending]}</p>
-          <div className="mt-2 flex gap-2">
-            <Button
-              size="sm"
-              variant={pending === 'remove' ? 'danger' : 'primary'}
-              onClick={() => run(pending)}
-            >
-              {confirmLabel[pending]}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setPending(null)}>
-              Cancel
-            </Button>
-          </div>
-        </div>
+        <ConfirmDialog
+          title={asked[pending].title}
+          question={asked[pending].question}
+          confirmLabel={asked[pending].confirmLabel}
+          danger={pending === 'remove'}
+          onConfirm={() => run(pending)}
+          onCancel={() => setPending(null)}
+        />
       ) : null}
     </li>
   )

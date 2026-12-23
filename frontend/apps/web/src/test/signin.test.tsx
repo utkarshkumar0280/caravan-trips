@@ -33,16 +33,21 @@ describe('signed out by default', () => {
   it('opens on the Get started page with nobody signed in', () => {
     render(<App />)
     expect(useTripStore.getState().currentUserId).toBeNull()
-    expect(screen.getByRole('heading', { name: /Plan the trip together/ })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /Plan the trip, on your own or together/ })).toBeTruthy()
     expect(window.location.pathname).toBe('/welcome')
   })
 
   it('goes from Get started to the demo trip', () => {
     render(<App />)
     fireEvent.click(screen.getAllByRole('link', { name: /Get started/ })[0])
+    // Solo or group comes first, then the group start page.
+    expect(
+      screen.getByRole('heading', { name: /Are you planning a solo trip or a group trip\?/ }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('link', { name: /A group trip/ }))
     expect(screen.getByRole('heading', { name: "Let's get you started" })).toBeTruthy()
-    // Onboarding is not built yet, so its button is switched off.
-    expect(screen.getByRole('button', { name: 'Create an account' }).hasAttribute('disabled')).toBe(true)
+    // Creating an account now leads to the sign-up screen.
+    expect(screen.getByRole('link', { name: 'Create an account' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Continue as Ankit/ }))
     expect(useTripStore.getState().currentUserId).toBe('ankit')
     expect(screen.getByText(/Book these first/)).toBeTruthy()
@@ -62,7 +67,7 @@ describe('signed out by default', () => {
     fireEvent.click(screen.getByRole('button', { expanded: false, name: /Pranay/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(useTripStore.getState().currentUserId).toBeNull()
-    expect(screen.getByRole('heading', { name: /Plan the trip together/ })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /Plan the trip, on your own or together/ })).toBeTruthy()
   })
 })
 
@@ -159,6 +164,7 @@ describe('admins remove people and take admin away (ADR-0020)', () => {
     expect(useTripStore.getState().currentUserId).toBeNull()
     expect(window.location.pathname).toBe('/welcome')
     fireEvent.click(screen.getAllByRole('link', { name: /Get started/ })[0])
+    fireEvent.click(screen.getByRole('link', { name: /A group trip/ }))
     expect(screen.queryByRole('button', { name: /Continue as Pranay/ })).toBeNull()
     expect(screen.getByRole('button', { name: /Continue as Ankit/ })).toBeTruthy()
   })

@@ -1,8 +1,8 @@
-"""Imports only go one way: domain <- persistence <- api.
+"""Imports only go one way: domain <- persistence <- services <- api.
 
 Java enforced this with Gradle modules. Python has no such fence, so this
 test reads every import and fails if the domain reaches for a web framework
-or a database, or if persistence reaches up into the API.
+or a database, or if persistence or a service reaches up into the API.
 """
 
 import ast
@@ -13,8 +13,18 @@ import pytest
 SRC = Path(__file__).resolve().parents[1] / "src" / "caravan"
 
 FORBIDDEN = {
-    "domain": ("caravan.persistence", "caravan.api", "fastapi", "starlette", "pydantic", "pymongo", "bson"),
-    "persistence": ("caravan.api", "fastapi", "starlette"),
+    "domain": (
+        "caravan.persistence",
+        "caravan.services",
+        "caravan.api",
+        "fastapi",
+        "starlette",
+        "pydantic",
+        "pymongo",
+        "bson",
+    ),
+    "persistence": ("caravan.services", "caravan.api", "fastapi", "starlette"),
+    "services": ("caravan.api", "fastapi", "starlette"),
 }
 
 

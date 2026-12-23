@@ -1,6 +1,6 @@
 # ADR-0002: Store the split rule and the computed shares
 
-- Status: Proposed, built (accepted with changes in review, Dec 16 2026)
+- Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 1), built
 - Code: `backend/src/caravan/domain/split.py`, `frontend/apps/web/src/lib/split.ts`
 
 ## Context

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
@@ -20,7 +20,8 @@ const sizes: Record<Size, string> = {
   md: 'px-4 py-2 text-sm gap-2',
 }
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+/** `ref` is a normal prop in React 19, so dialogs can move focus to a button. */
+interface ButtonProps extends ComponentPropsWithRef<'button'> {
   variant?: Variant
   size?: Size
   icon?: ReactNode

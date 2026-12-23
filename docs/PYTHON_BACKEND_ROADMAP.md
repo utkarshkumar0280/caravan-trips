@@ -72,8 +72,13 @@ already enforces this for the first three and grows with each new package.
 ## Phase 3: accounts, sign-in and roles
 
 - What: real users. Sign-in by emailed magic link (free, no passwords to
-  store), sessions in HTTP-only cookies, roles per trip (owner, member,
-  viewer).
+  store), sessions in HTTP-only cookies, roles per trip: admin and crew
+  (ADR-0020; this line said "owner, member, viewer" before Dec 21).
+- Match the web app (Dec 21): ADR-0022 sets the link rules (single use,
+  15 minutes, 30 s between sends, the same answer whether or not an email has
+  an account) and ADR-0023 says where each new account lands. Copy the web
+  app's `lib/auth.ts` and `lib/roles.ts` into `caravan.domain` with the same
+  tests, so the two sides never disagree.
 - Every endpoint checks "is this person in this trip, and may they do this?"
   in one place (a FastAPI dependency), with tests for each role.
 - Done when: a stranger with a trip id sees nothing, and the security tests

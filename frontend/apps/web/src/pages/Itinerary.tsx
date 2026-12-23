@@ -17,6 +17,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react'
 import type { Activity, Day, TransportLeg } from '../types/trip'
+import { routes } from '../routes'
 import { trip } from '../store/useTripStore'
 import { getPlace, useCommentCount } from '../store/selectors'
 import { formatShortDate } from '../lib/dates'
@@ -33,7 +34,7 @@ export function Itinerary() {
   const selectedId = trip.days.some((d) => d.id === dayId) ? dayId! : trip.days[0].id
   const day = trip.days.find((d) => d.id === selectedId)!
 
-  const select = (id: string) => navigate(`/itinerary/${id}`)
+  const select = (id: string) => navigate(routes.day(id))
 
   return (
     <div className="space-y-5">

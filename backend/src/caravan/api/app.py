@@ -8,12 +8,20 @@ by FastAPI from the Pydantic models.
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from caravan.api import errors, expenses, trips
+from caravan.api import auth, errors, expenses, trips
 from caravan.api.demo import seed_if_missing
+from caravan.api.origin import check_origin
 from caravan.api.settings import Settings
+from caravan.persistence.accounts import (
+    AccountRepository,
+    SessionRepository,
+    SignInLinkRepository,
+    ThrottleRepository,
+    ensure_account_indexes,
+)
 from caravan.persistence.mongo import (
     ExpenseRepository,
     TripRepository,
@@ -21,9 +29,12 @@ from caravan.persistence.mongo import (
     database_of,
     ensure_indexes,
 )
+from caravan.services.accounts import AccountService
+from caravan.services.mail import Mail
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, mail: Mail | None = None) -> FastAPI:
+    """``mail`` lets a test read the emails instead of sending them."""
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -33,15 +44,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db = database_of(client)
         trip_repo, expense_repo = TripRepository(db), ExpenseRepository(db)
         await ensure_indexes(db)
+        await ensure_account_indexes(db)
         await seed_if_missing(trip_repo, settings.caravan_demo_enabled)
         app.state.db = db
         app.state.trip_service = trips.TripService(trip_repo, expense_repo)
         app.state.expense_service = expenses.ExpenseService(trip_repo, expense_repo)
+        app.state.account_service = AccountService(
+            AccountRepository(db),
+            SignInLinkRepository(db),
+            SessionRepository(db),
+            ThrottleRepository(db),
+            mail=mail or settings.mail(),
+            web_url=settings.caravan_web_url,
+        )
         yield
         await client.close()
 
-    app = FastAPI(title="Caravan Trips API", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(
+        title="Caravan Trips API",
+        version="0.3.0",
+        lifespan=lifespan,
+        dependencies=[Depends(check_origin)],  # every route, so a new one cannot forget it
+    )
+    app.state.settings = settings
     errors.install(app)
+    app.include_router(auth.router)
     app.include_router(trips.router)
     app.include_router(expenses.router)
 

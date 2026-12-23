@@ -15,16 +15,18 @@ import {
 } from 'lucide-react'
 import { trip, useTripStore } from '../../store/useTripStore'
 import { daysUntil } from '../../lib/dates'
+import { OfflineBanner } from '../ui/OfflineBanner'
 import { TravellerSwitcher } from './TravellerSwitcher'
 import { cx } from '../../lib/cx'
+import { routes } from '../../routes'
 
 const NAV = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/itinerary', label: 'Itinerary', icon: CalendarRange },
-  { to: '/expenses', label: 'Expenses', icon: Wallet },
-  { to: '/checklists', label: 'Checklists', icon: CheckSquare },
-  { to: '/crew', label: 'Crew', icon: Users },
-  { to: '/bookings', label: 'Bookings', icon: Ticket },
+  { to: routes.overview, label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: routes.itinerary, label: 'Itinerary', icon: CalendarRange },
+  { to: routes.expenses, label: 'Expenses', icon: Wallet },
+  { to: routes.checklists, label: 'Checklists', icon: CheckSquare },
+  { to: routes.crew, label: 'Crew', icon: Users },
+  { to: routes.bookings, label: 'Bookings', icon: Ticket },
 ]
 
 export function AppLayout() {
@@ -98,6 +100,7 @@ export function AppLayout() {
 
             <TravellerSwitcher />
           </div>
+          <OfflineBanner />
         </header>
 
         <main className="mx-auto max-w-6xl px-4 py-6">

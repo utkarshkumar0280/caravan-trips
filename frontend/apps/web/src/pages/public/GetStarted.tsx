@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   CalendarRange,
-  CheckSquare,
   CloudOff,
   Shield,
   UserPlus,
@@ -10,6 +9,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { Card } from '../../components/ui/Card'
+import { routes } from '../../routes'
 import { PublicShell } from './PublicShell'
 
 /*
@@ -29,9 +29,9 @@ const FEATURES = [
     text: 'Add what you paid. Caravan works out who owes whom, to the last paisa.',
   },
   {
-    icon: CheckSquare,
-    title: 'Checklists for the crew',
-    text: 'Packing and to-dos, shared or just for you, so nobody forgets the permits.',
+    icon: Shield,
+    title: 'Check in when you are alone',
+    text: 'Promise to tap "I\'m OK" by a time. Miss it and the people you chose get an email.',
   },
   {
     icon: CloudOff,
@@ -52,18 +52,19 @@ export function GetStarted() {
       <section className="grid items-center gap-10 py-10 lg:grid-cols-[1.1fr_1fr] lg:py-16">
         <div>
           <p className="text-sm font-semibold tracking-wide text-bonfire-600 uppercase dark:text-bonfire-400">
-            Group trips, without the spreadsheet
+            Solo or group trips, without the spreadsheet
           </p>
           <h1 className="font-display mt-3 text-4xl leading-tight font-bold sm:text-5xl">
-            Plan the trip together. Split the bill fairly.
+            Plan the trip, on your own or together.
           </h1>
           <p className="mt-4 max-w-xl text-lg text-slate-600 dark:text-slate-300">
-            Caravan Trips keeps the plan, the money and the packing list in one place, so the whole
-            crew sees the same trip, even in the mountains with no signal.
+            Caravan Trips keeps the plan, the money and the packing list in one place. Travelling
+            with friends, it is one trip everyone can see. Travelling alone, it is someone knowing
+            you are safe. Both work with no signal.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
-              to="/start"
+              to={routes.start}
               className="inline-flex items-center gap-2 rounded-lg bg-alpine-700 px-5 py-3 text-base font-semibold text-white transition hover:bg-alpine-800 dark:bg-alpine-600 dark:hover:bg-alpine-500"
             >
               Get started
@@ -122,7 +123,7 @@ export function GetStarted() {
           Look around a real example first: a week in the Himalayas for four friends.
         </p>
         <Link
-          to="/start"
+          to={routes.start}
           className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 font-semibold text-alpine-800 transition hover:bg-alpine-50"
         >
           Get started
