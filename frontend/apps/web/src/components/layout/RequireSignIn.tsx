@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useTripStore } from '../../store/useTripStore'
+import { routes } from '../../routes'
 
 /**
  * The door to the trip pages. Nobody signed in? You go to the Get started
@@ -18,6 +19,6 @@ export function RequireSignIn() {
   }, [wasRemoved, signOut])
 
   if (!currentUserId || wasRemoved)
-    return <Navigate to="/welcome" replace state={{ from: location.pathname }} />
+    return <Navigate to={routes.welcome} replace state={{ from: location.pathname }} />
   return <Outlet />
 }

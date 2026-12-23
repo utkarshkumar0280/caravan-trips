@@ -7,6 +7,7 @@ import { roleOf } from '../../lib/roles'
 import { RoleBadge } from '../RoleBadge'
 import { Avatar } from '../ui/Avatar'
 import { cx } from '../../lib/cx'
+import { routes } from '../../routes'
 
 /**
  * Who is signed in right now. Everything a person does, from ticking a
@@ -96,7 +97,7 @@ export function TravellerSwitcher() {
             onClick={() => {
               setOpen(false)
               signOut()
-              navigate('/welcome')
+              navigate(routes.welcome)
             }}
             className="mt-1 flex w-full items-center gap-2.5 rounded-lg border-t border-alpine-100 px-2 pt-2.5 pb-2 text-left text-sm font-medium text-slate-600 transition hover:bg-alpine-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
           >

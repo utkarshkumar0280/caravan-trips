@@ -80,12 +80,24 @@ export function Badge({
   )
 }
 
-export function EmptyState({ icon, title, hint }: { icon?: ReactNode; title: string; hint?: string }) {
+/** An empty page that teaches: what it is for, and the one action that fills it. */
+export function EmptyState({
+  icon,
+  title,
+  hint,
+  action,
+}: {
+  icon?: ReactNode
+  title: string
+  hint?: string
+  action?: ReactNode
+}) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-alpine-200 px-6 py-10 text-center dark:border-slate-700">
       {icon ? <div className="text-alpine-400">{icon}</div> : null}
       <p className="font-medium text-slate-600 dark:text-slate-300">{title}</p>
       {hint ? <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">{hint}</p> : null}
+      {action ? <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div> : null}
     </div>
   )
 }
