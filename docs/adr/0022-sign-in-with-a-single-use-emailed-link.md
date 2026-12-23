@@ -4,8 +4,8 @@
   own laptop between Dec 18 and 21. It becomes Accepted when he merges the PR
   that adds it.
 - Built: in the web app on Utkarsh's laptop, with fake sending. **That code is
-  not in this repository yet**, because his working copy is not under git.
-  Nothing is built in the backend.
+  not in this repository yet**; see "Files that did not reach GitHub" in
+  [the build plan](../BUILD_PLAN.md). The backend is built, see below.
 - Code (on his laptop, paths inside `frontend/apps/web/src`): `lib/auth.ts`
   (the rules), `store/useAuthStore.ts` (the session), the pages `/signup`,
   `/signin`, `/signin/check-email` and `/auth/callback`, which share one
@@ -58,21 +58,58 @@ store changes.
 - Someone who can read your email can sign in as you. That is true of every
   "forgot password" flow too, so it is not a new risk.
 
-## For the backend later (Proposed, not decided)
-These are suggestions for when phase 3 starts, so the server matches the rules
-above:
-- Store only a hash of each link's secret, with its expiry, the email and the
-  trip kind. Mark it used in the same database write that signs the person in,
-  so the same link cannot work twice even if clicked twice at once.
-- Keep the session in an HTTP-only cookie (roadmap phase 3), not in
-  JavaScript-readable storage.
-- Limit how many links one email and one address can ask for, on the server,
-  not only with the 30-second button.
-- Copy `lib/auth.ts` into `caravan.domain.auth` with the same tests.
+## The backend (built on Dec 23 2026, step 3 of the build plan)
+Code: `caravan/domain/auth.py` (the rules), `caravan/persistence/accounts.py`,
+`caravan/services/accounts.py`, `caravan/services/mail.py`,
+`caravan/api/auth.py`. Tests: `tests/domain/test_auth.py`,
+`tests/api/test_auth_api.py`.
+
+| Address | What it does |
+| --- | --- |
+| `POST /api/auth/links` | Takes an email (name and trip kind optional), emails a link. Always the same answer |
+| `POST /api/auth/session` | Swaps the link's token for a session cookie. Works once |
+| `GET /api/auth/me` | Who am I? 401 if nobody |
+| `DELETE /api/auth/session` | Sign out |
+
+How one sign-in goes:
+
+```mermaid
+sequenceDiagram
+  participant You
+  participant API
+  participant DB as MongoDB
+  You->>API: my email is u@...
+  API->>DB: save the link's fingerprint, good for 15 minutes
+  API->>You: email with the link
+  You->>API: here is the token from the link
+  API->>DB: mark it used, only if it is unused and in time
+  API->>DB: find or make the account, save the session's fingerprint
+  API->>You: a cookie that scripts cannot read
+```
+
+- **The database never holds a working link or session**, only a SHA-256
+  fingerprint. Someone who steals a copy cannot sign in with it.
+- **Two clicks at the same instant sign in once.** "Is it unused?" and "mark it
+  used" are one database write.
+- **The email has no name in it.** The person asking typed that name, so it
+  could be used to send a stranger any words in our name.
+- **Signing in with an email we have never seen makes the account**, as in
+  Utkarsh's screens. That is also why nobody can tell from the answer who has
+  one.
+- **Emails go through any normal mail server** (SMTP). In Docker Compose that
+  is Mailpit, a pretend server with an inbox at http://localhost:8025. With no
+  mail server, a laptop prints the email in the API's log. An https site with
+  no mail server refuses to sign anyone in rather than log working links.
+
+### Numbers for Utkarsh's OK
+| Rule | Number |
+| --- | --- |
+| Stay signed in | 30 days after your last visit |
+| Links to one email | 5 an hour |
+| Links asked for from one internet address | 20 an hour |
 
 ## Not decided yet
 - Which free email sender sends the links (and, later, the check-in alerts).
   Its own small ADR, after the UI phase.
 - "Continue with Google" as a second button. Suggestion so far: later, if at
   all.
-- How long a signed-in session lasts on the real server.

@@ -11,11 +11,12 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0003](0003-local-first-with-an-outbox.md) | Local-first web app with an outbox and idempotency keys | Accepted, built |
 | [0004](0004-java-21-and-spring-boot-4.md) | Java 21 and Spring Boot 4, a modular monolith | Superseded by 0018 |
 | [0005](0005-react-vite-pwa.md) | Keep the React and Vite web app, as a PWA | Accepted, built |
+| [0008](0008-identity-and-sign-in.md) | Our own emailed links and session cookies, not a login server | Proposed, built in the backend |
 | [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Accepted, built |
 | [0020](0020-trip-roles-admin-and-crew.md) | Trip roles: admin and crew, like a WhatsApp group | Accepted, built in the web app |
 | [0019](0019-ai-integration-rag-tools-local-model.md) | How AI works: a local model, RAG for words, tools for numbers, proposals a person confirms | Accepted, not built |
 | 0021 | Solo and group trips share one trip model ("a solo trip is a group of one") | Proposed, in PR 8 (still open). Not in `main` yet |
-| [0022](0022-sign-in-with-a-single-use-emailed-link.md) | Sign in with a single-use emailed link, no passwords | Proposed, built on Utkarsh's laptop (not in git yet) |
+| [0022](0022-sign-in-with-a-single-use-emailed-link.md) | Sign in with a single-use emailed link, no passwords | Proposed, built in the backend; its screens are waiting for missing files |
 | [0023](0023-onboarding-forks-on-solo-or-group.md) | Onboarding forks on solo or group; the money agreement is part of creating a group trip | Proposed, built on Utkarsh's laptop (not in git yet) |
 
 "Accepted" means Utkarsh signed it off (he accepted every ADR above on
@@ -27,8 +28,8 @@ this repo follows it; if the ADR changes, the code changes with it.
 (Dec 18 to 21). Part of that copy reached GitHub on Dec 23; the rest is listed
 in [the build plan](../BUILD_PLAN.md).
 
-Numbers 0006 to 0017 are kept for the other ADRs proposed in the founding
-architecture, so the new backend ADR is 0018.
+The missing numbers from 0006 to 0017 are kept for the other ADRs proposed in
+the founding architecture. Each file is written in the step that builds it.
 
 What gets built next, in which order, and what each step waits on is in
 [the build plan](../BUILD_PLAN.md).

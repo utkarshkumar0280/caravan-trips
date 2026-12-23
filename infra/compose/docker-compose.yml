@@ -1,6 +1,7 @@
 # Runs the whole app on your own machine (ADR-009: zero cost, all local).
 #   docker compose -f infra/compose/docker-compose.yml up --build
 # Web: http://localhost:3000   API: http://localhost:8080   MongoDB: localhost:27017
+# Sign-in emails land in a local test inbox: http://localhost:8025
 name: caravan-trips
 
 services:
@@ -26,17 +27,31 @@ services:
       retries: 30
       start_period: 10s
 
+  mail:
+    # A pretend mail server with an inbox you can open. Nothing leaves your laptop.
+    image: axllent/mailpit:v1.28
+    ports:
+      - "8025:8025" # the inbox
+      - "1025:1025" # where the API sends mail
+
   api:
     # The Python FastAPI app in backend/ (ADR-0018).
     build: ../../backend
     environment:
       MONGODB_URI: mongodb://mongo:27017/caravan?replicaSet=rs0
       CARAVAN_DEMO_ENABLED: "true"
+      CARAVAN_WEB_URL: http://localhost:3000
+      CARAVAN_PROXY_HOPS: "1" # nginx in the web container
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+      SMTP_SECURITY: none
     ports:
       - "8080:8080"
     depends_on:
       mongo:
         condition: service_healthy
+      mail:
+        condition: service_started
     healthcheck:
       # UP once the API can reach MongoDB. The slim image has Python but no curl.
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]

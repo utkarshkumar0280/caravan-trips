@@ -15,7 +15,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from caravan.api.auth import NotSignedIn
+from caravan.api.origin import WrongOrigin
 from caravan.domain.errors import DomainError
+from caravan.services.accounts import LinkExpired, LinkNotValid, MailNotSetUp, TooManyLinks
+from caravan.services.mail import MailFailed
 
 PROBLEM_JSON = "application/problem+json"
 
@@ -54,6 +58,34 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(IdempotencyKeyReused)
     async def key_reused(request: Request, e: IdempotencyKeyReused) -> JSONResponse:
         return problem(request, 422, "Idempotency key reused", str(e))
+
+    @app.exception_handler(NotSignedIn)
+    async def not_signed_in(request: Request, e: NotSignedIn) -> JSONResponse:
+        return problem(request, 401, "Not signed in", str(e))
+
+    @app.exception_handler(WrongOrigin)
+    async def wrong_origin(request: Request, e: WrongOrigin) -> JSONResponse:
+        return problem(request, 403, "Refused", str(e))
+
+    # The web app shows two different screens for these, so each has its own title.
+    @app.exception_handler(LinkExpired)
+    async def link_expired(request: Request, e: LinkExpired) -> JSONResponse:
+        return problem(request, 410, "This link has expired", str(e))
+
+    @app.exception_handler(LinkNotValid)
+    async def link_not_valid(request: Request, e: LinkNotValid) -> JSONResponse:
+        return problem(request, 410, "This link no longer works", str(e))
+
+    @app.exception_handler(TooManyLinks)
+    async def too_many_links(request: Request, e: TooManyLinks) -> JSONResponse:
+        response = problem(request, 429, "Too many links", str(e), retryAfterSeconds=e.retry_after_seconds)
+        response.headers["Retry-After"] = str(e.retry_after_seconds)
+        return response
+
+    @app.exception_handler(MailNotSetUp)
+    @app.exception_handler(MailFailed)
+    async def no_mail(request: Request, e: Exception) -> JSONResponse:
+        return problem(request, 503, "Email is not working", str(e))
 
     @app.exception_handler(DomainError)
     async def rule_broken(request: Request, e: DomainError) -> JSONResponse:
