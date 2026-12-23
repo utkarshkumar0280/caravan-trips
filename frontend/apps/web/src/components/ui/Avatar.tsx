@@ -68,16 +68,16 @@ export function PersonAvatar({ person, size = 'sm', ring, className }: PersonAva
 }
 
 export function AvatarStack({
-  travellerIds,
+  people,
   size = 'xs',
 }: {
-  travellerIds: string[]
+  people: Person[]
   size?: keyof typeof sizes
 }) {
   return (
     <span className="flex -space-x-1.5">
-      {travellerIds.map((id) => (
-        <Avatar key={id} travellerId={id} size={size} ring />
+      {people.map((person) => (
+        <PersonAvatar key={person.id} person={person} size={size} ring />
       ))}
     </span>
   )

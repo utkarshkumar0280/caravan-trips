@@ -1,82 +1,49 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarRange, HandCoins, MapPin } from 'lucide-react'
+import { HandCoins } from 'lucide-react'
 import { CrewPanel } from '../../components/crew/CrewPanel'
 import { InviteLinkCard } from '../../components/trip/InviteLinkCard'
 import { useTripChange } from '../../components/trip/useTripChange'
 import { personFrom } from '../../components/ui/Avatar'
 import { ButtonLink } from '../../components/ui/ButtonLink'
 import { Badge, Card, SectionHeader } from '../../components/ui/Card'
-import { daysUntil, formatShortDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { isTripAdmin, stillToAgree, type SavedTrip } from '../../store/useTripsStore'
 import { routes } from '../../routes'
-import { PublicShell } from '../public/PublicShell'
+import { TripShell } from './TripShell'
 
 /**
  * The home of a group trip you made or joined. For now it holds the two things
  * to settle before anyone books: who is coming, and what you agree about money.
  */
 export function GroupTripHome({ trip }: { trip: SavedTrip }) {
-  const countdown = daysUntil(trip.startDate)
-
   return (
-    <PublicShell>
-      <div className="mx-auto w-full max-w-4xl space-y-5 py-8">
-        <div>
-          <Link
-            to={routes.trips}
-            className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-alpine-800 dark:text-slate-400 dark:hover:text-white"
-          >
-            <ArrowLeft size={15} />
-            Your trips
-          </Link>
-          <h1 className="font-display mt-3 text-3xl font-bold">{trip.name}</h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
-            {trip.destination ? (
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin size={14} />
-                {trip.destination}
-              </span>
-            ) : null}
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarRange size={14} />
-              {formatShortDate(trip.startDate)} to {formatShortDate(trip.endDate)}
-            </span>
-            {countdown > 0 ? (
-              <span>
-                {countdown} {countdown === 1 ? 'day' : 'days'} to go
-              </span>
-            ) : null}
-          </p>
-        </div>
+    <TripShell trip={trip} home>
+      <AgreementCard trip={trip} />
+      {trip.members ? (
+        <>
+          {isTripAdmin(trip) ? <InviteLinkCard trip={trip} /> : null}
+          <TripCrew trip={trip} />
+        </>
+      ) : (
+        <Card className="p-5">
+          <SectionHeader
+            title="Your crew"
+            subtitle="This trip lives on this device only, so friends cannot join it."
+          />
+        </Card>
+      )}
 
-        <AgreementCard trip={trip} />
-        {trip.members ? (
-          <>
-            {isTripAdmin(trip) ? <InviteLinkCard trip={trip} /> : null}
-            <TripCrew trip={trip} />
-          </>
-        ) : (
-          <Card className="p-5">
-            <SectionHeader
-              title="Your crew"
-              subtitle="This trip lives on this device only, so friends cannot join it."
-            />
-          </Card>
-        )}
-
-        <p className="text-center text-sm text-slate-500 dark:text-slate-400">
-          Days, bookings and expenses for your own trips are being built next. The{' '}
-          <Link
-            to={routes.startGroup}
-            className="font-medium text-alpine-700 hover:underline dark:text-alpine-300"
-          >
-            demo trip
-          </Link>{' '}
-          shows how they will look.
-        </p>
-      </div>
-    </PublicShell>
+      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
+        Days, bookings and checklists for your own trips are being built next. The{' '}
+        <Link
+          to={routes.startGroup}
+          className="font-medium text-alpine-700 hover:underline dark:text-alpine-300"
+        >
+          demo trip
+        </Link>{' '}
+        shows how they will look.
+      </p>
+    </TripShell>
   )
 }
 

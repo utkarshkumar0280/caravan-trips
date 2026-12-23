@@ -1,14 +1,18 @@
+import { lazy } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { Compass } from 'lucide-react'
 import { ButtonLink } from '../../components/ui/ButtonLink'
 import { EmptyState } from '../../components/ui/Card'
 import { useTrips, useTripsStore, type SavedTrip } from '../../store/useTripsStore'
-import { routes } from '../../routes'
+import { routes, soloPages } from '../../routes'
 import { PublicShell } from '../public/PublicShell'
 import { SoloToday } from '../solo/SoloToday'
 import type { SoloPageProps } from '../solo/useSoloView'
 import { AgreementPage } from './AgreementPage'
 import { GroupTripHome } from './GroupTripHome'
+
+// It brings the charts, which are heavy.
+const TripExpenses = lazy(() => import('./TripExpenses').then((m) => ({ default: m.TripExpenses })))
 
 /** `/trips/:tripId`: one address per trip, and the trip's kind picks the page (ADR-0021). */
 export function TripPage() {
@@ -25,6 +29,23 @@ export function SoloTripPage({ page: Page }: { page: (props: SoloPageProps) => R
     <WithTrip>
       {(trip) =>
         trip.kind === 'solo' ? <Page trip={trip} /> : <Navigate to={routes.trip(trip.id)} replace />
+      }
+    </WithTrip>
+  )
+}
+
+/** A solo trip has its own Money page. A trip that lives on this device only has no expenses. */
+export function TripExpensesPage() {
+  return (
+    <WithTrip>
+      {(trip) =>
+        trip.kind === 'solo' ? (
+          <Navigate to={`${routes.trip(trip.id)}/${soloPages.money}`} replace />
+        ) : trip.members ? (
+          <TripExpenses trip={trip} />
+        ) : (
+          <Navigate to={routes.trip(trip.id)} replace />
+        )
       }
     </WithTrip>
   )

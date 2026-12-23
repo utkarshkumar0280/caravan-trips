@@ -72,13 +72,15 @@ interface TripDataState {
   books: Record<string, Book>
   /** Trips we asked about since the app opened, and how it went. Not saved. */
   loaded: Record<string, 'loading' | 'ready' | 'offline'>
+  /** The last try to send did not get through. Until then, saving is too quick to mention. */
+  stalled: boolean
 }
 
 const EMPTY: Book = { trips: {}, pile: [], clashes: [], refused: [] }
 const NOTHING: Lists = { expenses: [], settlements: [] }
 
 export const useTripData = create<TripDataState>()(
-  persist((): TripDataState => ({ books: {}, loaded: {} }), {
+  persist((): TripDataState => ({ books: {}, loaded: {}, stalled: false }), {
     name: 'caravan-trips/trip-data',
     storage: createPersistStorage<Pick<TripDataState, 'books'>>(activeAdapter),
     partialize: ({ books }) => ({ books }),
@@ -153,13 +155,28 @@ export function settleClash(clash: Clash, keep: 'mine' | 'theirs'): void {
 
 export function dismissRefused(key: string): void {
   const owner = me()
-  if (owner)
-    edit(owner, (book) => ({ refused: book.refused.filter((r) => r.change.key !== key) }))
+  if (owner) edit(owner, (book) => ({ refused: book.refused.filter((r) => r.change.key !== key) }))
 }
 
 // Talking to the server.
 
+/** How long to wait before trying again by ourselves. The free server may be waking up. */
+const TRY_AGAIN_MS = 30_000
 let sending = false
+let again: ReturnType<typeof setTimeout> | undefined
+
+function stall(): void {
+  useTripData.setState({ stalled: true })
+  clearTimeout(again)
+  again = setTimeout(() => void sendPile(), TRY_AGAIN_MS)
+}
+
+/**
+ * Something just added gets its real id from the server a moment later. Its row on
+ * the screen keeps the first one, or a form open on it would close mid-sentence.
+ */
+const firstIds = new Map<string, string>()
+export const rowKey = (id: string): string => firstIds.get(id) ?? id
 
 /** Send the pile, oldest first, one at a time. Stops at the first one that cannot go yet. */
 export async function sendPile(): Promise<void> {
@@ -176,7 +193,10 @@ export async function sendPile(): Promise<void> {
       const tried = { ...next, tries: next.tries + 1 }
       edit(owner, (book) => ({ pile: book.pile.map((c) => (c.key === next.key ? tried : c)) }))
       const answer = await from.send(tried)
-      if (answer.is === 'later') return
+      if (answer.is === 'later') return stall()
+      useTripData.setState({ stalled: false })
+      if (tried.do === 'add' && answer.is === 'done' && answer.item)
+        firstIds.set(answer.item.id, tried.id)
       edit(owner, (book) => afterAnswer(book, tried, answer))
     }
   } finally {
@@ -226,8 +246,9 @@ export async function loadTripData(tripId: string): Promise<void> {
   const owner = me()
   const from = server
   if (!owner || !from) return
-  const say = (how: 'loading' | 'ready' | 'offline') =>
+  const say = (how: 'loading' | 'ready' | 'offline'): void => {
     useTripData.setState((s) => ({ loaded: { ...s.loaded, [tripId]: how } }))
+  }
   if (!useTripData.getState().loaded[tripId]) say('loading')
   await loadedFromDevice(useTripData)
   for (let again = 0; again < 5; again += 1) {
@@ -271,7 +292,8 @@ export function connectTripData(next: TripDataServer): () => void {
     globalThis.removeEventListener?.('online', wake)
     globalThis.removeEventListener?.('focus', wake)
     server = null
-    useTripData.setState({ loaded: {} })
+    clearTimeout(again)
+    useTripData.setState({ loaded: {}, stalled: false })
   }
 }
 
@@ -282,6 +304,7 @@ export function useTripItems(tripId: string) {
   const owner = useAuthStore((s) => s.account?.email)
   const book = useTripData((s) => (owner ? (s.books[owner] ?? NO_BOOK) : NO_BOOK))
   const loaded = useTripData((s) => s.loaded[tripId])
+  const stalled = useTripData((s) => s.stalled)
 
   useEffect(() => void loadTripData(tripId), [tripId, owner])
 
@@ -299,13 +322,13 @@ export function useTripItems(tripId: string) {
       expenses: expenses.items,
       settlements: settlements.items,
       /** Ids of what the server has not taken yet. */
-      waiting: new Set([...expenses.waiting, ...settlements.waiting]),
-      waitingCount: pile.length,
+      waiting: new Set(stalled ? [...expenses.waiting, ...settlements.waiting] : []),
+      waitingCount: stalled ? pile.length : 0,
       clashes: book.clashes.filter((c) => c.mine.tripId === tripId),
       refused: book.refused.filter((r) => r.change.tripId === tripId),
       /** False only on the very first visit, before anything arrived. */
       known: tripId in book.trips || loaded === 'ready',
       offline: loaded === 'offline',
     }
-  }, [book, tripId, loaded])
+  }, [book, tripId, loaded, stalled])
 }

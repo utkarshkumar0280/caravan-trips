@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { Booking, Comment, Day, Expense, Place, Traveller } from '../types/trip'
+import type { Booking, Comment, Day, Expense, Place, Settlement, Traveller } from '../types/trip'
 import {
   netBalances,
   scopeOf,
@@ -59,28 +59,34 @@ export interface LedgerView {
   totalPlanned: number
 }
 
+/** All the sums for one trip's money. The demo and your own trips use the same ones. */
+export function ledgerOf(
+  ids: string[],
+  expenses: Expense[],
+  settlements: Settlement[],
+): LedgerView {
+  const net = netBalances(ids, expenses, settlements)
+  const byCategory = sumByCategory(expenses)
+  const totals = Object.values(byCategory).reduce(
+    (acc, bucket) => ({ paid: acc.paid + bucket.paid, planned: acc.planned + bucket.planned }),
+    { paid: 0, planned: 0 },
+  )
+  return {
+    net,
+    netWithPlanned: netBalances(ids, expenses, settlements, { includePlanned: true }),
+    transfers: settleUp(net),
+    paidBy: totalPaidBy(ids, expenses),
+    perPerson: totalPerPerson(ids, expenses),
+    byCategory,
+    totalPaid: totals.paid,
+    totalPlanned: totals.planned,
+  }
+}
+
 export function useLedger(): LedgerView {
   const expenses = useTripStore((s) => s.expenses)
   const settlements = useTripStore((s) => s.settlements)
-
-  return useMemo(() => {
-    const net = netBalances(travellerIds, expenses, settlements)
-    const byCategory = sumByCategory(expenses)
-    const totals = Object.values(byCategory).reduce(
-      (acc, bucket) => ({ paid: acc.paid + bucket.paid, planned: acc.planned + bucket.planned }),
-      { paid: 0, planned: 0 },
-    )
-    return {
-      net,
-      netWithPlanned: netBalances(travellerIds, expenses, settlements, { includePlanned: true }),
-      transfers: settleUp(net),
-      paidBy: totalPaidBy(travellerIds, expenses),
-      perPerson: totalPerPerson(travellerIds, expenses),
-      byCategory,
-      totalPaid: totals.paid,
-      totalPlanned: totals.planned,
-    }
-  }, [expenses, settlements])
+  return useMemo(() => ledgerOf(travellerIds, expenses, settlements), [expenses, settlements])
 }
 
 export function useExpenseScope(expense: Expense) {

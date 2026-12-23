@@ -199,11 +199,12 @@ flowchart TD
 | `/solo/safety`, `/solo/money`, `/solo/getting-around`, `/solo/people` | Solo trip pages | Demo: anyone. Real: signed in | [Built] |
 | `/`, `/itinerary`, `/itinerary/:dayId`, `/expenses`, `/checklists`, `/crew`, `/bookings` | Group trip pages | Signed in (demo sign-in today) | [Built] |
 | `/trips/:tripId/money-agreement` | Group money agreement | In the trip | Built [Decided: first group money feature] |
-| `/trips/:tripId` | One trip's own home | In the trip | Built; days, bookings and expenses to come |
+| `/trips/:tripId` | One trip's own home | In the trip | Built; days and bookings to come |
+| `/trips/:tripId/expenses` | Its expenses. On a solo trip: `/money` | In the trip | [Built, ADR-0025] |
 | `/account` | Name, email, sign out, delete account | Signed in | To build |
 
 [Proposed] Once there is more than one real trip, group and solo pages move
-under `/trips/:tripId/...` (for example `/trips/abc/expenses`), and the layout
+under `/trips/:tripId/...` (for example `/trips/abc/expenses`, built), and the layout
 picks the group or solo menu from `trip.kind`. The demo keeps today's routes.
 This waits for the backend; until then a created group trip's card opens the
 demo trip and says so. Every route path lives in one file, `src/routes.ts`
@@ -547,6 +548,10 @@ Leaflet map of the day's route.
 ### 7.9 Expenses `/expenses` [Built]
 New expense form, list with filters, Budget panel, Settle up panel ("who pays
 whom"), "Where it goes" chart, "Costs people forget", export to Excel/PDF.
+Your own trips use the same screens at `/trips/:tripId/expenses`, with "Your
+share" next to the money agreement's figure in place of the demo's budgets. When two people changed the same
+expense, a card at the top shows both, with "Keep mine" and "Keep the other one". "Only I can
+see this" hides a personal expense from the rest.
 
 ### 7.10 Money agreement `/trips/:tripId/money-agreement` [Built; details Proposed]
 The agreement can already be written while creating a group trip (7.6, Built
@@ -755,8 +760,8 @@ All of these run on local demo data and fake stores in this phase.
 3. ~~My trips (7.5) and Create group trip (7.6).~~ Done locally.
 4. ~~Money agreement page (7.10).~~ Done 23 Dec.
 5. ~~Join an invite (7.21), with a link.~~ Done 23 Dec.
-6. ~~A page for each trip under `/trips/:tripId`.~~ Done 23 Dec. Its days,
-   bookings and expenses come with step 7 of `BUILD_PLAN.md`.
+6. ~~A page for each trip under `/trips/:tripId`.~~ Done 23 Dec. Its
+   expenses too. Days and bookings come with step 7 of `BUILD_PLAN.md`.
 7. Ask Caravan panel in the real app (7.19), using the prototype's ten states
    and canned answers. This is where `Toast` with Undo is built.
 8. Account page (7.20).

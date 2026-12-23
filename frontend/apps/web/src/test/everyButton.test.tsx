@@ -8,9 +8,15 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import App from '../App'
 import { createApi, type Schemas } from '../api/client'
 import { apiSignIn } from '../sync/signInServer'
+import { apiTripData } from '../sync/tripDataServer'
 import { apiTrips } from '../sync/tripsServer'
 import { connectSignIn, useAuthStore } from '../store/useAuthStore'
+import { connectTripData, useTripData } from '../store/useTripData'
 import { connectTrips, useTripsStore } from '../store/useTripsStore'
+// Loaded on demand in the app. Here they are fetched first, so no page is still empty when we look.
+import '../pages/Expenses'
+import '../pages/Itinerary'
+import '../pages/trip/TripExpenses'
 import { useTripStore } from '../store/useTripStore'
 import { useSoloDemo } from '../store/useSoloDemo'
 
@@ -55,6 +61,20 @@ const trips: Schemas['TripResponse'][] = [
     },
   },
 ]
+const dinner = {
+  id: 'e1',
+  description: 'Dinner',
+  category: 'food',
+  date: '2027-06-02',
+  status: 'planned',
+  paidBy: 'm1',
+  original: { amountMinor: 80000, currency: 'INR' },
+  amount: { amountMinor: 80000, currency: 'INR' },
+  split: { mode: 'equal', participants: ['m1', 'm2'] },
+  version: 1,
+  addedBy: 'm1',
+  createdAt: '2027-06-02T15:00:00Z',
+}
 let calls = 0
 const api = (async (url: string, init: RequestInit) => {
   calls += 1
@@ -62,6 +82,8 @@ const api = (async (url: string, init: RequestInit) => {
   if (url === '/api/auth/me')
     return who === 'server' ? say(me) : say({ title: 'Not signed in' }, 401)
   if (url === '/api/trips' && init.method === 'GET') return say(trips)
+  if (url.endsWith('/expenses') && init.method === 'GET') return say([dinner])
+  if (url.endsWith('/settlements') && init.method === 'GET') return say([])
   if (url === '/api/join/look')
     return say({
       tripName: 'Spiti',
@@ -90,12 +112,15 @@ async function open(path: string) {
     useSoloDemo.getState().reset()
     useAuthStore.setState({ account: null, pending: null })
     useTripsStore.setState({ trips: [], cached: null })
+    useTripData.setState({ books: {}, loaded: {}, stalled: false })
   })
   window.history.replaceState(null, '', path)
   const call = createApi('', api)
   const a = connectSignIn(apiSignIn(call))
   const b = connectTrips(apiTrips(call))
+  const c = connectTripData(apiTripData(call))
   off = () => {
+    c()
     b()
     a()
   }
@@ -127,6 +152,7 @@ const SOLO = [
 ]
 const DEMO = ['/', '/itinerary', '/expenses', '/checklists', '/crew', '/bookings']
 const MINE = [
+  '/trips/g/expenses',
   '/trips',
   '/trips/new',
   '/trips/g',

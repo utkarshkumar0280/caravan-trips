@@ -14,7 +14,7 @@ import { AuthCallback } from './pages/public/AuthCallback'
 import { JoinTrip } from './pages/public/JoinTrip'
 import { MyTrips } from './pages/MyTrips'
 import { CreateTrip } from './pages/CreateTrip'
-import { SoloTripPage, TripAgreementPage, TripPage } from './pages/trip/TripPage'
+import { SoloTripPage, TripAgreementPage, TripExpensesPage, TripPage } from './pages/trip/TripPage'
 import { SoloSetup } from './pages/solo/SoloSetup'
 import { SoloToday } from './pages/solo/SoloToday'
 import { SoloSafety } from './pages/solo/SoloSafety'
@@ -82,6 +82,14 @@ export default function App() {
           <Route path={routePath(routes.newTrip)} element={<CreateTrip />} />
           <Route path={routePath(routes.trip(':tripId'))} element={<TripPage />} />
           <Route path={routePath(routes.agreement(':tripId'))} element={<TripAgreementPage />} />
+          <Route
+            path={routePath(routes.tripExpenses(':tripId'))}
+            element={
+              <Loading>
+                <TripExpensesPage />
+              </Loading>
+            }
+          />
           {SOLO_PAGES.map(({ path, page }) => (
             <Route
               key={path}

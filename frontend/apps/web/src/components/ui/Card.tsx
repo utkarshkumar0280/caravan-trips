@@ -6,11 +6,14 @@ interface CardProps {
   className?: string
   /** Lifts the card on hover. Use for anything clickable. */
   interactive?: boolean
+  /** `alert` makes a screen reader say it as soon as it appears. */
+  role?: 'alert'
 }
 
-export function Card({ children, className, interactive }: CardProps) {
+export function Card({ children, className, interactive, role }: CardProps) {
   return (
     <div
+      role={role}
       className={cx(
         'rounded-card border border-alpine-100 bg-white shadow-sm',
         'dark:border-slate-800 dark:bg-slate-900',
