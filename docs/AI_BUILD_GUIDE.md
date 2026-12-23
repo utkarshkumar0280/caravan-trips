@@ -61,7 +61,7 @@ From `main` on GitHub and your `PROGRESS.md` of 21 Dec.
 | AI plan | Decided, merged | ADR-0019 (PR 4) |
 | Free hosting + first AI PR order | Planned, merged | `docs/FREE_HOSTING_AND_FIRST_AI_BUILD.md` (PR 6) |
 | AI chat look and flow | 10 clickable screens W01 to W10 | `prototype/` (PR 3) |
-| UI phase work (your laptop) | Routes file, ConfirmDialog, StepForm, emailed-link sign-in screens, solo/group fork, solo setup and home, create group trip with money agreement, My trips. 163 tests pass | Your local folder, **not in git yet** |
+| UI phase work (your laptop) | Routes file, ConfirmDialog, StepForm, emailed-link sign-in screens, solo/group fork, solo setup and home, create group trip with money agreement, My trips. 163 tests pass | `frontend/apps/web/src`, in git since 23 Dec |
 
 ### Not started
 
@@ -75,14 +75,9 @@ From `main` on GitHub and your `PROGRESS.md` of 21 Dec.
 
 ### Three things to sort out before you start
 
-1. **Put your local work in git.** Your progress file says the folder has no
-   `.git`. Before building AI, clone the repo fresh, copy your work in on a new
-   branch (for example `feat/ui-phase-dec-18-21`), and open a PR. Otherwise the
-   AI branches and your UI work will drift apart.
-2. **PRs 8, 9 and 10 are still open on GitHub** (checked 21 Dec): PR 8 (solo
-   screens), PR 9 (mark merged ADRs Accepted) and PR 10 (DESIGN.md). Your local
-   folder doesn't have PR 8, and you rebuilt the solo work fresh. Decide which
-   solo version wins before merging PR 8, or you will have two.
+1. ~~Put your local work in git.~~ Done on 23 Dec. On your laptop, clone the
+   repo fresh and work in that clone from now on.
+2. ~~Two solo versions.~~ Yours is the one in the repo (DESIGN.md section 15).
 3. **Stale database data.** You already met this: old Java documents in the
    `mongo-data` volume broke the Python app. Milestone AI-9 changes the Mongo
    image, so it uses a **new volume name** on purpose and starts clean.

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Compass } from 'lucide-react'
 import { Button } from '../components/ui/Button'
+import { routes } from '../routes'
 
 export function NotFound() {
   return (
@@ -10,7 +11,7 @@ export function NotFound() {
       <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">
         That page is not part of this trip. Happens on the Malana road too.
       </p>
-      <Link to="/">
+      <Link to={routes.overview}>
         <Button variant="primary">Back to the overview</Button>
       </Link>
     </div>

@@ -3,15 +3,14 @@
 - Status: Proposed on Dec 21 2026. It writes down what Utkarsh built on his
   own laptop between Dec 18 and 21. It becomes Accepted when he merges the PR
   that adds it.
-- Built: in the web app on Utkarsh's laptop, on demo data and fake stores.
-  **That code is not in this repository yet**, because his working copy is
-  not under git. Nothing is built in the backend.
-- Code (on his laptop, paths inside `frontend/apps/web/src`): the `/start`,
+- Built: in the web app, on demo data and fake stores. Nothing is built in the
+  backend yet.
+- Code (paths inside `frontend/apps/web/src`): the `/start`,
   `/start/solo` and `/start/group` pages, `/solo/setup`, `/solo` with
   `SoloLayout`, `lib/checkIns.ts`, `/trips/new`, `/trips`, and the shared
   `StepForm`, `StepBar` and `ChoiceGroup`. Test: `test/tripFlows.test.tsx`.
 - Related: ADR-0020 (roles), ADR-0021 (solo and group share one trip model,
-  still Proposed in PR 8), ADR-0022 (sign-in by emailed link).
+  still Proposed, on PR 8's branch), ADR-0022 (sign-in by emailed link).
 
 ## Context
 On Dec 18 Utkarsh decided that the app opens signed out, that Get started asks

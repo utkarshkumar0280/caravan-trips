@@ -14,6 +14,7 @@ import { ExportMenu } from '../components/ExportMenu'
 import { CrewRoles } from '../components/crew/CrewRoles'
 import { RoleBadge } from '../components/RoleBadge'
 import { roleOf } from '../lib/roles'
+import { routes } from '../routes'
 
 export function Crew() {
   return (
@@ -189,7 +190,7 @@ function CommentFeed() {
                     on{' '}
                     {comment.targetType === 'day' ? (
                       <Link
-                        to={`/itinerary/${comment.targetId}`}
+                        to={routes.day(comment.targetId)}
                         className="underline-offset-2 hover:underline"
                       >
                         {commentTargetLabel(comment)}

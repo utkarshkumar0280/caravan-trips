@@ -33,7 +33,7 @@ anyone's money.
 | 0005 | React web app | Built | - |
 | 0006 | API contract | Not built | 5 |
 | 0007 | MongoDB rules: migrations, validators | Repositories built; migrations and validators not | 4 and 7 |
-| 0008 | Identity and sign-in | Not built. Its Keycloak idea is replaced by your emailed links (0022) | 3 |
+| 0008 | Identity and sign-in | Built. Its Keycloak idea is replaced by your emailed links (0022) | - |
 | 0009 | Free runtime | Local part built; hosting not | 11 |
 | 0010 | Background jobs | Not built | 8 |
 | 0011 | Live updates | Not built | 9 |
@@ -46,8 +46,8 @@ anyone's money.
 | 0018 | Python and FastAPI | Built | - |
 | 0019 | AI | Not built | 12 |
 | 0020 | Admin and crew | Web app only | 4 |
-| 0021 | Solo and group share one model | Open, in PR 8 | 6 |
-| 0022 | Sign in with an emailed link | Your screens, fake sending | 3 and 5 |
+| 0021 | Solo and group share one model | Open, on PR 8's branch | 6 |
+| 0022 | Sign in with an emailed link | Your screens and the backend are built, not connected yet | 5 |
 | 0023 | Solo or group fork, money agreement | Your screens, fake stores | 6 |
 
 ### What changed from the founding document
@@ -70,25 +70,22 @@ OK in that PR.
 
 ## The steps
 
-### Step 1. Tidy the folders, and this plan
-- **Builds:** your upload moved into `frontend/apps/web`, duplicates and
-  `__pycache__` removed, this file.
-- **Tests:** type check, web tests and build all pass.
-- **Waits on:** nothing.
+### Step 1. Tidy the folders, and this plan. Done
+- **Built:** every web file you uploaded is in `frontend/apps/web`, with the
+  duplicates and `__pycache__` gone.
 
-### Step 2. The rest of your web screens
-- **Builds:** your sign-in, solo, create trip and My trips screens.
-- **Tests:** your own 163.
-- **Waits on:** the files that did not reach GitHub (list below).
+### Step 2. Your web screens. Done
+- **Built:** your sign-in, solo, create trip and My trips screens, all 163 of
+  your tests passing.
 
-### Step 3. Sign-in in the backend (ADR-0022, replaces 0008)
+### Step 3. Sign-in in the backend (ADR-0022, replaces 0008). Done
 - **Builds:** ask for a link, use it once, stay signed in with a cookie the
   page's own scripts cannot read, sign out. Limits on how many links anyone
   can ask for. Email goes through any normal mail server; on a laptop it lands
   in a local test inbox, so no account is needed.
 - **Tests:** expired link, used link, two clicks at the same instant, too many
   requests, a request from another website.
-- **Waits on:** nothing. Choosing the real mail provider can come later.
+- **Later:** choosing the real mail provider.
 
 ### Step 4. Permissions (ADR-0020, 0017, and 0007's migrations)
 - **Builds:** real trips with an admin and crew; every trip address checks
@@ -160,29 +157,11 @@ OK in that PR.
 - **Builds:** Claude or Cursor can read a trip and propose changes.
 - **Waits on:** step 12. It stays last, as the ADR review suggested.
 
-## Files that did not reach GitHub
-
-Your two uploads on 23 Dec brought 39 files from `src`. These are missing, and
-nothing in the repo can stand in for them:
-
-| Folder | Files |
-| --- | --- |
-| `src/lib` | `auth.ts`, `auth.test.ts`, `useOnlineStatus.ts` |
-| `src/store` | `useAuthStore.ts`, `useTripsStore.ts` |
-| `src/pages` | `CreateTrip.tsx`, `MyTrips.tsx` |
-| `src/pages/public` | `AuthCallback`, `CheckEmail`, `ChooseTripKind`, `SignIn`, `SignUp`, `StartGroup`, `StartSolo` (all `.tsx`), and `AuthCard` wherever it lives |
-| `src/pages/solo` | `SoloSetup.tsx`, `SoloToday.tsx` |
-
-Send the **whole** folders `pages`, `store`, `lib`, `sync` and `data`, not only
-these names. The older files with the same names may have changed on your laptop
-too, and a list made from the imports cannot see that. Leave out
-`data/private.local.json`: it holds booking codes and must never reach GitHub.
-
 ## Questions only you can answer
 
 | # | Question | Suggestion | Needed by |
 | --- | --- | --- | --- |
 | 1 | How does a friend join a trip: a link, a code or a phone number? | A link | Step 6 |
-| 2 | Which solo version stays: yours or PR 8's? | Yours, plus the four extra pages only PR 8 has (Safety, Money, Getting around, Meet people) | Step 6 |
+| 2 | Your solo version is in. Do you also want the four pages only PR 8 had (Safety, Money, Getting around, Meet people)? | Yes, rebuilt on your version | Step 6 |
 | 3 | Is a solo trip stored as a group of one? | Yes: inviting a friend later just works | Step 6 |
 | 4 | Must a safety contact have a Caravan account? | Yes, your Dec 18 rule was "registered emails" | Step 8 |

@@ -83,7 +83,7 @@ brings real sign-in:
   never leave a trip with none. The web app hides the
   buttons, but only the server can really enforce the rule.
 
-## Update, Dec 21 2026 (Utkarsh's own build, not in this repository yet)
+## Update, Dec 21 2026 (Utkarsh's own build, in this repository since Dec 23)
 - Every "are you sure?" on the Crew page now uses the shared `ConfirmDialog`:
   a real dialog that traps focus, cancels on Escape and gives focus back to
   the button that opened it. It replaced an inline panel that had neither,

@@ -30,8 +30,8 @@ Every rule and screen carries one tag, so the assistant knows what is settled.
 | **[Built]** | Already in the code. The file is given. | Reuse it; do not rebuild from scratch. |
 | **[Proposed]** | Suggested in this file, not yet agreed by Utkarsh. | Build it this way, but keep it easy to change. |
 | **[Open]** | Not decided. | Do not build past it. Leave a clearly marked placeholder. |
-| **[Built locally]** | Utkarsh built it on his own laptop (18 to 21 Dec). **His copy is not under git yet, so the code is not in this repository.** | Use his copy once it is pushed (section 15). Until then, do not rebuild it from scratch. |
-| **[Built in PR 8]** | Built in pull request 8, which is **still open** and not in `main`. | Wait for the reconciliation in section 15 before building on it. |
+| **[Built locally]** | Utkarsh built it on his own laptop (18 to 21 Dec). **It is in this repository since 23 Dec**, under `frontend/apps/web/src`. | Reuse it, the same as [Built]. |
+| **[Built in PR 8]** | Built in pull request 8, which was closed without merging. **Not in `main`**; kept on the branch `feat/get-started-and-admin-rules`. | See section 15 before using any of it. |
 
 Everything in the pull requests Utkarsh merged counts as **accepted**, including
 the choices the ADRs listed "for his OK" (Utkarsh, 18 Dec). Questions an ADR
@@ -748,8 +748,7 @@ chat panel shows hand-written answers, like `prototype/` does.
 
 All of these run on local demo data and fake stores in this phase.
 
-0. **First, put Utkarsh's local work under git and reconcile it with PR 8**
-   (section 15). Nothing below should start on a copy that is not in git.
+0. ~~Put Utkarsh's local work under git.~~ Done on 23 Dec (section 15).
 1. ~~Pull routes into `src/routes.ts`; add `OfflineBanner`, `ConfirmDialog`,
    `StepBar`.~~ Done locally. `Toast` waits for the AI chat.
 2. ~~Sign-up, sign-in, check-your-email, callback screens (7.4) against a fake
@@ -799,19 +798,18 @@ a 375 px pass is still owed.
 admin and crew roles on the Crew page, all group trip pages, the Python
 backend (no accounts or roles yet), the AI chat prototype in `prototype/`.
 
-**In PR 8 (still open on GitHub on 21 Dec; arrives in `main` when merged):**
+**In PR 8 (closed without merging, kept on its branch):**
 the solo or group question (`/start`), solo start, solo setup and all solo
 pages (Today, Safety, Money, Getting around, Meet people), check-ins with the
 15 minute rule, ADR-0021, `docs/SOLO_AND_GROUP_TRAVEL.md`.
 
-**Built locally, on Utkarsh's laptop, not in git yet (18 to 21 Dec):**
+**Built locally by Utkarsh (18 to 21 Dec), in this repository since 23 Dec:**
 `src/routes.ts`; `ConfirmDialog`, `OfflineBanner`, `StepBar`, `StepForm`,
 `ChoiceGroup`, `AuthCard`; sign-in by emailed link (`/signup`, `/signin`,
 `/signin/check-email`, `/auth/callback`, fake sending); `/start` with
 `/start/solo` and `/start/group`; `/solo/setup`, `/solo`, `SoloLayout`,
 `lib/checkIns.ts`; `/trips/new` with the money agreement inside; `/trips` My
-trips. His report: typecheck, build and lint pass, and 163 tests pass across
-12 files.
+trips. Type check, build and all 163 tests pass here too.
 
 **Not built yet:** solo Safety, Money, Getting around and Meet people outside
 PR 8; `Toast` with Undo; per-trip routes; joining by invite (`/join/:code`);
@@ -821,33 +819,25 @@ roles in the backend.
 
 ---
 
-## 15. Two solo versions, and getting the local work into git
+## 15. Two solo versions, and which one is here
 
-**The local copy is not a git repository.** Utkarsh's working folder has no
-`.git`, so none of the work in section 14's "Built locally" list is saved in
-version control or on GitHub yet. Until it is, one lost laptop loses it, and
-nobody else can build on it.
+On 23 Dec Utkarsh pushed his own screens and asked for one pull request with
+them in the right place. So **his solo version is the one in this repository**:
+`/start`, `/start/solo`, `/solo/setup`, `/solo`, `SoloLayout` and
+`lib/checkIns.ts`.
 
-**PR 8 was never in that copy.** The local solo work was written fresh from
-this file, not from PR 8. Both versions use some of the same file names, so
-they will clash when both reach `main`:
+PR 8's version was written separately and uses some of the same file names, so
+the two were not mixed. PR 8 was closed without merging. Its branch,
+`feat/get-started-and-admin-rules`, still holds things that exist nowhere else:
 
-| Same job | PR 8 (open on GitHub) | Built locally |
-| --- | --- | --- |
-| Solo or group question | `pages/public/ChooseTripKind.tsx` | the `/start` page |
-| Solo start | `pages/public/SoloStart.tsx` | the `/start/solo` page |
-| Solo setup | `pages/solo/SoloSetup.tsx` | the `/solo/setup` page, built on `StepForm` |
-| Solo home | `pages/solo/SoloToday.tsx` | the `/solo` page |
-| Solo frame | `components/layout/SoloLayout.tsx` | `SoloLayout` (same name) |
-| Check-in rule | `lib/checkIns.ts` | `lib/checkIns.ts` (same name, same 15-minute rule) |
-| Solo pages only PR 8 has | `SoloSafety`, `SoloMoney`, `SoloGettingAround`, `SoloMeet`, `soloMoney.ts`, `useSoloStore.ts`, `types/solo.ts`, `data/soloTrip.ts` | not built |
-| Docs only PR 8 has | ADR-0021, `docs/SOLO_AND_GROUP_TRAVEL.md` | none |
+| Only on PR 8's branch | What it is |
+| --- | --- |
+| `SoloSafety`, `SoloMoney`, `SoloGettingAround`, `SoloMeet` | Four more solo pages |
+| `soloMoney.ts`, `useSoloStore.ts`, `types/solo.ts` | What those pages need |
+| ADR-0021, `docs/SOLO_AND_GROUP_TRAVEL.md` | The decision and the research |
 
-[Open] Which to keep is Utkarsh's call. A simple path: push the local work
-first on its own branch, then bring in the four solo pages and the docs that
-only PR 8 has, keeping the local `/start`, setup, home, layout and
-`checkIns.ts`, and close PR 8. Whichever way, ADR-0021 needs a line saying
-which files are the real ones.
+[Open] Bringing those four pages over, rebuilt on Utkarsh's version, is step 6
+of [the build plan](BUILD_PLAN.md).
 
 **Old data in MongoDB.** The local Mongo volume still held trips written by
 the old Java backend (members keyed by `_id`, not `id`), which made every trip
