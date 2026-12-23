@@ -9,13 +9,13 @@ from caravan.domain.auth import (
     LINK_LIFETIME,
     RESEND_WAIT,
     SESSION_LIFETIME,
-    TripKind,
     display_name,
     fingerprint_of,
     mask_email,
     new_secret,
     normalise_email,
 )
+from caravan.domain.trips import TripKind
 from caravan.persistence.accounts import (
     Account,
     AccountRepository,

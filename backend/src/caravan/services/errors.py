@@ -24,4 +24,16 @@ class NotAllowed(Exception):
 
 class TripIsBusy(Exception):
     def __init__(self) -> None:
-        super().__init__("Several people are changing this crew at once. Please try again.")
+        super().__init__("Several people are changing this trip at once. Please try again.")
+
+
+class JoinLinkNotValid(Exception):
+    """Wrong, too old, stopped or replaced. The answer is the same, so a guess learns nothing."""
+
+    def __init__(self) -> None:
+        super().__init__("This invite no longer works. Ask an admin of the trip for a new one.")
+
+
+class AgreementChanged(Exception):
+    def __init__(self) -> None:
+        super().__init__("Someone changed the money agreement while you read it. Please read it again.")

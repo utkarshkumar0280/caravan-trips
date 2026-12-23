@@ -6,7 +6,14 @@ from fastapi import APIRouter, Header, Request, Response
 
 from caravan.api.access import Access
 from caravan.api.auth import SignedInAccount
-from caravan.services.schemas import BalancesResponse, CreateTripRequest, TripResponse
+from caravan.services.schemas import (
+    AgreeRequest,
+    BalancesResponse,
+    CreateTripRequest,
+    PersonalDto,
+    SetAgreementRequest,
+    TripResponse,
+)
 from caravan.services.trips import TripService
 
 router = APIRouter(prefix="/api/trips", tags=["trips"])
@@ -46,3 +53,34 @@ async def get_trip(access: Access, request: Request) -> TripResponse:
 @router.get("/{trip_id}/balances")
 async def get_balances(access: Access, request: Request) -> BalancesResponse:
     return await trip_service(request).balances(access)
+
+
+@router.put(
+    "/{trip_id}/agreement",
+    response_model_exclude_none=True,
+    responses={
+        403: {"description": "Only an admin can do this"},
+        409: {"description": "It changed"},
+    },
+)
+async def set_agreement(access: Access, body: SetAgreementRequest, request: Request) -> TripResponse:
+    """Write or change the money agreement. Everyone else is asked to agree again."""
+    return await trip_service(request).set_agreement(access, body.terms, body.based_on_version)
+
+
+@router.post(
+    "/{trip_id}/agreement/agree",
+    response_model_exclude_none=True,
+    responses={409: {"description": "It changed since you read it"}},
+)
+async def agree(access: Access, body: AgreeRequest, request: Request) -> TripResponse:
+    """Tick "I agree", for yourself only."""
+    return await trip_service(request).agree(access, body.version)
+
+
+@router.put("/{trip_id}/my-setup", response_model_exclude_none=True)
+async def save_my_setup(
+    access: Access, account: SignedInAccount, body: PersonalDto, request: Request
+) -> TripResponse:
+    """Your style, daily budget, check-in time and safety contacts. Only you can see them."""
+    return await trip_service(request).save_setup(access, account, body)

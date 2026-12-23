@@ -51,6 +51,13 @@ async def ensure_indexes(db: Database) -> None:
         partialFilterExpression={"createdFrom.key": {"$exists": True}},
         name="creation_key_unique",
     )
+    # Opening a join link. Unique, so a code can only ever mean one trip.
+    await trips.create_index(
+        [("joinLink.code", ASCENDING)],
+        unique=True,
+        partialFilterExpression={"joinLink.code": {"$exists": True}},
+        name="join_code_unique",
+    )
     expenses = db[EXPENSES]
     # The guard against duplicates: one idempotency key, one expense, per trip.
     await expenses.create_index(
@@ -117,21 +124,21 @@ class TripRepository:
         except DuplicateKeyError as e:
             raise DuplicateIdempotencyKey from e
 
-    async def save_crew(self, trip: TripDocument) -> bool:
-        """Save the members and invites, but only if nobody changed the trip since it was read.
+    async def find_by_join_code(self, code: str) -> TripDocument | None:
+        doc = await self._trips.find_one({"joinLink.code": code})
+        return TripDocument.from_bson(doc) if doc else None
+
+    async def save(self, trip: TripDocument) -> bool:
+        """Save the parts that can change, but only if nobody changed the trip since it was read.
 
         Returns ``False`` when somebody did. The caller then reads it again and
         checks the rules again, so two admins can never demote each other.
         """
+        changed = trip.changeable_bson()
+        gone = {name: "" for name in ("agreement", "joinLink") if name not in changed}
         result = await self._trips.update_one(
             {"_id": trip.id, "version": trip.version},
-            {
-                "$set": {
-                    "members": [m.to_bson() for m in trip.members],
-                    "invites": [i.to_bson() for i in trip.invites],
-                },
-                "$inc": {"version": 1},
-            },
+            {"$set": changed, "$inc": {"version": 1}, **({"$unset": gone} if gone else {})},
         )
         return result.modified_count == 1
 

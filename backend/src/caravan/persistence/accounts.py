@@ -14,7 +14,7 @@ from typing import Any
 from pymongo import ASCENDING, ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from caravan.domain.auth import TripKind
+from caravan.domain.trips import TripKind
 from caravan.persistence.mongo import Database
 
 ACCOUNTS = "accounts"

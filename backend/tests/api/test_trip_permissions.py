@@ -31,7 +31,7 @@ def create(person: Person, key: str | None = None, **changes: Any) -> httpx.Resp
 
 
 def join(db: Db, trip_id: str, person: Person, name: str, role: str = "crew") -> str:
-    """Put someone in the crew. The real way to join is step 6 of the build plan."""
+    """Put someone in the crew with any role, without walking through the join link."""
     member = {
         "id": name.lower(),
         "name": name,
@@ -156,7 +156,7 @@ def test_whoever_creates_a_trip_is_its_first_admin(sign_in: SignIn) -> None:
     trip = made.json()
     assert made.headers["Location"] == f"/api/trips/{trip['id']}"
     assert trip["members"] == [{"id": trip["you"], "name": "Utkarsh", "role": "admin", "removed": False}]
-    assert trip["createdBy"] == trip["you"]
+    assert (trip["createdBy"], trip["kind"]) == (trip["you"], "group")
     assert utkarsh.ask("GET", "/api/trips").json() == [trip]
     assert "example.com" not in made.text  # emails stay private
 

@@ -1,12 +1,9 @@
-"""Creating and reading trips, who owes whom, and who is in the crew (ADR-0020)."""
+"""Creating and reading trips, who is in the crew (ADR-0020), and what they agreed (ADR-0023)."""
 
-import asyncio
 import hashlib
-import random
 import uuid
-from collections.abc import Callable
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import date, datetime
 
 from caravan.domain import roles
 from caravan.domain.errors import DomainError
@@ -15,21 +12,27 @@ from caravan.domain.money import Money, exponent_of
 from caravan.persistence.accounts import Account
 from caravan.persistence.documents import (
     PAID,
+    AgreementDocument,
     CreationKey,
     ExpenseDocument,
     InviteDocument,
     MemberDocument,
     TripDocument,
+    now,
 )
 from caravan.persistence.mongo import DuplicateIdempotencyKey, ExpenseRepository, TripRepository
 from caravan.services.access import TripAccess
-from caravan.services.errors import IdempotencyKeyReused, NotAllowed, TripIsBusy, TripNotFound
-from caravan.services.schemas import BalancesResponse, CreateTripRequest, TransferDto, TripResponse
-
-MAX_PEOPLE = 50
-"""Members and open invites together. Far above a real group, and it keeps the trip document small."""
-
-CREW_ATTEMPTS = 12
+from caravan.services.changes import MAX_PEOPLE, TripChanges, people_in
+from caravan.services.errors import AgreementChanged, IdempotencyKeyReused, TripNotFound
+from caravan.services.joining import new_join_link
+from caravan.services.schemas import (
+    AgreementTermsDto,
+    BalancesResponse,
+    CreateTripRequest,
+    PersonalDto,
+    TransferDto,
+    TripResponse,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,11 +45,12 @@ class TripService:
     def __init__(self, trips: TripRepository, expenses: ExpenseRepository) -> None:
         self._trips = trips
         self._expenses = expenses
+        self._changes = TripChanges(trips)
 
     # Creating and reading
 
     async def create(self, account: Account, key: str, request: CreateTripRequest) -> CreatedTrip:
-        """Start a group trip. Whoever creates it is its first admin."""
+        """Start a trip, for a group or for one. Whoever creates it is its first admin."""
         request_hash = hashlib.sha256(request.model_dump_json().encode("utf-8")).hexdigest()
         earlier = await self._trips.find_by_creation_key(account.id, key)
         if earlier is not None:
@@ -56,7 +60,17 @@ class TripService:
             raise DomainError("The last day comes before the first.")
         exponent_of(request.home_currency)  # refuses a code that is not real money
 
-        me = MemberDocument(id=str(uuid.uuid4()), name=account.name, role="admin", account_id=account.id)
+        if request.kind == "solo" and (request.invites or request.agreement):
+            raise DomainError("A solo trip has nobody to invite or agree with yet.")
+
+        at = now()
+        me = MemberDocument(
+            id=str(uuid.uuid4()),
+            name=account.name,
+            role="admin",
+            account_id=account.id,
+            personal=request.your_setup.to_document(account.email) if request.your_setup else None,
+        )
         trip = TripDocument(
             id=str(uuid.uuid4()),
             name=request.name.strip(),
@@ -67,6 +81,14 @@ class TripService:
             members=(me,),
             created_by=me.id,
             created_from=CreationKey(account.id, key, request_hash),
+            kind=request.kind,
+            invites=tuple(InviteDocument(str(uuid.uuid4()), n.strip(), me.id, at) for n in request.invites),
+            agreement=_agreement(request.agreement, 1, me.id, at, request.end_date)
+            if request.agreement
+            else None,
+            # A group trip is for sharing, so its link is ready at once. A solo
+            # trip gets one only when its owner asks for it.
+            join_link=new_join_link(me.id, at) if request.kind == "group" else None,
         )
         try:
             await self._trips.insert(trip)
@@ -118,13 +140,12 @@ class TripService:
 
     async def invite(self, access: TripAccess, name: str) -> TripResponse:
         def change(trip: TripDocument, actor: str) -> TripDocument:
-            here = [m for m in trip.members if not m.removed]
-            if len(here) + len(trip.invites) >= MAX_PEOPLE:
+            if people_in(trip) >= MAX_PEOPLE:
                 raise DomainError(f"A trip can have at most {MAX_PEOPLE} people.")
-            invite = InviteDocument(str(uuid.uuid4()), name.strip(), actor, datetime.now(UTC))
+            invite = InviteDocument(str(uuid.uuid4()), name.strip(), actor, now())
             return replace(trip, invites=(*trip.invites, invite))
 
-        return await self._change_crew(access, change)
+        return await self._changes.as_admin(access, change)
 
     async def cancel_invite(self, access: TripAccess, invite_id: str) -> TripResponse:
         def change(trip: TripDocument, actor: str) -> TripDocument:
@@ -133,7 +154,7 @@ class TripService:
                 raise DomainError("That invite is not open any more.")
             return replace(trip, invites=left)
 
-        return await self._change_crew(access, change)
+        return await self._changes.as_admin(access, change)
 
     async def make_admin(self, access: TripAccess, target: str) -> TripResponse:
         def change(trip: TripDocument, actor: str) -> TripDocument:
@@ -142,7 +163,7 @@ class TripService:
                 raise DomainError(f"{person.name} is already an admin.")
             return _with(trip, replace(person, role="admin"))
 
-        return await self._change_crew(access, change)
+        return await self._changes.as_admin(access, change)
 
     async def remove_admin(self, access: TripAccess, target: str) -> TripResponse:
         def change(trip: TripDocument, actor: str) -> TripDocument:
@@ -153,18 +174,26 @@ class TripService:
                 raise DomainError("A trip needs at least one admin. Make someone else an admin first.")
             return _with(trip, replace(person, role="crew"))
 
-        return await self._change_crew(access, change)
+        return await self._changes.as_admin(access, change)
 
     async def remove_member(self, access: TripAccess, target: str) -> TripResponse:
-        """They lose access at once. Their expenses and balances stay, so the money still adds up."""
+        """They lose access at once. Their expenses and balances stay, so the money still adds up.
+
+        The join link stops too: they have it, and could pass it on. What was
+        private to them (budget, safety contacts) is deleted.
+        """
 
         def change(trip: TripDocument, actor: str) -> TripDocument:
             person = _person(trip, target)
             if not roles.can_remove_member(trip.roles, trip.removed, actor, target):
                 raise DomainError("You cannot remove yourself. Ask another admin.")
-            return _with(trip, replace(person, role="crew", removed=True))
+            gone = _with(trip, replace(person, role="crew", removed=True, personal=None))
+            if trip.agreement is not None:
+                agreed = {who: at for who, at in trip.agreement.agreed.items() if who != target}
+                gone = replace(gone, agreement=replace(trip.agreement, agreed=agreed))
+            return replace(gone, join_link=None)
 
-        return await self._change_crew(access, change)
+        return await self._changes.as_admin(access, change)
 
     async def add_back(self, access: TripAccess, target: str) -> TripResponse:
         def change(trip: TripDocument, actor: str) -> TripDocument:
@@ -173,34 +202,59 @@ class TripService:
             person = next(m for m in trip.members if m.id == target)
             return _with(trip, replace(person, role="crew", removed=False))
 
-        return await self._change_crew(access, change)
+        return await self._changes.as_admin(access, change)
 
-    async def _change_crew(
-        self, access: TripAccess, change: Callable[[TripDocument, str], TripDocument]
+    # The money agreement
+
+    async def set_agreement(
+        self, access: TripAccess, terms: AgreementTermsDto, based_on: int
     ) -> TripResponse:
-        """Check the rules and save, as if in one step.
+        """Write or change it. That asks everyone again, except the admin who changed it.
 
-        Two admins may act at the same moment. Saving only works if the trip is
-        still the one the rules were checked on. If it is not, we read it again
-        and check **everything** again, including whether the person asking is
-        still an admin.
+        ``based_on`` is the version they were looking at, 0 for none. If another
+        admin changed it meanwhile, theirs is not silently thrown away.
         """
-        trip = access.trip
-        actor = access.member_id
-        for attempt in range(CREW_ATTEMPTS):
-            if attempt:
-                await asyncio.sleep(random.uniform(0, 0.02 * attempt))
-                latest = await self._trips.find_by_id(trip.id)
-                if latest is None or (actor is not None and actor in latest.removed):
-                    raise TripNotFound(trip.id)
-                trip = latest
-            if actor is None or not roles.can_add_members(trip.roles, actor):
-                admins = [m.name for m in trip.members if m.role == "admin" and not m.removed]
-                raise NotAllowed(f"Ask an admin of this trip: {', '.join(admins)}.")
-            after = change(trip, actor)
-            if await self._trips.save_crew(after):
-                return TripResponse.of(after, actor)
-        raise TripIsBusy
+
+        def change(trip: TripDocument, actor: str) -> TripDocument:
+            now_at = trip.agreement.version if trip.agreement else 0
+            if based_on != now_at:
+                raise AgreementChanged
+            agreement = _agreement(terms, now_at + 1, actor, now(), trip.end_date)
+            return replace(trip, agreement=agreement)
+
+        return await self._changes.as_admin(access, change)
+
+    async def agree(self, access: TripAccess, version: int) -> TripResponse:
+        """Tick "I agree" to exactly the version they read. Nobody can tick for someone else."""
+
+        def change(trip: TripDocument, actor: str) -> TripDocument:
+            if trip.agreement is None or trip.agreement.version != version:
+                raise AgreementChanged
+            if actor in trip.agreement.agreed:
+                return trip
+            agreed = {**trip.agreement.agreed, actor: now()}
+            return replace(trip, agreement=replace(trip.agreement, agreed=agreed))
+
+        return await self._changes.as_member(access, change)
+
+    # What is private to one traveller
+
+    async def save_setup(self, access: TripAccess, account: Account, setup: PersonalDto) -> TripResponse:
+        personal = setup.to_document(account.email)
+
+        def change(trip: TripDocument, actor: str) -> TripDocument:
+            return _with(trip, replace(_person(trip, actor), personal=personal))
+
+        return await self._changes.as_member(access, change)
+
+
+def _agreement(
+    terms: AgreementTermsDto, version: int, who: str, at: datetime, trip_ends: date
+) -> AgreementDocument:
+    """Whoever writes it has agreed to it."""
+    checked = terms.to_terms()
+    checked.check(trip_ends)
+    return AgreementDocument(checked, version, changed_by=who, changed_at=at, agreed={who: at})
 
 
 def _person(trip: TripDocument, member_id: str) -> MemberDocument:

@@ -10,7 +10,8 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field, StringConstraints
 
 from caravan.api.origin import client_address
-from caravan.domain.auth import LINK_LIFETIME, MAX_EMAIL, MAX_NAME, RESEND_WAIT, SESSION_LIFETIME, TripKind
+from caravan.domain.auth import LINK_LIFETIME, MAX_EMAIL, MAX_NAME, RESEND_WAIT, SESSION_LIFETIME
+from caravan.domain.trips import TripKind
 from caravan.persistence.accounts import Account
 from caravan.services.accounts import AccountService
 from caravan.services.errors import NotSignedIn

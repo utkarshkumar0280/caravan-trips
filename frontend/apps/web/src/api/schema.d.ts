@@ -65,6 +65,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join Trip
+         * @description Join as crew. Safe to send twice.
+         */
+        post: operations["join_trip_api_join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/join/look": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look At Invite
+         * @description Which trip a link is for. Works before signing in, and changes nothing.
+         */
+        post: operations["look_at_invite_api_join_look_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trips": {
         parameters: {
             query?: never;
@@ -100,6 +140,46 @@ export interface paths {
         get: operations["get_trip_api_trips__trip_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/agreement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Agreement
+         * @description Write or change the money agreement. Everyone else is asked to agree again.
+         */
+        put: operations["set_agreement_api_trips__trip_id__agreement_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/agreement/agree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agree
+         * @description Tick "I agree", for yourself only.
+         */
+        post: operations["agree_api_trips__trip_id__agreement_agree_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -182,6 +262,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trips/{trip_id}/join-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Join Link
+         * @description Make a new link to share. The old one stops working.
+         */
+        post: operations["new_join_link_api_trips__trip_id__join_link_post"];
+        /** Stop Join Link */
+        delete: operations["stop_join_link_api_trips__trip_id__join_link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trips/{trip_id}/members/{member_id}": {
         parameters: {
             query?: never;
@@ -240,6 +341,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trips/{trip_id}/my-setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save My Setup
+         * @description Your style, daily budget, check-in time and safety contacts. Only you can see them.
+         */
+        put: operations["save_my_setup_api_trips__trip_id__my_setup_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -273,6 +394,60 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** AgreeRequest */
+        AgreeRequest: {
+            /**
+             * Version
+             * @description The version you read. If it has changed since, the answer is 409
+             */
+            version: number;
+        };
+        /** AgreedBy */
+        AgreedBy: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Memberid */
+            memberId: string;
+        };
+        /** @enum {string} */
+        AgreedSplit: "shared-equal" | "all-equal";
+        /** AgreementResponse */
+        AgreementResponse: {
+            /** Agreed */
+            agreed: components["schemas"]["AgreedBy"][];
+            /**
+             * Changedat
+             * Format: date-time
+             */
+            changedAt: string;
+            /** Changedby */
+            changedBy: string;
+            terms: components["schemas"]["AgreementTermsDto"];
+            /** Version */
+            version: number;
+        };
+        /**
+         * AgreementTermsDto
+         * @description The money agreement. Amounts are per person, in minor units of the home currency.
+         */
+        AgreementTermsDto: {
+            /** Depositdue */
+            depositDue?: string | null;
+            /** Depositminor */
+            depositMinor?: number | null;
+            dropoutRule: components["schemas"]["DropoutRule"];
+            /**
+             * Optoutdate
+             * @description The last day to leave without paying your share
+             */
+            optOutDate?: string | null;
+            /** Perpersonestimateminor */
+            perPersonEstimateMinor?: number | null;
+            splitRule: components["schemas"]["AgreedSplit"];
+        };
         /**
          * BalancesResponse
          * @description Who owes whom, in minor units of the home currency.
@@ -288,6 +463,27 @@ export interface components {
             };
             /** Transfers */
             transfers: components["schemas"]["TransferDto"][];
+        };
+        /** @enum {string} */
+        CheckInWhen: "morning" | "night";
+        /** @enum {string} */
+        Company: "meet" | "alone";
+        /** ContactDto */
+        ContactDto: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            /**
+             * Relation
+             * @default
+             */
+            relation: string;
+            /**
+             * Seesplan
+             * @default true
+             */
+            seesPlan: boolean;
         };
         /**
          * CreateExpenseRequest
@@ -320,6 +516,7 @@ export interface components {
          * @description The body of ``POST /api/trips``. Whoever sends it becomes the trip's first admin.
          */
         CreateTripRequest: {
+            agreement?: components["schemas"]["AgreementTermsDto"] | null;
             /** Destination */
             destination?: string | null;
             /**
@@ -332,6 +529,13 @@ export interface components {
              * @default INR
              */
             homeCurrency: string;
+            /**
+             * Invites
+             * @default []
+             */
+            invites: string[];
+            /** @default group */
+            kind: components["schemas"]["TripKind"];
             /** Name */
             name: string;
             /**
@@ -339,7 +543,10 @@ export interface components {
              * Format: date
              */
             startDate: string;
+            yourSetup?: components["schemas"]["PersonalDto"] | null;
         };
+        /** @enum {string} */
+        DropoutRule: "they-pay" | "group-covers" | "only-if-replaced";
         /**
          * ExpenseResponse
          * @description An expense as the API returns it, including the shares the server worked out.
@@ -385,10 +592,64 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * InvitePreview
+         * @description What someone holding a join link may see before they join: enough to know it is the right trip.
+         */
+        InvitePreview: {
+            /**
+             * Alreadyin
+             * @description The trip's id, when you are in it already
+             */
+            alreadyIn?: string | null;
+            /** Destination */
+            destination?: string | null;
+            /**
+             * Enddate
+             * Format: date
+             */
+            endDate: string;
+            /** Invitedby */
+            invitedBy: string;
+            /** People */
+            people: number;
+            /**
+             * Startdate
+             * Format: date
+             */
+            startDate: string;
+            /** Tripname */
+            tripName: string;
+            /**
+             * Waitingfor
+             * @description Names an admin added. Empty until you sign in
+             */
+            waitingFor: components["schemas"]["Invite"][];
+        };
         /** InviteRequest */
         InviteRequest: {
             /** Name */
             name: string;
+        };
+        /** JoinLink */
+        JoinLink: {
+            /** Code */
+            code: string;
+            /**
+             * Expiresat
+             * Format: date-time
+             */
+            expiresAt: string;
+        };
+        /** JoinRequest */
+        JoinRequest: {
+            /** Code */
+            code: string;
+            /**
+             * Inviteid
+             * @description Which waiting name is you, so the trip does not wait for you twice
+             */
+            inviteId?: string | null;
         };
         /** LinkSentResponse */
         LinkSentResponse: {
@@ -404,6 +665,11 @@ export interface components {
              * @default 15
              */
             worksForMinutes: number;
+        };
+        /** LookAtInviteRequest */
+        LookAtInviteRequest: {
+            /** Code */
+            code: string;
         };
         /** Member */
         Member: {
@@ -425,6 +691,21 @@ export interface components {
             amountMinor: number;
             /** Currency */
             currency: string;
+        };
+        /** @enum {string} */
+        Pace: "slow" | "balanced" | "packed";
+        /**
+         * PersonalDto
+         * @description Your own part of the trip. Nobody else in the crew ever sees it.
+         */
+        PersonalDto: {
+            checkIn?: components["schemas"]["CheckInWhen"] | null;
+            /**
+             * Contacts
+             * @default []
+             */
+            contacts: components["schemas"]["ContactDto"][];
+            style?: components["schemas"]["StyleDto"] | null;
         };
         /**
          * Problem
@@ -455,6 +736,15 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** SetAgreementRequest */
+        SetAgreementRequest: {
+            /**
+             * Basedonversion
+             * @description The version you were looking at, or 0 for none
+             */
+            basedOnVersion: number;
+            terms: components["schemas"]["AgreementTermsDto"];
+        };
         /** SignedInResponse */
         SignedInResponse: {
             account: components["schemas"]["AccountResponse"];
@@ -462,6 +752,8 @@ export interface components {
             isNew: boolean;
             kind: components["schemas"]["TripKind"] | null;
         };
+        /** @enum {string} */
+        Sleep: "dorm" | "private" | "hotel";
         /**
          * SplitDto
          * @description A split rule on the wire. ``mode`` says which other field is used.
@@ -483,6 +775,14 @@ export interface components {
                 [key: string]: number;
             } | null;
         };
+        /** StyleDto */
+        StyleDto: {
+            company: components["schemas"]["Company"];
+            /** Dailybudgetminor */
+            dailyBudgetMinor: number;
+            pace: components["schemas"]["Pace"];
+            sleep: components["schemas"]["Sleep"];
+        };
         /** TransferDto */
         TransferDto: {
             /** Amountminor */
@@ -496,6 +796,7 @@ export interface components {
         TripKind: "solo" | "group";
         /** TripResponse */
         TripResponse: {
+            agreement?: components["schemas"]["AgreementResponse"] | null;
             /** Createdby */
             createdBy: string;
             /** Destination */
@@ -511,6 +812,9 @@ export interface components {
             id: string;
             /** Invites */
             invites: components["schemas"]["Invite"][];
+            /** @description Only admins get this */
+            joinLink?: components["schemas"]["JoinLink"] | null;
+            kind: components["schemas"]["TripKind"];
             /** Members */
             members: components["schemas"]["Member"][];
             /** Name */
@@ -525,6 +829,8 @@ export interface components {
              * @description Which member is asking. Missing for a visitor to the demo
              */
             you?: string | null;
+            /** @description Only ever your own */
+            yourSetup?: components["schemas"]["PersonalDto"] | null;
         };
         /** UseLinkRequest */
         UseLinkRequest: {
@@ -689,6 +995,90 @@ export interface operations {
             };
         };
     };
+    join_trip_api_join_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripResponse"];
+                };
+            };
+            /** @description The link is wrong, old or stopped */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    look_at_invite_api_join_look_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookAtInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitePreview"];
+                };
+            };
+            /** @description The link is wrong, old or stopped */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     my_trips_api_trips_get: {
         parameters: {
             query?: never;
@@ -771,6 +1161,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripResponse"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_agreement_api_trips__trip_id__agreement_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAgreementRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripResponse"];
+                };
+            };
+            /** @description Only an admin can do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description It changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    agree_api_trips__trip_id__agreement_agree_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgreeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripResponse"];
+                };
+            };
+            /** @description It changed since you read it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description Something is wrong with the request */
@@ -1004,6 +1491,86 @@ export interface operations {
             };
         };
     };
+    new_join_link_api_trips__trip_id__join_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripResponse"];
+                };
+            };
+            /** @description Only an admin can do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    stop_join_link_api_trips__trip_id__join_link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripResponse"];
+                };
+            };
+            /** @description Only an admin can do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     remove_member_api_trips__trip_id__members__member_id__delete: {
         parameters: {
             query?: never;
@@ -1191,6 +1758,41 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_my_setup_api_trips__trip_id__my_setup_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonalDto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripResponse"];
                 };
             };
             /** @description Something is wrong with the request */
