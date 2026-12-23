@@ -23,6 +23,7 @@ from pydantic_ai.models import Model
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import UsageLimits
 
+from caravan.ai.search import Meanings, find
 from caravan.ai.words import (
     amounts_in,
     claims,
@@ -37,7 +38,7 @@ from caravan.domain.errors import DomainError
 from caravan.persistence.documents import MemberDocument
 from caravan.services.access import TripAccess
 from caravan.services.expenses import ExpenseService
-from caravan.services.planning import BookingService, ChecklistService, PlanService
+from caravan.services.planning import BookingService, ChecklistService, CommentService, PlanService
 from caravan.services.schemas import CreateExpenseRequest, MoneyDto, SplitDto
 from caravan.services.trips import TripService
 from caravan.telemetry import step
@@ -48,7 +49,7 @@ PROMPT = "trip_chat.v1"
 MOST_LINES = 80
 """A small model loses its way in a long text, and a free key counts every word."""
 
-type Page = Literal["expenses", "plan", "bookings", "checklists"]
+type Page = Literal["expenses", "plan", "bookings", "checklists", "crew"]
 type Category = Literal["food", "stay", "transport", "activity", "shopping", "other"]
 
 
@@ -88,6 +89,8 @@ class Books:
     plans: PlanService
     bookings: BookingService
     checklist: ChecklistService
+    comments: CommentService
+    meanings: Meanings | None
 
 
 @dataclass(slots=True)
@@ -246,6 +249,57 @@ async def list_checklists(ctx: RunContext[Desk]) -> str:
     return desk.show("checklists", lines, "The checklists are empty.")
 
 
+@dataclass(frozen=True, slots=True)
+class Written:
+    """Something a person wrote, and the page it is on."""
+
+    page: Page
+    line: str
+
+
+COMMENTS_ON: dict[str, Page] = {"trip": "crew", "day": "plan", "booking": "bookings", "expense": "expenses"}
+
+
+async def _all_written(desk: Desk) -> list[Written]:
+    """Everything people wrote that this person may read. The services leave the rest out."""
+    books, access = desk.books, desk.access
+    bookings = await books.bookings.list_for_trip(access)
+    expenses = await books.expenses.list_for_trip(access)
+    plans = await books.plans.list_for_trip(access)
+    checklist = await books.checklist.list_for_trip(access)
+    called = {b.id: b.title for b in bookings} | {e.id: e.description for e in expenses}
+    written = []
+    for c in await books.comments.list_for_trip(access):
+        about = c.about_id if c.about == "day" else called.get(c.about_id or "")
+        by = desk.name(c.added_by) if c.added_by else "someone"
+        written.append(Written(COMMENTS_ON[c.about], f"{by} wrote{_if(' about ', about)}: {c.text}"))
+    written += [Written("plan", f"Note on {p.title}, {p.date}: {p.note}") for p in plans if p.note]
+    written += [Written("bookings", f"Note on {b.title}: {b.note}") for b in bookings if b.note]
+    written += [Written("expenses", f"Note on {e.description}: {e.note}") for e in expenses if e.note]
+    written += [Written("checklists", f"Detail of {c.text}: {c.detail}") for c in checklist if c.detail]
+    return written
+
+
+@agent.tool
+async def search_notes(
+    ctx: RunContext[Desk],
+    looking_for: Annotated[str, Field(description="What to look for, in a few words of the question")],
+) -> str:
+    """Search what people WROTE: comments, and the notes on plans, bookings, expenses and lists. For
+    everything else than amounts and times: decisions, opinions, codes, addresses, who said what."""
+    desk = ctx.deps
+    with step("tool search_notes"):
+        written = await _all_written(desk)
+        # The model leaves things out when it repeats a question, so we search for both.
+        question = f"{looking_for} {desk.typed.splitlines()[0]}"
+        best = await find(question, [w.line for w in written], desk.books.meanings)
+    if not best:
+        return desk.show("crew", [], "Nobody wrote anything about that.")
+    for page in dict.fromkeys(written[i].page for i in best):
+        desk.show(page, [], "")
+    return desk.show(written[best[0]].page, [written[i].line for i in best], "")
+
+
 @agent.tool
 async def draft_expense(
     ctx: RunContext[Desk],
@@ -333,6 +387,7 @@ def _check(ctx: RunContext[Desk], text: str) -> str:
             "You did not use a tool. If the question is about this trip, look it up now and then answer. "
             "Packing and jobs, and who did them: list_checklists. Who paid what: list_expenses. "
             "Who owes whom: who_owes_whom. Tickets and places to sleep: list_bookings. Days: list_plans. "
+            "Anything else somebody wrote: search_notes. "
             "If the question is not about the trip, give the same answer again."
         )
     if claims(text, drafted=desk.draft is not None):

@@ -64,6 +64,15 @@ describe('asking', () => {
     expect(world.questions[0]).toMatchObject({ question: 'Who owes whom?', earlier: [] })
   })
 
+  it('finds what somebody wrote, and leads to the crew wall', async () => {
+    world.answers = [says('Ankit says it is under the blue pot.', { lookedAt: ['crew'] })]
+    open('/trips/t1/expenses')
+    await press('Ask Caravan')
+    await ask('Where is the key?')
+    const source = await screen.findByRole('link', { name: 'Crew wall' })
+    expect(source.getAttribute('href')).toBe('/trips/t1')
+  })
+
   it('says that it is thinking, and takes one question at a time', async () => {
     let answer = (_: Answer) => {}
     world.answers = [new Promise<Answer>((done) => (answer = done))]

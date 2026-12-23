@@ -13,7 +13,7 @@ import { addItem, type TripItems } from './useTripData'
  * saves one, and from there it is an expense like any other: it works with no signal,
  * and it can be undone.
  */
-export type AskPage = 'expenses' | 'plan' | 'bookings' | 'checklists'
+export type AskPage = 'expenses' | 'plan' | 'bookings' | 'checklists' | 'crew'
 export type DraftExpense = Omit<Expense, 'id' | 'createdAt' | 'createdBy'>
 
 export interface AskAnswer {

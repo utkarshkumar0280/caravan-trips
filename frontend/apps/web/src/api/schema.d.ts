@@ -934,7 +934,7 @@ export interface components {
             /** Lefttoday */
             leftToday: number;
             /** Lookedat */
-            lookedAt: ("expenses" | "plan" | "bookings" | "checklists")[];
+            lookedAt: ("expenses" | "plan" | "bookings" | "checklists" | "crew")[];
             /** Text */
             text: string;
         };

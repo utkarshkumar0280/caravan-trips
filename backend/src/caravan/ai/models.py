@@ -1,8 +1,9 @@
 """The one place that knows about Ollama and Google. Everything else only knows "a model"."""
 
+from pydantic_ai.embeddings import EmbeddingModel
 from pydantic_ai.models import Model
 
-from caravan.ai.settings import AiSettings
+from caravan.ai.settings import DEFAULT_SEARCH_MODEL, AiSettings
 
 
 def model_for(settings: AiSettings) -> Model | None:
@@ -26,3 +27,15 @@ def model_for(settings: AiSettings) -> Model | None:
                 raise ValueError("AI_PROVIDER is gemini, but AI_GEMINI_API_KEY is empty")
             key = settings.gemini_api_key.get_secret_value()
             return GoogleModel(settings.model_name, provider=GoogleProvider(api_key=key))
+
+
+def search_model_for(settings: AiSettings) -> EmbeddingModel | None:
+    """Without one, search still finds texts by their words."""
+    if settings.provider != "ollama":
+        return None
+    from pydantic_ai.embeddings.openai import OpenAIEmbeddingModel
+    from pydantic_ai.providers.ollama import OllamaProvider
+
+    return OpenAIEmbeddingModel(
+        settings.search_model or DEFAULT_SEARCH_MODEL, provider=OllamaProvider(base_url=settings.ollama_url)
+    )

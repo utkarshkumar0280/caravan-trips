@@ -184,6 +184,40 @@ def test_it_reads_the_plan_the_bookings_and_the_lists(model: Model, spiti: Spiti
     assert answer["lookedAt"] == ["plan", "bookings", "checklists", "expenses"]
 
 
+def test_it_finds_what_somebody_wrote_and_says_where(model: Model, spiti: Spiti) -> None:
+    for text in ("The key is under the blue pot", "Good morning"):
+        wrote = {"about": "trip", "text": text}
+        spiti.ankit.ask("POST", f"{spiti.url}/comments", json=wrote, headers=key())
+    plan = {
+        "date": "2027-06-03",
+        "kind": "activity",
+        "title": "Monastery",
+        "note": "Shoes off at the key gate",
+    }
+    spiti.utkarsh.ask("POST", f"{spiti.url}/plans", json=plan, headers=key())
+    model.will(call("search_notes", looking_for="key"), "Under the blue pot.")
+
+    answer = spiti.ask("Where is the key?").json()
+
+    assert set(model.told[1].splitlines()) == {
+        "Ankit wrote: The key is under the blue pot",
+        "Note on Monastery, 2027-06-03: Shoes off at the key gate",
+    }
+    assert sorted(answer["lookedAt"]) == ["crew", "plan"]
+
+
+def test_nobody_finds_a_note_on_a_private_expense(model: Model, spiti: Spiti) -> None:
+    mine = {"mode": "equal", "participants": [spiti.ids["Utkarsh"]]}
+    gift = spiti.spend("Gift", 90000, private=True, split=mine, note="A surprise for Ankit").json()
+    about = {"about": "expense", "aboutId": gift["id"], "text": "Hide the surprise well"}
+    spiti.utkarsh.ask("POST", f"{spiti.url}/comments", json=about, headers=key())
+
+    for who, finds in ((spiti.ankit, 0), (spiti.utkarsh, 2)):
+        model.will(call("search_notes", looking_for="surprise"), "Hello.")
+        spiti.ask("Is there a surprise?", who=who)
+        assert model.told[1].count("surprise") == finds
+
+
 def test_a_private_expense_stays_private(model: Model, spiti: Spiti) -> None:
     mine = [spiti.ids["Utkarsh"]]
     spiti.spend("Surprise gift", 90000, private=True, split={"mode": "equal", "participants": mine})
@@ -208,7 +242,8 @@ def test_no_tool_takes_a_trip_and_none_can_save(model: Model, spiti: Spiti) -> N
     model.will(call("who_owes_whom"), "Done.")
     spiti.ask("Hello")
     assert model.tools == {
-        "who_owes_whom", "list_expenses", "list_plans", "list_bookings", "list_checklists", "draft_expense",
+        "who_owes_whom", "list_expenses", "list_plans", "list_bookings", "list_checklists", "search_notes",
+        "draft_expense",
     }  # fmt: skip
 
 

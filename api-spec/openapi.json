@@ -255,7 +255,8 @@
                 "expenses",
                 "plan",
                 "bookings",
-                "checklists"
+                "checklists",
+                "crew"
               ],
               "type": "string"
             },
@@ -3130,7 +3131,7 @@
   },
   "info": {
     "title": "Caravan Trips API",
-    "version": "0.10.0"
+    "version": "0.11.0"
   },
   "openapi": "3.1.0",
   "paths": {

@@ -7,6 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 type Provider = Literal["off", "ollama", "gemini"]
 
+DEFAULT_SEARCH_MODEL = "embeddinggemma"
+
 DEFAULT_MODEL: dict[str, str] = {"ollama": "qwen3:8b", "gemini": "gemini-flash-latest"}
 
 
@@ -17,6 +19,9 @@ class AiSettings(BaseSettings):
 
     provider: Provider = "off"
     model: str | None = None
+    search_model: str | None = None
+    """The small model that compares meanings. Only with Ollama: to search with Google, every
+    comment of the trip would have to go there, and not only the few that answer the question."""
     ollama_url: str = "http://localhost:11434/v1"
     gemini_api_key: SecretStr | None = None
 

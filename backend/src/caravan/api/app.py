@@ -12,7 +12,8 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from caravan.ai.models import model_for
+from caravan.ai.models import model_for, search_model_for
+from caravan.ai.search import Meanings
 from caravan.ai.settings import AiSettings
 from caravan.api import ask, auth, contract, crew, errors, expenses, joining, live, planning, safety, trips
 from caravan.api.demo import DEMO_TRIP_ID, seed_if_missing
@@ -28,6 +29,7 @@ from caravan.persistence.accounts import (
 from caravan.persistence.changes import ChangeFeed
 from caravan.persistence.check_ins import CheckInRepository, ensure_check_in_indexes
 from caravan.persistence.jobs import JobRepository, ensure_job_indexes
+from caravan.persistence.meanings import MeaningRepository, ensure_meaning_indexes
 from caravan.persistence.migrations import migrate
 from caravan.persistence.mongo import (
     IN_A_TRIP,
@@ -57,7 +59,7 @@ from caravan.services.settlements import SettlementService
 from caravan.services.trips import TripService
 from caravan.telemetry import WatchRequests, switch_on
 
-VERSION = "0.10.0"
+VERSION = "0.11.0"
 
 
 def create_app(settings: Settings | None = None, mail: Mail | None = None) -> FastAPI:
@@ -79,6 +81,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         await ensure_account_indexes(db)
         await ensure_check_in_indexes(db)
         await ensure_job_indexes(db)
+        await ensure_meaning_indexes(db)
         await seed_if_missing(trip_repo, settings.caravan_demo_enabled)
         app.state.db = db
         app.state.trip_service = TripService(trip_repo, expense_repo, settlement_repo)
@@ -94,6 +97,8 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         app.state.checklist_service = ChecklistService(ChecklistRepository(db))
         app.state.comment_service = CommentService(CommentRepository(db), booking_repo, expense_repo)
         app.state.throttles = ThrottleRepository(db)
+        search_model = search_model_for(ai)
+        app.state.ai_meanings = Meanings(search_model, MeaningRepository(db)) if search_model else None
         app.state.account_service = AccountService(
             account_repo,
             SignInLinkRepository(db),

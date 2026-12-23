@@ -174,7 +174,7 @@ function BeforeYouAsk() {
       <h3 className="font-semibold">Before you ask</h3>
       <p>
         Google answers here. It gets your question, and the parts of this trip that the answer
-        needs: names, expenses, plans, bookings and lists.
+        needs: names, expenses, plans, bookings, lists and comments.
       </p>
       <p>
         On its free plan Google may keep that, let people read it, and learn from it. Nothing has
@@ -197,6 +197,7 @@ function Start({ trip, ask }: { trip: SavedTrip; ask: (question: string) => void
     'What is planned for tomorrow?',
     'What is still not booked?',
     'What do I still have to pack?',
+    ...(solo ? [] : ['What did we decide about food?']),
   ]
   return (
     <div className="space-y-3">
@@ -231,6 +232,8 @@ function pageOf(page: AskPage, trip: SavedTrip): { to: string; label: string } {
       return { to: routes.tripBookings(trip.id), label: 'Bookings' }
     case 'checklists':
       return { to: routes.tripChecklists(trip.id), label: 'Checklists' }
+    case 'crew':
+      return { to: routes.trip(trip.id), label: 'Crew wall' }
   }
 }
 

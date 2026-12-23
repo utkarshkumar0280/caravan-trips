@@ -47,7 +47,7 @@ class DraftResponse(Wire):
 
 class AskResponse(Wire):
     text: str
-    looked_at: list[Literal["expenses", "plan", "bookings", "checklists"]]
+    looked_at: list[Literal["expenses", "plan", "bookings", "checklists", "crew"]]
     draft: DraftResponse | None = None
     left_today: int
 
@@ -103,6 +103,8 @@ async def ask_caravan(
         state.plan_service,
         state.booking_service,
         state.checklist_service,
+        state.comment_service,
+        state.ai_meanings,
     )
     me = next(m for m in access.trip.members if m.id == member)
     desk = Desk(books, access, me, body.today)

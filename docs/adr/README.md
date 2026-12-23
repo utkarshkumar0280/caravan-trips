@@ -21,7 +21,7 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0017](0017-one-trip-never-sees-another.md) | One trip can never see another | Accepted, built |
 | [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Accepted, built |
 | [0020](0020-trip-roles-admin-and-crew.md) | Trip roles: admin and crew, like a WhatsApp group | Accepted, built |
-| [0019](0019-ai-integration-rag-tools-local-model.md) | How AI works: a local model, RAG for words, tools for numbers, proposals a person confirms | Accepted, first half built |
+| [0019](0019-ai-integration-rag-tools-local-model.md) | How AI works: a local model, RAG for words, tools for numbers, proposals a person confirms | Accepted, built |
 | [0021](0021-solo-and-group-trips-share-one-model.md) | Solo and group trips share one trip model ("a solo trip is a group of one") | Accepted, built |
 | [0022](0022-sign-in-with-a-single-use-emailed-link.md) | Sign in with a single-use emailed link, no passwords | Accepted, built |
 | [0023](0023-onboarding-forks-on-solo-or-group.md) | Onboarding forks on solo or group; the money agreement is part of creating a group trip | Accepted, built |

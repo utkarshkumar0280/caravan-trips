@@ -46,7 +46,7 @@ anyone's money.
 | 0016 | Same split engine in two languages | Already built, with shared test cases | - |
 | 0017 | One trip can never see another | Built | - |
 | 0018 | Python and FastAPI | Built | - |
-| 0019 | AI | First half built | 12 |
+| 0019 | AI | Built | 12 |
 | 0020 | Admin and crew | Built | - |
 | 0021 | Solo and group share one model | Built | - |
 | 0022 | Sign in with an emailed link | Built, screens and backend connected | - |
@@ -86,7 +86,7 @@ changed. Each line is one or more pull requests.
 | 4, built | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
 | 5, built | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
 | 6, built | 10. Monitoring | One request followed through the whole app | Traces, metrics, logs without private data | Nothing |
-| 7, first half built | 12. AI | "Who still owes Vikas?" answered, and an expense made from a sentence | Tools, structured output, evaluation, then RAG | Whether Google may answer online. On your laptop, nothing |
+| 7, built | 12. AI | "Who still owes Vikas?" answered, and an expense made from a sentence | Tools, structured output, evaluation, then RAG | Whether Google may answer online. On your laptop, nothing |
 | 8 | 13. MCP server | Claude or Cursor can read your trip | The Model Context Protocol, scoped access | Nothing |
 
 **Is one day enough?** The building can go on without a stop. What sets the pace
@@ -226,11 +226,11 @@ Two pull requests:
 - **One simplification:** sign-in exists by then, so the guide's demo access
   code is not needed for real trips.
 
-- **Built so far:** AI-1 to AI-8: questions about money, plans, bookings and checklists, an
-  expense from a sentence, the panel, and the practice exam. What differs from the guide,
+- **Built:** AI-1 to AI-10: questions about money, plans, bookings and checklists, an
+  expense from a sentence, the panel, the practice exam, and searching comments and notes by meaning. What differs from the guide,
   and why, is in its [section 0.2](AI_BUILD_GUIDE.md).
-- **Left:** AI-9 to AI-11: searching by meaning in notes and comments, and following the
-  model's own steps in the monitoring.
+- **AI-11** came along with step 10: each question is one trace, with every tool the model used,
+  how long it took and how many words it read. Never the words themselves.
 
 ### Step 13. MCP server (ADR-0014)
 - **Builds:** Claude or Cursor can read a trip and propose changes.

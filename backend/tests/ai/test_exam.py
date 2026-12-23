@@ -23,7 +23,7 @@ def mark(case: dict[str, Any], answer: dict[str, Any], saved: int = 3) -> list[s
 
 def test_every_question_is_readable_and_has_its_own_name() -> None:
     cases = [json.loads(line) for line in CASES.read_text("utf-8").splitlines()]
-    assert len({c["id"] for c in cases}) == len(cases) == 21
+    assert len({c["id"] for c in cases}) == len(cases) == 25
 
 
 def test_a_good_answer_passes() -> None:
