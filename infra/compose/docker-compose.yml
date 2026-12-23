@@ -2,6 +2,7 @@
 #   docker compose -f infra/compose/docker-compose.yml up --build
 # Web: http://localhost:3000   API: http://localhost:8080   MongoDB: localhost:27017
 # Sign-in emails land in a local test inbox: http://localhost:8025
+# To send real ones instead, copy .env.example to .env and fill it in (docs/RUN_AND_TEST.md).
 name: caravan-trips
 
 services:
@@ -37,6 +38,10 @@ services:
   api:
     # The Python FastAPI app in backend/ (ADR-0018).
     build: ../../backend
+    # Your own keys, if you made the file. Git ignores it.
+    env_file:
+      - path: ../../.env
+        required: false
     environment:
       MONGODB_URI: mongodb://mongo:27017/caravan?replicaSet=rs0
       CARAVAN_DEMO_ENABLED: "true"
@@ -45,6 +50,7 @@ services:
       SMTP_HOST: mail
       SMTP_PORT: "1025"
       SMTP_SECURITY: none
+      CARAVAN_TEST_INBOX_URL: http://localhost:8025
     ports:
       - "8080:8080"
     depends_on:

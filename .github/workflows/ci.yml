@@ -48,3 +48,13 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  # The same command a person runs on a laptop, and then the path they would walk.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose -f infra/compose/docker-compose.yml up --build --detach --wait --wait-timeout 180
+      - run: bash infra/compose/check.sh
+      - if: failure()
+        run: docker compose -f infra/compose/docker-compose.yml logs --no-color

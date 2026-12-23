@@ -21,6 +21,7 @@ import { SoloSafety } from './pages/solo/SoloSafety'
 import { SoloMoney } from './pages/solo/SoloMoney'
 import { SoloGettingAround } from './pages/solo/SoloGettingAround'
 import { SoloPeople } from './pages/solo/SoloPeople'
+import { WakingUp } from './components/ui/WakingUp'
 import { routePath, routes, soloPages } from './routes'
 import { Overview } from './pages/Overview'
 import { Checklists } from './pages/Checklists'
@@ -123,6 +124,7 @@ export default function App() {
           </Route>
         </Route>
       </Routes>
+      <WakingUp />
     </BrowserRouter>
   )
 }

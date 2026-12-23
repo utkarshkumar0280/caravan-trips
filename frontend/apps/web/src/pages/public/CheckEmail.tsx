@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Mail } from 'lucide-react'
-import { Button } from '../../components/ui/Button'
-import { LINK_TTL_MINUTES, maskEmail, resendWaitSeconds } from '../../lib/auth'
+import { Button, buttonStyle } from '../../components/ui/Button'
+import { LINK_TTL_MINUTES, inboxFor, maskEmail, resendWaitSeconds } from '../../lib/auth'
 import { useAuthStore } from '../../store/useAuthStore'
 import { routes } from '../../routes'
 import { AuthCard } from './AuthCard'
@@ -17,6 +17,7 @@ export function CheckEmail() {
   const clearPending = useAuthStore((s) => s.clearPending)
   const pretend = useAuthStore((s) => s.pretend)
   const sendProblem = useAuthStore((s) => s.sendProblem)
+  const testInbox = useAuthStore((s) => s.testInbox)
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from
@@ -38,6 +39,9 @@ export function CheckEmail() {
   // Landing here with nothing waiting (a refresh, a bookmark): start again.
   if (!pending) return <Navigate to={routes.signIn} replace />
 
+  const inbox = inboxFor(pending.email)
+  const real = !pretend && !testInbox && !sendProblem
+
   return (
     <AuthCard
       title={sendProblem ? 'We could not send your link' : 'Check your email'}
@@ -51,13 +55,11 @@ export function CheckEmail() {
       }
     >
       <div className="flex flex-wrap gap-2">
-        {sendProblem ? null : (
-          <a href={`mailto:${pending.email}`}>
-            <Button variant="primary" icon={<Mail size={15} />}>
-              Open my email app
-            </Button>
-          </a>
-        )}
+        {real && inbox ? (
+          <OpenInbox url={inbox.url} label={`Open ${inbox.name}`} />
+        ) : testInbox && testInbox !== 'log' ? (
+          <OpenInbox url={testInbox} label="Open the test inbox" />
+        ) : null}
         <Button onClick={() => resend()} disabled={wait > 0}>
           {wait > 0 ? `Send it again in ${wait}s` : 'Send it again'}
         </Button>
@@ -71,6 +73,22 @@ export function CheckEmail() {
           Use a different email
         </Button>
       </div>
+
+      {real ? (
+        <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+          Nothing after a minute? Look in your spam folder too.
+        </p>
+      ) : null}
+
+      {testInbox ? (
+        <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
+          You are running Caravan on your own computer, so no real email goes out.{' '}
+          {testInbox === 'log'
+            ? 'The email is printed in the window where the API runs.'
+            : 'The email is waiting in the test inbox.'}{' '}
+          To send real ones, see docs/RUN_AND_TEST.md.
+        </p>
+      ) : null}
 
       {/* With no server nothing is really sent. This stands in for the link in
           the email, so the whole flow can be clicked through offline. */}
@@ -89,5 +107,14 @@ export function CheckEmail() {
         </div>
       ) : null}
     </AuthCard>
+  )
+}
+
+function OpenInbox({ url, label }: { url: string; label: string }) {
+  return (
+    <a href={url} target="_blank" rel="noreferrer" className={buttonStyle({ variant: 'primary' })}>
+      <Mail size={15} />
+      {label}
+    </a>
   )
 }

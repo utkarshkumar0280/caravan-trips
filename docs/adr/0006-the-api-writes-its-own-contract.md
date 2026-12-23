@@ -1,7 +1,6 @@
 # ADR-0006: The API writes its own contract
 
-- Status: Proposed on Dec 23 2026. It becomes Accepted when Utkarsh merges the
-  PR that adds it.
+- Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 19), built
 - Code: `backend/src/caravan/api/contract.py`, `api-spec/openapi.json`,
   `frontend/tools/api-types`, `frontend/apps/web/src/api/`
 

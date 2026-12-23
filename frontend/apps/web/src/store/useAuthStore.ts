@@ -64,6 +64,11 @@ export interface AuthState {
   pending: PendingLink | null
   /** Why the email could not be sent, in words for the person. */
   sendProblem: string | null
+  /**
+   * On a laptop with no real mail set up: the address of the test inbox that caught
+   * the email, or `log` when it is printed by the API. null when emails are real.
+   */
+  testInbox: string | null
   /** True when there is no server, so "Check your email" has to show the link itself. */
   pretend: boolean
 
@@ -94,8 +99,12 @@ export function onSignedIn(listener: () => void): () => void {
 export const useAuthStore = create<AuthState>()((set, get) => {
   /** Email the link, or show why not. The wait has already started, so nobody can hammer it. */
   const send = (link: PendingLink) => {
-    set({ pending: link, sendProblem: null })
-    server?.sendLink(link.email, link.name, link.kind).catch((error: unknown) => {
+    set({ pending: link, sendProblem: null, testInbox: null })
+    if (!server) return
+    const sent = server.sendLink(link.email, link.name, link.kind).then(({ testInbox }) => {
+      if (get().pending === link) set({ testInbox })
+    })
+    sent.catch((error: unknown) => {
       // They may have typed another address since. Then this answer is old news.
       if (get().pending !== link) return
       const offline = error instanceof TypeError
@@ -112,6 +121,7 @@ export const useAuthStore = create<AuthState>()((set, get) => {
     checking: false,
     pending: null,
     sendProblem: null,
+    testInbox: null,
     pretend: true,
 
     requestLink: (email, name, kind) => send(issueLink(email, name, Date.now(), kind)),

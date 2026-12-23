@@ -7,6 +7,7 @@ from, in the ``Origin`` header, and a web page cannot fake it. We refuse any
 change that did not come from our own web app.
 """
 
+import hmac
 from urllib.parse import urlsplit
 
 from fastapi import Request
@@ -47,7 +48,17 @@ def client_address(request: Request) -> str:
     Behind a proxy every request seems to come from the proxy. The proxy adds
     the real address at the END of ``X-Forwarded-For``. The start of that
     header is whatever the caller typed, so it is never trusted.
+
+    Online the proxy is our Cloudflare Worker, and Render adds proxies of its own
+    that we cannot count. So the Worker writes the address in its own header,
+    next to a secret. Without the right secret the header is ignored.
     """
+    secret = request.app.state.settings.caravan_proxy_secret
+    if secret is not None:
+        shown = request.headers.get("x-caravan-proxy", "")
+        address = request.headers.get("x-caravan-client", "").strip()
+        if address and hmac.compare_digest(shown.encode(), secret.get_secret_value().encode()):
+            return address[:64]
     hops: int = request.app.state.settings.caravan_proxy_hops
     forwarded = [part.strip() for part in ",".join(request.headers.getlist("x-forwarded-for")).split(",")]
     if hops > 0 and len(forwarded) >= hops and forwarded[-hops]:

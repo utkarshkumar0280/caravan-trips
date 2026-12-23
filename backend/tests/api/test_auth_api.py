@@ -8,6 +8,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from pymongo.database import Database
 
 from caravan.api.app import create_app
@@ -37,7 +38,12 @@ def forget_the_wait(db: Db) -> None:
 def test_a_link_signs_you_in_and_you_stay_signed_in(client: TestClient, inbox: Inbox) -> None:
     sent = ask(client, "  Utkarsh@Gmail.com", name="Utkarsh Kumar", kind="group")
     assert sent.status_code == 202
-    assert sent.json() == {"maskedEmail": "u•••@gmail.com", "worksForMinutes": 15, "resendAfterSeconds": 30}
+    assert sent.json() == {
+        "maskedEmail": "u•••@gmail.com",
+        "worksForMinutes": 15,
+        "resendAfterSeconds": 30,
+        "testInbox": "log",  # the tests run like a laptop with no real mail
+    }
     assert inbox.emails[0][0] == ME
 
     signed_in = use(client, inbox.last_token())
@@ -180,6 +186,27 @@ def test_the_caller_cannot_dodge_the_limit_by_faking_its_address(
 
         assert [ask_as(n, "1.2.3.4") for n in range(21)] == [202] * 20 + [429]
         assert ask_as(99, "5.6.7.8") == 202  # someone else is not held back
+
+
+def test_our_own_worker_is_believed_about_who_asks_and_nobody_else_is(
+    mongodb_uri: str, db: Db, inbox: Inbox
+) -> None:
+    db["throttles"].delete_many({})
+    settings = Settings(mongodb_uri=mongodb_uri, caravan_proxy_secret=SecretStr("only-we-know"))
+    with TestClient(create_app(settings, mail=inbox)) as client:
+
+        def ask_as(n: int, client_address: str, secret: str) -> int:
+            return client.post(
+                "/api/auth/links",
+                json={"email": f"q{n}@example.com"},
+                headers={"X-Caravan-Client": client_address, "X-Caravan-Proxy": secret},
+            ).status_code
+
+        assert [ask_as(n, "1.2.3.4", "only-we-know") for n in range(21)] == [202] * 20 + [429]
+        assert ask_as(30, "5.6.7.8", "only-we-know") == 202
+        # Someone calling the API directly makes up a new address each time. It does not help.
+        faked = [ask_as(40 + n, f"9.9.9.{n}", "a guess") for n in range(21)]
+        assert faked == [202] * 20 + [429]
 
 
 def test_points_out_a_typo_without_sending_anything(client: TestClient, inbox: Inbox) -> None:

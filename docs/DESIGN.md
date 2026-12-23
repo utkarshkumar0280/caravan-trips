@@ -87,7 +87,7 @@ Demo data:
 | Offline | PWA service worker, trip data in IndexedDB, outbox for changes | [Built, ADR-0003, ADR-0005] |
 | Tests | Vitest and Testing Library | [Built] |
 
-Backend (Python 3.13, FastAPI, MongoDB, ADR-0018) and hosting (Vercel, Render,
+Backend (Python 3.13, FastAPI, MongoDB, ADR-0018) and hosting (Cloudflare, Render,
 Atlas Free) exist or are planned, but **the UI prototype must not depend on
 them**. See section 9 for what the screens will need from them later.
 
@@ -339,8 +339,9 @@ Screens for the proposed flow:
    to "Already have an account? Sign in".
 2. **Sign in** (`/signin`): email only, button "Email me a sign-in link".
 3. **Check your email** (`/signin/check-email`): "We sent a link to
-   n•••@gmail.com. It works for 15 minutes." Buttons: "Open my email app"
-   (mailto), "Send it again" (disabled for 30 s with a countdown), "Use a
+   n•••@gmail.com. It works for 15 minutes." Buttons: "Open Gmail" (or
+   Outlook, Yahoo, iCloud, by the address; on a laptop with no real mail, "Open
+   the test inbox"), "Send it again" (disabled for 30 s with a countdown), "Use a
    different email".
 4. **Callback** (`/auth/callback`): spinner "Signing you in...". Success:
    go to where they were heading, else `/trips`, else onboarding if they have
