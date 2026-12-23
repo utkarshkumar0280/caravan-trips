@@ -36,7 +36,7 @@ anyone's money.
 | 0006 | API contract | Built | - |
 | 0007 | MongoDB rules: migrations, validators | Repositories and migrations built; validators not | 7 |
 | 0008 | Identity and sign-in | Built. Its Keycloak idea is replaced by your emailed links (0022) | - |
-| 0009 | Free runtime | Local part built; hosting is next | 11, first today |
+| 0009 | Free runtime | Built. It goes online when you open the accounts | 11 |
 | 0010 | Background jobs | Not built | 8 |
 | 0011 | Live updates | Not built | 9 |
 | 0012 | No cache until we measure a need | Nothing to build | - |
@@ -78,7 +78,7 @@ changed. Each line is one or more pull requests.
 
 | Order | Step | You will see | What you learn | What it needs from you |
 | --- | --- | --- | --- | --- |
-| 1 | 11. Online for free | The app at your own `workers.dev` address, with real sign-in emails | Reverse proxies, secrets, environment settings, deploying from GitHub | Four free accounts, below |
+| 1, built | 11. Online for free | The app at your own `workers.dev` address, with real sign-in emails | Reverse proxies, secrets, environment settings, deploying from GitHub | Four free accounts, below |
 | 2 | 7. Money on your own trips | Add, change, delete and settle, even with no signal | Optimistic locking, conflicts, database validation, offline queues | A look at the choices in the PR |
 | 3 | 7. Days, bookings, checklists, comments | A whole trip that is yours, not the demo | Data modelling: when to embed, when to keep apart | A look at the choices in the PR |
 | 4 | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
@@ -196,10 +196,10 @@ Two pull requests:
   emails, links or booking codes, with a test that proves it.
 - **Waits on:** step 4.
 
-### Step 11. Online for free (ADR-0009). First today
+### Step 11. Online for free (ADR-0009). Built, not deployed yet
 - **Builds:** the web app on Cloudflare Workers, a small Worker that passes
   `/api` on to Render, email sent over HTTPS, the settings files, and a guide
-  you follow click by click. See
+  [you follow click by click](DEPLOYMENT.md). The numbers behind it are in
   [the hosting plan](FREE_HOSTING_AND_FIRST_AI_BUILD.md).
 - **Tests:** the Worker is tested like any other code, and GitHub starts the
   whole app in Docker on every PR and walks through it.

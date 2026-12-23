@@ -14,6 +14,7 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0006](0006-the-api-writes-its-own-contract.md) | The API writes its own contract, and the web app's types come from it | Accepted, built |
 | [0007](0007-mongodb-for-a-money-app.md) | MongoDB, with the protections we add ourselves | Accepted, built; validators to come |
 | [0008](0008-identity-and-sign-in.md) | Our own emailed links and session cookies, not a login server | Accepted, built |
+| [0009](0009-free-hosting.md) | Where it runs for free: Cloudflare, Render, Atlas and Brevo | Proposed, built, not deployed yet |
 | [0017](0017-one-trip-never-sees-another.md) | One trip can never see another | Accepted, built |
 | [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Accepted, built |
 | [0020](0020-trip-roles-admin-and-crew.md) | Trip roles: admin and crew, like a WhatsApp group | Accepted, built |

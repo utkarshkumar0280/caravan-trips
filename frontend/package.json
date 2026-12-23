@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "pnpm --filter @caravan/web dev",
     "build": "pnpm --filter @caravan/web build",
+    "build:online": "VITE_API_BASE_URL=/ pnpm build",
     "test": "pnpm --filter @caravan/web test",
     "typecheck": "pnpm --filter @caravan/web typecheck",
     "generate:api": "pnpm --filter @caravan/api-types generate",

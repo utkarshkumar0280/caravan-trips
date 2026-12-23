@@ -168,8 +168,7 @@ service's terms. If one asks for a card, stop and we pick another option.
 
 ## Step by step: getting online
 
-Do these after the hosting PR is merged. It adds `docs/DEPLOYMENT.md`, with these
-steps in more detail.
+The full version, click by click, is in [DEPLOYMENT.md](DEPLOYMENT.md). In short:
 
 **1. Database (Atlas)**
 1. Create the Free cluster.

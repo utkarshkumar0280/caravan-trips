@@ -1,0 +1,9 @@
+# Cloudflare adds these to every page and file.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: same-origin
+
+# Built files have a hash in their name, so they can be kept for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

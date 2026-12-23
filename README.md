@@ -85,6 +85,11 @@ curl -X POST localhost:8080/api/trips/himalayan-2026/expenses \
 Run it twice: the second answer has `Idempotent-Replayed: true` and nothing
 is saved twice. ₹33,400 split three ways gives one person the extra paisa.
 
+## Put it online
+
+For free, with Cloudflare, Render, MongoDB Atlas and Brevo:
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Tests
 
 ```bash

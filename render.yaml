@@ -1,0 +1,29 @@
+# The Python API on Render's free plan (ADR-0009). Render reads this file when you
+# choose New > Blueprint. The steps are in docs/DEPLOYMENT.md.
+# There are no secrets here: "sync: false" means "ask a person in the dashboard".
+services:
+  - type: web
+    name: caravan-trips-api
+    runtime: docker
+    plan: free
+    region: singapore # the closest one to India; keep the Atlas cluster there too
+    rootDir: backend
+    healthCheckPath: /health # a version that cannot reach the database never goes live
+    autoDeployTrigger: checksPass # wait for the tests on GitHub
+    envVars:
+      - key: PORT
+        value: "8080" # the port the image listens on
+      - key: MONGODB_URI
+        sync: false
+      - key: CARAVAN_WEB_URL # https://caravan-trips.YOUR-NAME.workers.dev
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM # Caravan Trips <the address you confirmed in Brevo>
+        sync: false
+      - key: CARAVAN_PROXY_SECRET # Render makes one up. Copy it to Cloudflare.
+        generateValue: true
+      - key: CARAVAN_DEMO_ENABLED
+        # Online the demo lives on each visitor's own device. A shared one would be
+        # a wall that any stranger can write on.
+        value: "false"
