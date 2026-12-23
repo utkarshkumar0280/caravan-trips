@@ -8,7 +8,7 @@ import { noticeWhenSlow } from './slowServer'
  * field is renamed there, the code that uses it here stops compiling.
  */
 export type Schemas = components['schemas']
-type Path = keyof paths
+export type Path = keyof paths
 
 /** The API answered, and the answer was no. `title` is stable; `detail` is for people. */
 export class ApiProblem extends Error {

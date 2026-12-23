@@ -93,17 +93,6 @@ export function useExpenseScope(expense: Expense) {
   return scopeOf(expense, trip.trip.crewSize)
 }
 
-export function useComments(targetType: Comment['targetType'], targetId: string): Comment[] {
-  const comments = useTripStore((s) => s.comments)
-  return useMemo(
-    () =>
-      comments
-        .filter((c) => c.targetType === targetType && c.targetId === targetId)
-        .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
-    [comments, targetType, targetId],
-  )
-}
-
 export function useCommentCount(targetType: Comment['targetType'], targetId: string): number {
   return useTripStore(
     (s) => s.comments.filter((c) => c.targetType === targetType && c.targetId === targetId).length,

@@ -1,7 +1,14 @@
 import { GitCompareArrows, TriangleAlert } from 'lucide-react'
 import { formatShortDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
-import { dismissRefused, settleClash, type AnyChange, type Clash } from '../../store/useTripData'
+import {
+  dismissRefused,
+  settleClash,
+  type AnyChange,
+  type Clash,
+  type Kind,
+  type TripItems,
+} from '../../store/useTripData'
 import type { TripMoney } from '../expenses/MoneyBook'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
@@ -60,9 +67,9 @@ function ClashCard({ clash, nameOf }: { clash: Clash; nameOf: NameOf }) {
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <Version
               title="Yours"
-              lines={linesOf(mine.do === 'remove' ? null : mine.item, nameOf)}
+              lines={linesOf(mine.kind, mine.do === 'remove' ? null : mine.item, nameOf)}
             />
-            <Version title={`From ${who}`} lines={linesOf(theirs, nameOf)} />
+            <Version title={`From ${who}`} lines={linesOf(mine.kind, theirs, nameOf)} />
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" variant="primary" onClick={() => settleClash(clash, 'mine')}>
@@ -92,25 +99,68 @@ function Version({ title, lines }: { title: string; lines: string[] }) {
 }
 
 function describe(change: AnyChange, nameOf: NameOf): string {
-  return change.kind === 'expenses'
-    ? `“${change.item.desc}”`
-    : `the payment from ${nameOf(change.item.from)} to ${nameOf(change.item.to)}`
+  switch (change.kind) {
+    case 'expenses':
+      return `“${change.item.desc}”`
+    case 'settlements':
+      return `the payment from ${nameOf(change.item.from)} to ${nameOf(change.item.to)}`
+    case 'plans':
+    case 'bookings':
+      return `“${change.item.title}”`
+    case 'checklist':
+      return `“${change.item.text}”`
+    case 'comments':
+      return 'your comment'
+  }
 }
 
-/** The parts people argue about: how much, who paid, and between whom. */
-function linesOf(item: Clash['theirs'], nameOf: NameOf): string[] {
+/** The parts people argue about, a line each. */
+function linesOf(kind: Kind, item: Clash['theirs'], nameOf: NameOf): string[] {
   if (!item) return ['Deleted']
-  if (!('desc' in item)) return [formatMoney(item.amount), formatShortDate(item.date)]
-  const { split } = item
-  const between =
-    split.mode === 'equal'
-      ? split.participants
-      : Object.keys(split.mode === 'weighted' ? split.weights : split.shares)
-  const how = split.mode === 'equal' ? '' : split.mode === 'weighted' ? ', by shares' : ', exact'
-  return [
-    `${item.desc}, ${formatMoney(item.amount)}`,
-    `${nameOf(item.paidBy)} paid on ${formatShortDate(item.date)}${item.status === 'planned' ? ' (planned)' : ''}`,
-    `Between ${between.map(nameOf).join(', ')}${how}`,
-    ...(item.note ? [item.note] : []),
-  ]
+  const lines = LINES[kind] as (item: never, nameOf: NameOf) => (string | undefined)[]
+  return lines(item as never, nameOf).filter((line) => line !== undefined)
+}
+
+const LINES: {
+  [K in Kind]: (item: TripItems[K], nameOf: NameOf) => (string | undefined)[]
+} = {
+  expenses: (e, nameOf) => {
+    const { split } = e
+    const between =
+      split.mode === 'equal'
+        ? split.participants
+        : Object.keys(split.mode === 'weighted' ? split.weights : split.shares)
+    const how = split.mode === 'equal' ? '' : split.mode === 'weighted' ? ', by shares' : ', exact'
+    return [
+      `${e.desc}, ${formatMoney(e.amount)}`,
+      `${nameOf(e.paidBy)} paid on ${formatShortDate(e.date)}${e.status === 'planned' ? ' (planned)' : ''}`,
+      `Between ${between.map(nameOf).join(', ')}${how}`,
+      e.note,
+    ]
+  },
+  settlements: (s) => [formatMoney(s.amount), formatShortDate(s.date)],
+  plans: (p) => [
+    p.title,
+    `${formatShortDate(p.date)}${p.time ? ` at ${p.time}` : ''}`,
+    p.place,
+    p.note,
+  ],
+  bookings: (b, nameOf) => [
+    `${b.title}, ${b.booked ? 'booked' : 'still to book'}`,
+    `${formatShortDate(b.date)}${b.time ? ` at ${b.time}` : ''}`,
+    `For ${b.who.map(nameOf).join(', ')}`,
+    b.address,
+    b.note,
+  ],
+  checklist: (c, nameOf) => [
+    c.text,
+    c.perPerson
+      ? 'Everyone ticks their own'
+      : c.assignee
+        ? `${nameOf(c.assignee)}'s job`
+        : undefined,
+    c.due ? `By ${formatShortDate(c.due)}` : undefined,
+    c.detail,
+  ],
+  comments: (c) => [c.text],
 }

@@ -119,9 +119,11 @@ Where the code goes:
    removing people and taking admin away from another admin. "Admin" means
    admin of this one trip, as a user. It never means a maintainer of the app.
 5. **A trip always keeps at least one admin.**
+6. **Anyone can add a shared expense. Only whoever added it, or an admin, can
+   change or delete it** (Utkarsh, Dec 23).
 
 Crew can do everything else: edit the plan, add expenses, tick checklists,
-comment, use the AI chat. Roles only control who is in the group.
+comment, use the AI chat.
 
 Edge cases [Decided, ADR-0020, accepted when merged]:
 
@@ -199,7 +201,8 @@ flowchart TD
 | `/solo/safety`, `/solo/money`, `/solo/getting-around`, `/solo/people` | Solo trip pages | Demo: anyone. Real: signed in | [Built] |
 | `/`, `/itinerary`, `/itinerary/:dayId`, `/expenses`, `/checklists`, `/crew`, `/bookings` | Group trip pages | Signed in (demo sign-in today) | [Built] |
 | `/trips/:tripId/money-agreement` | Group money agreement | In the trip | Built [Decided: first group money feature] |
-| `/trips/:tripId` | One trip's own home | In the trip | Built; days and bookings to come |
+| `/trips/:tripId` | One trip's own home | In the trip | Built, with the crew wall |
+| `/trips/:tripId/plan`, `/bookings`, `/checklists` | Its days, tickets and lists, on group and solo trips | In the trip | [Built, ADR-0026] |
 | `/trips/:tripId/expenses` | Its expenses. On a solo trip: `/money` | In the trip | [Built, ADR-0025] |
 | `/account` | Name, email, sign out, delete account | Signed in | To build |
 
@@ -544,6 +547,9 @@ the "Ask Caravan" entry points.
 Day list and a day page: Morning, Afternoon, Evening, Getting around, Where to
 eat, Where to stay, Book or confirm, insider tip, **Plan B**, warnings, and a
 Leaflet map of the day's route.
+Your own trips have a simpler `/trips/:tripId/plan`: a strip of days, and one day from
+morning to night with that day's tickets in between. Plans come from the trip's crew,
+so there are no written-up tips.
 
 ### 7.9 Expenses `/expenses` [Built]
 New expense form, list with filters, Budget panel, Settle up panel ("who pays
@@ -551,7 +557,8 @@ whom"), "Where it goes" chart, "Costs people forget", export to Excel/PDF.
 Your own trips use the same screens at `/trips/:tripId/expenses`, with "Your
 share" next to the money agreement's figure in place of the demo's budgets. When two people changed the same
 expense, a card at the top shows both, with "Keep mine" and "Keep the other one". "Only I can
-see this" hides a personal expense from the rest.
+see this" hides a personal expense from the rest. Edit, Delete and "Mark as paid"
+show only to whoever added the expense and to admins. Everyone else reads who to ask.
 
 ### 7.10 Money agreement `/trips/:tripId/money-agreement` [Built; details Proposed]
 The agreement can already be written while creating a group trip (7.6, Built
@@ -567,6 +574,8 @@ waiting for some, everyone agreed (pine banner "Everyone agreed on 19 Dec").
 
 ### 7.11 Checklists `/checklists` [Built]
 Groups of items, shared or just for you, tick to done, export pack.
+On your own trips: four groups, "Start with the usual things" on an empty list, and
+for packing it says who has theirs.
 
 ### 7.12 Crew `/crew` [Built, `components/crew/CrewRoles.tsx`]
 "Members and admins": each person with avatar, name, role badge (Admin =
@@ -581,7 +590,8 @@ with no buttons and "Ask an admin: Utkarsh, Ankit". Also the Crew wall and
 ### 7.13 Bookings `/bookings` [Built]
 Booked and to-book lists, "In the order Rajiv would attack them", offline copy
 hint. Booking references come from a local private file and are never
-committed.
+committed. On your own trips there is no box for a booking code, and the note asks
+people to leave it out. Costs go in Expenses.
 
 ### 7.14 Solo Today `/solo` [Built]
 Today's title, the **check-in card** at the top ("Check-in due: lunch" with

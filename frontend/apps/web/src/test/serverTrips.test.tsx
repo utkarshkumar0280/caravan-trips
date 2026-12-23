@@ -222,7 +222,7 @@ describe('creating a trip on the server', () => {
     await press('Continue')
     await press('Start my trip')
 
-    expect(await screen.findByRole('heading', { name: 'Today in Kaza' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /^Kaza in \d+ days$/ })).toBeTruthy()
     expect(sent('POST /api/trips')[0].body).toMatchObject({
       kind: 'solo',
       yourSetup: { contacts: [{ name: 'Mum', email: 'mum@example.com' }] },
@@ -285,7 +285,7 @@ describe('the crew of a real trip', () => {
   it('says why when the server refuses', async () => {
     answers['POST /api/trips/t1/invites'] = {
       status: 403,
-      body: { title: 'Only an admin can do this', detail: 'Ask an admin of this trip: Ankit.' },
+      body: { title: 'You cannot do this', detail: 'Ask an admin of this trip: Ankit.' },
     }
     open('/trips/t1')
     fireEvent.change(await screen.findByPlaceholderText('Their name'), {

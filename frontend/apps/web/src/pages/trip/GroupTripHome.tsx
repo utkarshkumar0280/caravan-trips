@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
-import { HandCoins } from 'lucide-react'
+import { HandCoins, MessageCircle } from 'lucide-react'
+import { TripComments } from '../../components/CommentBook'
+import { CommentThread } from '../../components/CommentThread'
 import { CrewPanel } from '../../components/crew/CrewPanel'
 import { InviteLinkCard } from '../../components/trip/InviteLinkCard'
 import { useTripChange } from '../../components/trip/useTripChange'
@@ -8,12 +9,13 @@ import { ButtonLink } from '../../components/ui/ButtonLink'
 import { Badge, Card, SectionHeader } from '../../components/ui/Card'
 import { formatMoney } from '../../lib/money'
 import { isTripAdmin, stillToAgree, type SavedTrip } from '../../store/useTripsStore'
+import { useTripItems } from '../../store/useTripData'
 import { routes } from '../../routes'
 import { TripShell } from './TripShell'
 
 /**
- * The home of a group trip you made or joined. For now it holds the two things
- * to settle before anyone books: who is coming, and what you agree about money.
+ * The home of a group trip you made or joined: what you agree about money, who is
+ * coming, and the crew wall.
  */
 export function GroupTripHome({ trip }: { trip: SavedTrip }) {
   return (
@@ -23,6 +25,7 @@ export function GroupTripHome({ trip }: { trip: SavedTrip }) {
         <>
           {isTripAdmin(trip) ? <InviteLinkCard trip={trip} /> : null}
           <TripCrew trip={trip} />
+          <Wall trip={trip} />
         </>
       ) : (
         <Card className="p-5">
@@ -32,18 +35,25 @@ export function GroupTripHome({ trip }: { trip: SavedTrip }) {
           />
         </Card>
       )}
-
-      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
-        Days, bookings and checklists for your own trips are being built next. The{' '}
-        <Link
-          to={routes.startGroup}
-          className="font-medium text-alpine-700 hover:underline dark:text-alpine-300"
-        >
-          demo trip
-        </Link>{' '}
-        shows how they will look.
-      </p>
     </TripShell>
+  )
+}
+
+/** Talk that belongs to no day and no booking. */
+function Wall({ trip }: { trip: SavedTrip }) {
+  const { comments, known } = useTripItems(trip.id)
+  if (!known) return null
+  return (
+    <Card className="p-5">
+      <SectionHeader
+        icon={<MessageCircle size={18} />}
+        title="Crew wall"
+        subtitle="Anything about the trip. Everyone in it can read this."
+      />
+      <TripComments trip={trip} comments={comments}>
+        <CommentThread targetType="general" targetId="" placeholder="Say something to the crew" />
+      </TripComments>
+    </Card>
   )
 }
 

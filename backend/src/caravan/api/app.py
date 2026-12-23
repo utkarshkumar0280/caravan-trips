@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from caravan.api import auth, contract, crew, errors, expenses, joining, trips
+from caravan.api import auth, contract, crew, errors, expenses, joining, planning, trips
 from caravan.api.demo import DEMO_TRIP_ID, seed_if_missing
 from caravan.api.origin import check_origin
 from caravan.api.settings import Settings
@@ -24,7 +24,11 @@ from caravan.persistence.accounts import (
 )
 from caravan.persistence.migrations import migrate
 from caravan.persistence.mongo import (
+    BookingRepository,
+    ChecklistRepository,
+    CommentRepository,
     ExpenseRepository,
+    PlanRepository,
     SettlementRepository,
     TripRepository,
     connect,
@@ -37,6 +41,7 @@ from caravan.services.accounts import AccountService
 from caravan.services.expenses import ExpenseService
 from caravan.services.joining import JoinService
 from caravan.services.mail import Mail
+from caravan.services.planning import BookingService, ChecklistService, CommentService, PlanService
 from caravan.services.settlements import SettlementService
 from caravan.services.trips import TripService
 
@@ -64,6 +69,11 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         app.state.trip_door = TripDoor(trip_repo, DEMO_TRIP_ID if settings.caravan_demo_enabled else None)
         app.state.expense_service = ExpenseService(expense_repo)
         app.state.settlement_service = SettlementService(settlement_repo)
+        booking_repo = BookingRepository(db)
+        app.state.plan_service = PlanService(PlanRepository(db))
+        app.state.booking_service = BookingService(booking_repo)
+        app.state.checklist_service = ChecklistService(ChecklistRepository(db))
+        app.state.comment_service = CommentService(CommentRepository(db), booking_repo, expense_repo)
         app.state.account_service = AccountService(
             AccountRepository(db),
             SignInLinkRepository(db),
@@ -77,7 +87,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
 
     app = FastAPI(
         title="Caravan Trips API",
-        version="0.5.0",
+        version="0.6.0",
         lifespan=lifespan,
         dependencies=[Depends(check_origin)],  # every route, so a new one cannot forget it
     )
@@ -87,6 +97,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
     app.include_router(auth.router)
     app.include_router(trips.router)
     app.include_router(expenses.router)
+    app.include_router(planning.router)
     app.include_router(crew.router)
     app.include_router(joining.router)
 

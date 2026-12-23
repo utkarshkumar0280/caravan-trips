@@ -295,7 +295,7 @@ class CreationKey:
 
 @dataclass(frozen=True, slots=True)
 class TripDocument:
-    """A trip and its crew. Days, bookings and checklists are the next part of step 7.
+    """A trip and its crew. What is planned for it is in ``plan_documents.py``.
 
     ``version`` goes up by one with every change. A change says which version it
     started from, so two people acting at once cannot undo each other.
