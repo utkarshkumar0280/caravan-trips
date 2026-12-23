@@ -34,6 +34,21 @@ export function SoloTripPage({ page: Page }: { page: (props: SoloPageProps) => R
   )
 }
 
+/** A page that both kinds of trip have. It needs the server, so not on a trip kept on this device. */
+export function TripInsidePage({
+  page: Page,
+}: {
+  page: (props: { trip: SavedTrip }) => React.ReactNode
+}) {
+  return (
+    <WithTrip>
+      {(trip) =>
+        trip.members ? <Page trip={trip} /> : <Navigate to={routes.trip(trip.id)} replace />
+      }
+    </WithTrip>
+  )
+}
+
 /** A solo trip has its own Money page. A trip that lives on this device only has no expenses. */
 export function TripExpensesPage() {
   return (

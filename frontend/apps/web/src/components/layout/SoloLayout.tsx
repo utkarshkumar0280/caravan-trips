@@ -1,15 +1,18 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
+  CalendarDays,
   Compass,
   HeartHandshake,
   LayoutDashboard,
+  ListChecks,
   Map,
   Menu,
   Moon,
   PhoneCall,
   ShieldCheck,
   Sun,
+  Ticket,
   Wallet,
   X,
 } from 'lucide-react'
@@ -36,10 +39,19 @@ const NAV = [
   { page: soloPages.people, label: 'Meet people', icon: HeartHandshake },
 ] as const
 
+/** Only on a real trip. The demo shows its one day on the Today page. */
+const inside = (tripId: string) => [
+  { to: routes.tripPlan(tripId), label: 'Plan', icon: CalendarDays },
+  { to: routes.tripBookings(tripId), label: 'Bookings', icon: Ticket },
+  { to: routes.tripChecklists(tripId), label: 'Checklists', icon: ListChecks },
+]
+
 export function SoloLayout({ view, children }: { view: SoloView; children: ReactNode }) {
   const theme = useTripStore((s) => s.theme)
   const setTheme = useTripStore((s) => s.setTheme)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [today, ...others] = NAV.map(({ page, ...rest }) => ({ to: view.linkTo(page), ...rest }))
+  const menu = [today, ...(view.yours?.members ? inside(view.yours.id) : []), ...others]
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -80,10 +92,10 @@ export function SoloLayout({ view, children }: { view: SoloView; children: React
       </div>
 
       <nav className="flex-1 space-y-0.5 px-3">
-        {NAV.map(({ page, label, icon: Icon }) => (
+        {menu.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={label}
-            to={view.linkTo(page)}
+            to={to}
             end
             onClick={onNavigate}
             className={({ isActive }) =>

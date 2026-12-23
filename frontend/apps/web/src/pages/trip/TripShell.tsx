@@ -21,7 +21,15 @@ export function TripShell({ trip, home, children }: TripShellProps) {
   const countdown = daysUntil(trip.startDate)
   const pages = [
     { to: routes.trip(trip.id), label: 'Crew' },
-    ...(trip.members ? [{ to: routes.tripExpenses(trip.id), label: 'Expenses' }] : []),
+    // A trip that lives on this device only has just its crew and its agreement.
+    ...(trip.members
+      ? [
+          { to: routes.tripPlan(trip.id), label: 'Plan' },
+          { to: routes.tripBookings(trip.id), label: 'Bookings' },
+          { to: routes.tripChecklists(trip.id), label: 'Checklists' },
+          { to: routes.tripExpenses(trip.id), label: 'Expenses' },
+        ]
+      : []),
     { to: routes.agreement(trip.id), label: 'Money agreement' },
   ]
 

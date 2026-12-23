@@ -33,8 +33,6 @@ export interface MoneyBook {
   hasPrivate: boolean
   /** A trip on your own: nothing to split, and every expense is yours alone. */
   solo: boolean
-  /** Only the demo has comments so far. */
-  isDemo: boolean
 
   add: (expense: NewExpense) => void
   change: (expense: Expense) => void
@@ -84,7 +82,6 @@ export function DemoMoneyBook({ children }: { children: ReactNode }) {
     days: DEMO_DAYS,
     hasPrivate: false,
     solo: false,
-    isDemo: true,
     add: store.addExpense,
     change: ({ id, ...rest }) => store.updateExpense(id, rest),
     remove: ({ id }) => store.removeExpense(id),
@@ -132,7 +129,6 @@ export function TripMoneyBook({
     days: [],
     hasPrivate: true,
     solo: trip.kind === 'solo',
-    isDemo: false,
     add: (expense) =>
       addItem('expenses', trip.id, {
         ...expense,
