@@ -35,6 +35,10 @@ Then open http://localhost:3000. Sign-in emails arrive in a local test inbox
 at http://localhost:8025. The API is on http://localhost:8080, for
 example http://localhost:8080/api/trips/himalayan-2026/balances.
 
+To check that every piece is up and connected, run
+`bash infra/compose/check.sh` in another terminal. What to click after that is
+in [docs/RUN_AND_TEST.md](docs/RUN_AND_TEST.md).
+
 ### The pieces on their own
 
 ```bash

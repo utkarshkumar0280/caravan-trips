@@ -4,6 +4,8 @@
   built step by step: sign-in, permissions, the rest, then AI.
 - How to use it: one step is one pull request (the AI step is several). Merge
   them in order. Each ends with something that runs and is tested.
+- Updated: 23 Dec 2026, after steps 1 to 6 were merged. Utkarsh asked to build
+  the rest today and to see it online, so hosting (step 11) now comes first.
 - "Waits on" is the honest part. If a step needs a decision from you, it says
   so, and nothing is decided in code before you answer.
 
@@ -34,7 +36,7 @@ anyone's money.
 | 0006 | API contract | Built | - |
 | 0007 | MongoDB rules: migrations, validators | Repositories and migrations built; validators not | 7 |
 | 0008 | Identity and sign-in | Built. Its Keycloak idea is replaced by your emailed links (0022) | - |
-| 0009 | Free runtime | Local part built; hosting not | 11 |
+| 0009 | Free runtime | Local part built; hosting is next | 11, first today |
 | 0010 | Background jobs | Not built | 8 |
 | 0011 | Live updates | Not built | 9 |
 | 0012 | No cache until we measure a need | Nothing to build | - |
@@ -68,6 +70,50 @@ OK in that PR.
 | 0011 | One stream per browser | One MongoDB stream per server, shared out to browsers | Free Atlas allows few connections |
 | 0013 | Hand-written AI client | Pydantic AI | Already decided in 0019 |
 | 0015 | Five monitoring containers | One container that holds all five | Same learning, one thing to start |
+
+## Today: what is left, in the order we build it
+
+Steps keep their old numbers, so older notes still make sense. Only the order
+changed. Each line is one or more pull requests.
+
+| Order | Step | You will see | What you learn | What it needs from you |
+| --- | --- | --- | --- | --- |
+| 1 | 11. Online for free | The app at your own `workers.dev` address, with real sign-in emails | Reverse proxies, secrets, environment settings, deploying from GitHub | Four free accounts, below |
+| 2 | 7. Money on your own trips | Add, change, delete and settle, even with no signal | Optimistic locking, conflicts, database validation, offline queues | A look at the choices in the PR |
+| 3 | 7. Days, bookings, checklists, comments | A whole trip that is yours, not the demo | Data modelling: when to embed, when to keep apart | A look at the choices in the PR |
+| 4 | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
+| 5 | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
+| 6 | 10. Monitoring | One request followed through the whole app | Traces, metrics, logs without private data | Nothing |
+| 7 | 12. AI | "Who still owes Vikas?" answered, and an expense made from a sentence | Tools, structured output, evaluation, then RAG | A free Gemini key for the hosted app |
+| 8 | 13. MCP server | Claude or Cursor can read your trip | The Model Context Protocol, scoped access | Nothing |
+
+**Is one day enough?** The building can go on without a stop. What sets the pace
+is yours: opening the accounts, and reading and merging each PR. If a day runs
+out, stop after any line. Each one leaves a working app.
+
+### The four accounts, and where each key goes
+
+Only you can open these, because each asks you to accept its terms. Stop if one
+asks for a card. None of the pages read today says a card is needed.
+
+| Account | What it is for | What you copy | Where you paste it |
+| --- | --- | --- | --- |
+| [MongoDB Atlas](https://www.mongodb.com/atlas) | The database, online | The connection string | Render, `MONGODB_URI` |
+| [Brevo](https://www.brevo.com) | Sends the sign-in emails, 300 a day | An API key | Render, `BREVO_API_KEY` |
+| [Render](https://render.com) | Runs the Python API | Its address | Cloudflare, `API_ORIGIN` |
+| [Cloudflare](https://www.cloudflare.com) | Shows the web app and passes `/api` on | Its address | Render, `CARAVAN_WEB_URL` |
+
+A key goes from one website to the other. **Never** into the repo, a PR, or a
+chat, not even this one. The Gemini key comes later, with step 12.
+
+### What was checked on 23 Dec, in a fresh copy of `main`
+
+The production web build, the API, MongoDB and a real mail server were started
+together and walked through: ask for a link, open it from the inbox, sign in,
+make a trip, join it as a second person, add an expense, read who owes whom,
+sign out. All of it worked. 214 web tests and 159 backend tests pass. Not one
+private file is in the repo. Nobody has clicked through it in a real browser yet:
+[RUN_AND_TEST.md](RUN_AND_TEST.md) is the list for that.
 
 ## The steps
 
@@ -118,21 +164,26 @@ Two pull requests:
 - **Waits on:** step 5.
 
 ### Step 7. The rest of a trip's data (ADR-0007, 0003)
-- **Builds:** days, bookings, checklists, comments and settlements on the
-  server; edit and delete; "someone else changed this, keep mine or theirs?";
-  database-level checks on each collection.
+Two pull requests:
+- **First, money:** change and delete an expense, settle up, "someone else
+  changed this, keep mine or theirs?", expenses only you can see, and
+  database-level checks. All of it works with no signal.
+- **Second, the plan:** days, bookings, checklists and comments.
 - **Tests:** two phones edit the same expense offline and nothing is lost.
-- **Waits on:** step 6.
+- **Waits on:** step 6. The server half of the money part is written.
 
 ### Step 8. Background jobs and check-in alerts (ADR-0010)
 - **Builds:** a jobs collection with retries, the 0, 5 and 15 minute check-in
   reminders, and the email to your people.
 - **Tests:** a crash halfway never sends an alert twice, and never loses one.
 - **Waits on:** step 7, and a real mail provider (your account).
-- **A risk to know now:** the free Render plan falls asleep after 15 quiet
-  minutes. A sleeping server cannot notice a missed check-in, so the 15 minute
-  promise cannot be kept there without something that keeps it awake. This
-  step has to solve that before anyone relies on the alerts.
+- **The sleeping server:** the free Render plan falls asleep after 15 quiet
+  minutes, and a sleeping server cannot notice a missed check-in. The plan is a
+  free Cloudflare timer that knocks on the API every 5 minutes and says "send
+  whatever is due". The jobs need that knock anyway, and it also keeps the
+  server awake. It uses about 744 of Render's 750 free hours a month, so there
+  is room for this one service and no second one. Render's pages say regular
+  traffic keeps a service awake, and none that I read forbids it.
 
 ### Step 9. Live updates (ADR-0011)
 - **Builds:** a friend adds an expense, your screen updates by itself.
@@ -145,10 +196,20 @@ Two pull requests:
   emails, links or booking codes, with a test that proves it.
 - **Waits on:** step 4.
 
-### Step 11. Online for free (ADR-0009)
-- **Builds:** PR A of `FREE_HOSTING_AND_FIRST_AI_BUILD.md`: settings for
-  Vercel, Render and Atlas.
-- **Waits on:** step 5, and accounts only you can open.
+### Step 11. Online for free (ADR-0009). First today
+- **Builds:** the web app on Cloudflare Workers, a small Worker that passes
+  `/api` on to Render, email sent over HTTPS, the settings files, and a guide
+  you follow click by click. See
+  [the hosting plan](FREE_HOSTING_AND_FIRST_AI_BUILD.md).
+- **Tests:** the Worker is tested like any other code, and GitHub starts the
+  whole app in Docker on every PR and walks through it.
+- **Waits on:** the four accounts above.
+- **Changed from the 18 Dec plan:** Cloudflare instead of Vercel, because you
+  asked for it. The Python API stays on Render: Cloudflare runs containers only
+  on its paid plan, and its free Python runtime cannot load our database driver
+  as far as its docs show.
+- **The demo trip** stays on each visitor's own device when the app is online,
+  so strangers cannot write on a page everyone sees.
 
 ### Step 12. AI (ADR-0019)
 - **Builds:** milestones AI-1 to AI-11 in
@@ -156,8 +217,8 @@ Two pull requests:
   questions, expense drafts, Confirm, the chat panel, the scored tests, then
   "ask the trip".
 - **Waits on:** AI-1 to AI-8 need only step 5. AI-9 to AI-11 need step 7. So
-  if you want to see AI sooner, the first half can jump ahead of steps 6 to 11
-  without redoing anything.
+  if you want to see AI sooner, the first half can jump ahead without redoing
+  anything.
 - **One simplification:** sign-in exists by then, so the guide's demo access
   code is not needed for real trips.
 

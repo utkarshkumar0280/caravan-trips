@@ -11,7 +11,7 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0003](0003-local-first-with-an-outbox.md) | Local-first web app with an outbox and idempotency keys | Accepted, built |
 | [0004](0004-java-21-and-spring-boot-4.md) | Java 21 and Spring Boot 4, a modular monolith | Superseded by 0018 |
 | [0005](0005-react-vite-pwa.md) | Keep the React and Vite web app, as a PWA | Accepted, built |
-| [0006](0006-the-api-writes-its-own-contract.md) | The API writes its own contract, and the web app's types come from it | Proposed, built |
+| [0006](0006-the-api-writes-its-own-contract.md) | The API writes its own contract, and the web app's types come from it | Accepted, built |
 | [0007](0007-mongodb-for-a-money-app.md) | MongoDB, with the protections we add ourselves | Accepted, built; validators to come |
 | [0008](0008-identity-and-sign-in.md) | Our own emailed links and session cookies, not a login server | Accepted, built |
 | [0017](0017-one-trip-never-sees-another.md) | One trip can never see another | Accepted, built |
@@ -20,8 +20,8 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0019](0019-ai-integration-rag-tools-local-model.md) | How AI works: a local model, RAG for words, tools for numbers, proposals a person confirms | Accepted, not built |
 | [0021](0021-solo-and-group-trips-share-one-model.md) | Solo and group trips share one trip model ("a solo trip is a group of one") | Accepted, built |
 | [0022](0022-sign-in-with-a-single-use-emailed-link.md) | Sign in with a single-use emailed link, no passwords | Accepted, built |
-| [0023](0023-onboarding-forks-on-solo-or-group.md) | Onboarding forks on solo or group; the money agreement is part of creating a group trip | Accepted, built; its server rules are Proposed |
-| [0024](0024-friends-join-with-a-link.md) | Friends join a trip with a link | The link is Accepted; its details are Proposed, built |
+| [0023](0023-onboarding-forks-on-solo-or-group.md) | Onboarding forks on solo or group; the money agreement is part of creating a group trip | Accepted, built |
+| [0024](0024-friends-join-with-a-link.md) | Friends join a trip with a link | Accepted, built |
 
 "Accepted" means Utkarsh signed it off, by merging the PR that added it or on
 Dec 18 2026 for the first ones. "Accepted, built" means the code in

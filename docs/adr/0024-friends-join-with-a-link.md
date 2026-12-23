@@ -1,7 +1,7 @@
 # ADR-0024: Friends join a trip with a link
 
-- Status: Utkarsh chose the link on Dec 23 2026 (over a code or a phone
-  number). The details below are Proposed, for his OK in this PR. Built.
+- Status: Accepted by Utkarsh on Dec 23 2026. He chose the link over a code or a
+  phone number, and merged the details in PR 20. Built.
 - Code: `backend/src/caravan/services/joining.py`,
   `backend/src/caravan/api/joining.py`,
   `frontend/apps/web/src/pages/public/JoinTrip.tsx`,
