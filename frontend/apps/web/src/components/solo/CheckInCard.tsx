@@ -101,7 +101,8 @@ export function IfYouGoQuiet({ contactNames }: { contactNames: string[] }) {
         ))}
       </ol>
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-        Never more than {GRACE_MINUTES} minutes, and by email only.
+        Within {GRACE_MINUTES} minutes, by email only. Caravan helps your people notice. It is not
+        an emergency service, so in danger call the local emergency number.
       </p>
     </>
   )

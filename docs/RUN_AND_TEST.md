@@ -151,6 +151,22 @@ Use two windows: a normal one (you) and a private one (your friend).
 - [ ] Write on the crew wall (the Crew page), under a day and under an expense. In
       your friend's window, react to one. Try to edit your friend's comment: you can't.
 
+**Check-ins, and the email when you go quiet**
+
+This one takes 20 minutes, most of it waiting. With the test inbox, every email shows up at
+http://localhost:8025. With real emails, use two addresses that you can read.
+
+- [ ] Open Safety on a trip. Under "Who knows where you are", add your friend and copy the link. Open it in
+      the private window. It says who asks. Press "Yes, email me".
+- [ ] Look at your Safety page again. It says "Said yes, and gets alerts".
+- [ ] Add a check-in two minutes from now. "I'm OK" is there already, but don't press it.
+- [ ] At that time you get an email. Five minutes later, another one.
+- [ ] Before 15 minutes are over, your friend gets one. The app says who was emailed.
+- [ ] Press "I'm OK". Your friend gets "is OK".
+- [ ] Add another one, and press "I'm OK" in time. Nobody gets anything.
+- [ ] In your friend's window, My trips says who they look out for. Press Stop. You get an email
+      about it.
+
 **A solo trip**
 - [ ] Set one up, and look at Safety, Money, Getting around and Meet people.
 - [ ] In Money, add a spend with an extra for being alone. The three cards change.
@@ -175,6 +191,6 @@ A screenshot is best. Then send it in the chat.
 
 ## What does not work yet
 
-Check-in emails, seeing a friend's change without clicking back into the window, and
-the AI. The demo shows how check-ins will look. The order they arrive in is in
+Seeing a friend's change without clicking back into the window, notifications on your
+phone, and the AI. The order they arrive in is in
 [the build plan](BUILD_PLAN.md).

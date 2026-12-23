@@ -83,7 +83,7 @@ changed. Each line is one or more pull requests.
 | 1, built | 11. Online for free | The app at your own `workers.dev` address, with real sign-in emails | Reverse proxies, secrets, environment settings, deploying from GitHub | Four free accounts, below |
 | 2, built | 7. Money on your own trips | Add, change, delete and settle, even with no signal | Optimistic locking, conflicts, database validation, offline queues | A look at the choices in the PR |
 | 3, built | 7. Days, bookings, checklists, comments | A whole trip that is yours, not the demo | Data modelling: when to embed, when to keep apart | A look at the choices in the PR |
-| 4 | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
+| 4, built | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
 | 5 | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
 | 6 | 10. Monitoring | One request followed through the whole app | Traces, metrics, logs without private data | Nothing |
 | 7 | 12. AI | "Who still owes Vikas?" answered, and an expense made from a sentence | Tools, structured output, evaluation, then RAG | A free Gemini key for the hosted app |
@@ -175,15 +175,17 @@ Two pull requests:
 - **Waits on:** step 6. Both parts are built.
 
 ### Step 8. Background jobs and check-in alerts (ADR-0010)
-- **Builds:** a jobs collection with retries, the 0, 5 and 15 minute check-in
-  reminders, and the email to your people.
-- **Tests:** a crash halfway never sends an alert twice, and never loses one.
-- **Waits on:** step 7, and a real mail provider (your account).
+- **Builds:** a jobs collection with retries, the 0 and 5 minute reminders, the
+  email to your people before 15 minutes are over, and the link with which a contact
+  says yes. On solo and on group trips.
+- **Tests:** a crash halfway never loses an alert, and writes each one down only once.
+  This plan first said "never twice". Nobody can promise that and "never lost" together
+  (ADR-0010, rule 2), so an alarm may, in rare cases, come twice.
+- **Waits on:** step 7. Built.
 - **The sleeping server:** the free Render plan falls asleep after 15 quiet
-  minutes, and a sleeping server cannot notice a missed check-in. The plan is a
-  free Cloudflare timer that knocks on the API every 5 minutes and says "send
-  whatever is due". The jobs need that knock anyway, and it also keeps the
-  server awake. It uses about 744 of Render's 750 free hours a month, so there
+  minutes, and a sleeping server cannot notice a missed check-in. So a
+  free Cloudflare timer knocks on the API every 5 minutes, and the server's own
+  clock does the rest. It uses about 744 of Render's 750 free hours a month, so there
   is room for this one service and no second one. Render's pages say regular
   traffic keeps a service awake, and none that I read forbids it.
 
