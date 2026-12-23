@@ -23,6 +23,9 @@ services:
         sync: false
       - key: CARAVAN_PROXY_SECRET # Render makes one up. Copy it to Cloudflare.
         generateValue: true
+      # The AI is off online. To turn it on, add AI_PROVIDER and AI_GEMINI_API_KEY by hand
+      # in Render (docs/DEPLOYMENT.md). They are not listed here, or every deploy would
+      # turn it off again.
       - key: CARAVAN_DEMO_ENABLED
         # Online the demo lives on each visitor's own device. A shared one would be
         # a wall that any stranger can write on.

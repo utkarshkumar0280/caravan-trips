@@ -5,13 +5,17 @@ Interactive API docs are then at http://localhost:8080/docs, written for us
 by FastAPI from the Pydantic models.
 """
 
+import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from caravan.api import auth, contract, crew, errors, expenses, joining, trips
+from caravan.ai.models import model_for, search_model_for
+from caravan.ai.search import Meanings
+from caravan.ai.settings import AiSettings
+from caravan.api import ask, auth, contract, crew, errors, expenses, joining, live, planning, safety, trips
 from caravan.api.demo import DEMO_TRIP_ID, seed_if_missing
 from caravan.api.origin import check_origin
 from caravan.api.settings import Settings
@@ -22,9 +26,19 @@ from caravan.persistence.accounts import (
     ThrottleRepository,
     ensure_account_indexes,
 )
+from caravan.persistence.changes import ChangeFeed
+from caravan.persistence.check_ins import CheckInRepository, ensure_check_in_indexes
+from caravan.persistence.jobs import JobRepository, ensure_job_indexes
+from caravan.persistence.meanings import MeaningRepository, ensure_meaning_indexes
 from caravan.persistence.migrations import migrate
 from caravan.persistence.mongo import (
+    IN_A_TRIP,
+    TRIPS,
+    BookingRepository,
+    ChecklistRepository,
+    CommentRepository,
     ExpenseRepository,
+    PlanRepository,
     SettlementRepository,
     TripRepository,
     connect,
@@ -34,16 +48,24 @@ from caravan.persistence.mongo import (
 from caravan.persistence.validators import ensure_validators
 from caravan.services.access import TripDoor
 from caravan.services.accounts import AccountService
+from caravan.services.clockwork import Clockwork
 from caravan.services.expenses import ExpenseService
 from caravan.services.joining import JoinService
+from caravan.services.live import LiveUpdates
 from caravan.services.mail import Mail
+from caravan.services.planning import BookingService, ChecklistService, CommentService, PlanService
+from caravan.services.safety import CheckInService, ContactService
 from caravan.services.settlements import SettlementService
 from caravan.services.trips import TripService
+from caravan.telemetry import WatchRequests, switch_on
+
+VERSION = "0.11.0"
 
 
 def create_app(settings: Settings | None = None, mail: Mail | None = None) -> FastAPI:
     """``mail`` lets a test read the emails instead of sending them."""
     settings = settings or Settings()
+    switch_on(collector=settings.otel_exporter_otlp_endpoint, as_json=settings.is_https, version=VERSION)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -57,6 +79,9 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         await ensure_validators(db)
         await ensure_indexes(db)
         await ensure_account_indexes(db)
+        await ensure_check_in_indexes(db)
+        await ensure_job_indexes(db)
+        await ensure_meaning_indexes(db)
         await seed_if_missing(trip_repo, settings.caravan_demo_enabled)
         app.state.db = db
         app.state.trip_service = TripService(trip_repo, expense_repo, settlement_repo)
@@ -64,30 +89,73 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
         app.state.trip_door = TripDoor(trip_repo, DEMO_TRIP_ID if settings.caravan_demo_enabled else None)
         app.state.expense_service = ExpenseService(expense_repo)
         app.state.settlement_service = SettlementService(settlement_repo)
+        booking_repo = BookingRepository(db)
+        postman = mail or settings.mail()
+        plan_repo, account_repo = PlanRepository(db), AccountRepository(db)
+        app.state.plan_service = PlanService(plan_repo)
+        app.state.booking_service = BookingService(booking_repo)
+        app.state.checklist_service = ChecklistService(ChecklistRepository(db))
+        app.state.comment_service = CommentService(CommentRepository(db), booking_repo, expense_repo)
+        app.state.throttles = ThrottleRepository(db)
+        search_model = search_model_for(ai)
+        app.state.ai_meanings = Meanings(search_model, MeaningRepository(db)) if search_model else None
         app.state.account_service = AccountService(
-            AccountRepository(db),
+            account_repo,
             SignInLinkRepository(db),
             SessionRepository(db),
             ThrottleRepository(db),
-            mail=mail or settings.mail(),
+            mail=postman,
             web_url=settings.caravan_web_url,
         )
+        check_in_repo, job_repo = CheckInRepository(db), JobRepository(db)
+        app.state.check_in_service = CheckInService(check_in_repo, job_repo)
+        app.state.contact_service = ContactService(trip_repo, account_repo, job_repo)
+        app.state.clockwork = Clockwork(
+            check_in_repo,
+            job_repo,
+            trip_repo,
+            account_repo,
+            plan_repo,
+            booking_repo,
+            mail=postman,
+            web_url=settings.caravan_web_url,
+        )
+        app.state.live_updates = LiveUpdates(ChangeFeed(db, [TRIPS, *IN_A_TRIP]))
+        # What goes on by itself, next to answering people.
+        background = [asyncio.create_task(app.state.live_updates.run_forever())]
+        if settings.caravan_clock_seconds > 0:
+            ticking = app.state.clockwork.run_forever(settings.caravan_clock_seconds)
+            background.append(asyncio.create_task(ticking))
         yield
+        for task in background:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
         await client.close()
 
     app = FastAPI(
         title="Caravan Trips API",
-        version="0.5.0",
+        version=VERSION,
         lifespan=lifespan,
+        # FastAPI's own tracing writes down whole addresses, with whatever someone typed in
+        # them, and the words of exceptions. Ours writes down less (``caravan.telemetry``).
+        telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False},
         dependencies=[Depends(check_origin)],  # every route, so a new one cannot forget it
     )
     app.state.settings = settings
+    app.state.ai_settings = ai = AiSettings()
+    app.state.ai_model = model_for(ai)
+    app.add_middleware(WatchRequests)
     errors.install(app)
     contract.install(app)
     app.include_router(auth.router)
     app.include_router(trips.router)
     app.include_router(expenses.router)
+    app.include_router(planning.router)
+    app.include_router(safety.router)
     app.include_router(crew.router)
+    app.include_router(live.router)
+    app.include_router(ask.router)
     app.include_router(joining.router)
 
     @app.get("/health", tags=["health"])

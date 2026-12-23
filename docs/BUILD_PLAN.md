@@ -30,29 +30,30 @@ anyone's money.
 | ADR | What it decides | State on 23 Dec | Built in step |
 | --- | --- | --- | --- |
 | 0001, 0002 | Exact money, stored splits | Built | - |
-| 0003 | Offline outbox with idempotency keys | Built, for expenses and payments | - |
+| 0003 | Offline outbox with idempotency keys | Built, for everything inside a trip | - |
 | 0004 | Java and Spring Boot | Replaced by 0018 | - |
 | 0005 | React web app | Built | - |
 | 0006 | API contract | Built | - |
 | 0007 | MongoDB rules: migrations, validators | Built | - |
 | 0008 | Identity and sign-in | Built. Its Keycloak idea is replaced by your emailed links (0022) | - |
 | 0009 | Free runtime | Built. It goes online when you open the accounts | 11 |
-| 0010 | Background jobs | Not built | 8 |
-| 0011 | Live updates | Not built | 9 |
+| 0010 | Background jobs | Built | 8 |
+| 0011 | Live updates | Built | 9 |
 | 0012 | No cache until we measure a need | Nothing to build | - |
 | 0013 | AI layer | Replaced by 0019 | 12 |
 | 0014 | MCP server | Not built | 13 |
-| 0015 | Monitoring | Not built | 10 |
+| 0015 | Monitoring | Built | 10 |
 | 0016 | Same split engine in two languages | Already built, with shared test cases | - |
 | 0017 | One trip can never see another | Built | - |
 | 0018 | Python and FastAPI | Built | - |
-| 0019 | AI | Not built | 12 |
+| 0019 | AI | Built | 12 |
 | 0020 | Admin and crew | Built | - |
 | 0021 | Solo and group share one model | Built | - |
 | 0022 | Sign in with an emailed link | Built, screens and backend connected | - |
 | 0023 | Solo or group fork, money agreement | Built | - |
 | 0024 | Friends join with a link | Built | - |
 | 0025 | Changes never overwrite each other | Built | - |
+| 0026 | One collection for each kind of thing in a trip | Built | - |
 
 ### What changed from the founding document
 
@@ -81,11 +82,11 @@ changed. Each line is one or more pull requests.
 | --- | --- | --- | --- | --- |
 | 1, built | 11. Online for free | The app at your own `workers.dev` address, with real sign-in emails | Reverse proxies, secrets, environment settings, deploying from GitHub | Four free accounts, below |
 | 2, built | 7. Money on your own trips | Add, change, delete and settle, even with no signal | Optimistic locking, conflicts, database validation, offline queues | A look at the choices in the PR |
-| 3 | 7. Days, bookings, checklists, comments | A whole trip that is yours, not the demo | Data modelling: when to embed, when to keep apart | A look at the choices in the PR |
-| 4 | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
-| 5 | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
-| 6 | 10. Monitoring | One request followed through the whole app | Traces, metrics, logs without private data | Nothing |
-| 7 | 12. AI | "Who still owes Vikas?" answered, and an expense made from a sentence | Tools, structured output, evaluation, then RAG | A free Gemini key for the hosted app |
+| 3, built | 7. Days, bookings, checklists, comments | A whole trip that is yours, not the demo | Data modelling: when to embed, when to keep apart | A look at the choices in the PR |
+| 4, built | 8. Check-in alerts | An email to your people 15 minutes after a missed check-in | Job queues, retries, "at least once", schedulers | Your OK on how the free server stays awake |
+| 5, built | 9. Live updates | A friend adds dinner and your screen changes by itself | Server-sent events, change streams, reconnecting | Nothing |
+| 6, built | 10. Monitoring | One request followed through the whole app | Traces, metrics, logs without private data | Nothing |
+| 7, built | 12. AI | "Who still owes Vikas?" answered, and an expense made from a sentence | Tools, structured output, evaluation, then RAG | Whether Google may answer online. On your laptop, nothing |
 | 8 | 13. MCP server | Claude or Cursor can read your trip | The Model Context Protocol, scoped access | Nothing |
 
 **Is one day enough?** The building can go on without a stop. What sets the pace
@@ -171,18 +172,20 @@ Two pull requests:
   database-level checks. All of it works with no signal.
 - **Second, the plan:** days, bookings, checklists and comments.
 - **Tests:** two phones edit the same expense offline and nothing is lost.
-- **Waits on:** step 6. The money part is built.
+- **Waits on:** step 6. Both parts are built.
 
 ### Step 8. Background jobs and check-in alerts (ADR-0010)
-- **Builds:** a jobs collection with retries, the 0, 5 and 15 minute check-in
-  reminders, and the email to your people.
-- **Tests:** a crash halfway never sends an alert twice, and never loses one.
-- **Waits on:** step 7, and a real mail provider (your account).
+- **Builds:** a jobs collection with retries, the 0 and 5 minute reminders, the
+  email to your people before 15 minutes are over, and the link with which a contact
+  says yes. On solo and on group trips.
+- **Tests:** a crash halfway never loses an alert, and writes each one down only once.
+  This plan first said "never twice". Nobody can promise that and "never lost" together
+  (ADR-0010, rule 2), so an alarm may, in rare cases, come twice.
+- **Waits on:** step 7. Built.
 - **The sleeping server:** the free Render plan falls asleep after 15 quiet
-  minutes, and a sleeping server cannot notice a missed check-in. The plan is a
-  free Cloudflare timer that knocks on the API every 5 minutes and says "send
-  whatever is due". The jobs need that knock anyway, and it also keeps the
-  server awake. It uses about 744 of Render's 750 free hours a month, so there
+  minutes, and a sleeping server cannot notice a missed check-in. So a
+  free Cloudflare timer knocks on the API every 5 minutes, and the server's own
+  clock does the rest. It uses about 744 of Render's 750 free hours a month, so there
   is room for this one service and no second one. Render's pages say regular
   traffic keeps a service awake, and none that I read forbids it.
 
@@ -190,12 +193,12 @@ Two pull requests:
 - **Builds:** a friend adds an expense, your screen updates by itself.
 - **Tests:** drop the connection, reconnect, and miss nothing. A removed
   person's stream closes.
-- **Waits on:** step 7.
+- **Waits on:** step 7. Built.
 
 ### Step 10. Monitoring (ADR-0015)
 - **Builds:** follow one request through the whole app; logs that never hold
   emails, links or booking codes, with a test that proves it.
-- **Waits on:** step 4.
+- **Waits on:** step 4. Built.
 
 ### Step 11. Online for free (ADR-0009). Built, not deployed yet
 - **Builds:** the web app on Cloudflare Workers, a small Worker that passes
@@ -222,6 +225,12 @@ Two pull requests:
   anything.
 - **One simplification:** sign-in exists by then, so the guide's demo access
   code is not needed for real trips.
+
+- **Built:** AI-1 to AI-10: questions about money, plans, bookings and checklists, an
+  expense from a sentence, the panel, the practice exam, and searching comments and notes by meaning. What differs from the guide,
+  and why, is in its [section 0.2](AI_BUILD_GUIDE.md).
+- **AI-11** came along with step 10: each question is one trace, with every tool the model used,
+  how long it took and how many words it read. Never the words themselves.
 
 ### Step 13. MCP server (ADR-0014)
 - **Builds:** Claude or Cursor can read a trip and propose changes.

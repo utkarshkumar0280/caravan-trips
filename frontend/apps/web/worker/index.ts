@@ -56,4 +56,23 @@ export async function handle(
   }
 }
 
-export default { fetch: (request: Request, env: Env) => handle(request, env) }
+/**
+ * Every five minutes Cloudflare wakes us, and we knock on the API's door (ADR-0010).
+ *
+ * Render puts a free server to sleep after 15 quiet minutes, and a sleeping server does
+ * not notice that somebody missed a check-in. A knock every five minutes keeps it awake.
+ */
+export async function knock(
+  env: Env,
+  send: typeof fetch = (...args) => fetch(...args),
+): Promise<void> {
+  if (!env.API_ORIGIN) return
+  // A failed knock shows up in Cloudflare's log. The next one comes in five minutes.
+  const answer = await send(new URL('/health', env.API_ORIGIN).toString())
+  if (!answer.ok) console.error(`The API said ${answer.status}`)
+}
+
+export default {
+  fetch: (request: Request, env: Env) => handle(request, env),
+  scheduled: (_event: unknown, env: Env) => knock(env),
+}

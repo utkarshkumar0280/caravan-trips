@@ -1,6 +1,6 @@
 {
   "description": "Who may do what in a trip's crew (ADR-0020). 'actor' is the person pressing the button, 'target' is the person it is about.",
-  "rule": "Only an admin may add, promote, demote, remove or add back. Nobody removes themselves. A trip always keeps at least one admin.",
+  "rule": "Only an admin may add, promote, demote, remove or add back. Nobody removes themselves. A trip always keeps at least one admin. 'changeTheirExpense' is about a shared expense the target added: only they or an admin may change or delete it.",
   "cases": [
     {
       "name": "The only admin looks at a crew member",
@@ -17,7 +17,8 @@
         "makeAdmin": true,
         "removeAdmin": false,
         "removeMember": true,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": true
       }
     },
     {
@@ -35,7 +36,8 @@
         "makeAdmin": false,
         "removeAdmin": false,
         "removeMember": false,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": true
       }
     },
     {
@@ -53,7 +55,8 @@
         "makeAdmin": false,
         "removeAdmin": true,
         "removeMember": false,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": true
       }
     },
     {
@@ -71,7 +74,8 @@
         "makeAdmin": false,
         "removeAdmin": true,
         "removeMember": true,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": true
       }
     },
     {
@@ -89,7 +93,8 @@
         "makeAdmin": false,
         "removeAdmin": false,
         "removeMember": false,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": false
       }
     },
     {
@@ -107,7 +112,8 @@
         "makeAdmin": false,
         "removeAdmin": false,
         "removeMember": false,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": true
       }
     },
     {
@@ -125,7 +131,8 @@
         "makeAdmin": false,
         "removeAdmin": false,
         "removeMember": false,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": false
       }
     },
     {
@@ -143,7 +150,8 @@
       "can": {
         "addMembers": true,
         "removeMember": false,
-        "addBack": true
+        "addBack": true,
+        "changeTheirExpense": true
       }
     },
     {
@@ -161,7 +169,8 @@
       "can": {
         "addMembers": false,
         "removeMember": false,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": false
       }
     },
     {
@@ -179,7 +188,8 @@
       "can": {
         "addMembers": false,
         "removeMember": false,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": false
       }
     },
     {
@@ -197,7 +207,8 @@
         "makeAdmin": false,
         "removeAdmin": false,
         "removeMember": false,
-        "addBack": false
+        "addBack": false,
+        "changeTheirExpense": false
       }
     }
   ]

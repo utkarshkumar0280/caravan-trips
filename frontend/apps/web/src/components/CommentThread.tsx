@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { MessageCircle, Pencil, Send, Trash2, X } from 'lucide-react'
-import type { CommentTarget } from '../types/trip'
+import type { Comment, CommentTarget } from '../types/trip'
 import { relativeTime } from '../lib/dates'
-import { getTraveller, useComments, useSignedInId } from '../store/selectors'
-import { useTripStore } from '../store/useTripStore'
-import { Avatar } from './ui/Avatar'
+import { rowKey } from '../store/useTripData'
+import { useCommentBook, useThread } from './CommentBook'
+import { PersonAvatar } from './ui/Avatar'
 import { Button } from './ui/Button'
 import { TextArea } from './ui/Field'
 import { cx } from '../lib/cx'
@@ -27,7 +27,7 @@ export function CommentThread({
   collapsible = false,
   className,
 }: CommentThreadProps) {
-  const comments = useComments(targetType, targetId)
+  const comments = useThread(targetType, targetId)
   const [open, setOpen] = useState(!collapsible)
 
   if (collapsible && !open) {
@@ -67,7 +67,7 @@ export function CommentThread({
       {comments.length > 0 ? (
         <ul className="space-y-3">
           {comments.map((comment) => (
-            <CommentRow key={comment.id} commentId={comment.id} />
+            <CommentRow key={rowKey(comment.id)} comment={comment} />
           ))}
         </ul>
       ) : null}
@@ -86,19 +86,18 @@ function CommentComposer({
   targetId: string
   placeholder: string
 }) {
-  const currentUserId = useSignedInId()
-  const addComment = useTripStore((s) => s.addComment)
+  const { me, person, add } = useCommentBook()
   const [text, setText] = useState('')
 
   const submit = () => {
     if (!text.trim()) return
-    addComment(targetType, targetId, text)
+    add(targetType, targetId, text)
     setText('')
   }
 
   return (
     <div className="flex items-start gap-2">
-      <Avatar travellerId={currentUserId} size="sm" />
+      <PersonAvatar person={person(me)} size="sm" />
       <div className="min-w-0 flex-1">
         <TextArea
           rows={2}
@@ -113,10 +112,14 @@ function CommentComposer({
           }}
         />
         <div className="mt-1.5 flex items-center justify-between">
-          <span className="text-[11px] text-slate-400">
-            Posting as {getTraveller(currentUserId).shortName}
-          </span>
-          <Button size="sm" variant="primary" icon={<Send size={13} />} onClick={submit} disabled={!text.trim()}>
+          <span className="text-[11px] text-slate-400">Posting as {person(me).shortName}</span>
+          <Button
+            size="sm"
+            variant="primary"
+            icon={<Send size={13} />}
+            onClick={submit}
+            disabled={!text.trim()}
+          >
             Post
           </Button>
         </div>
@@ -125,21 +128,16 @@ function CommentComposer({
   )
 }
 
-function CommentRow({ commentId }: { commentId: string }) {
-  const comment = useTripStore((s) => s.comments.find((c) => c.id === commentId))
-  const currentUserId = useSignedInId()
-  const editComment = useTripStore((s) => s.editComment)
-  const removeComment = useTripStore((s) => s.removeComment)
-  const toggleReaction = useTripStore((s) => s.toggleReaction)
+function CommentRow({ comment }: { comment: Comment }) {
+  const { me, person, canRemove, edit, remove, react } = useCommentBook()
   const [draft, setDraft] = useState<string | null>(null)
 
-  if (!comment) return null
-  const author = getTraveller(comment.authorId)
-  const isMine = comment.authorId === currentUserId
+  const author = person(comment.authorId)
+  const isMine = comment.authorId === me
 
   return (
     <li className="flex items-start gap-2">
-      <Avatar travellerId={comment.authorId} size="sm" />
+      <PersonAvatar person={author} size="sm" />
       <div className="min-w-0 flex-1">
         <div className="rounded-xl rounded-tl-sm bg-alpine-50 px-3 py-2 dark:bg-slate-800">
           <div className="flex flex-wrap items-baseline gap-x-2">
@@ -164,7 +162,7 @@ function CommentRow({ commentId }: { commentId: string }) {
                   size="sm"
                   variant="primary"
                   onClick={() => {
-                    editComment(comment.id, draft)
+                    edit(comment, draft)
                     setDraft(null)
                   }}
                 >
@@ -183,11 +181,11 @@ function CommentRow({ commentId }: { commentId: string }) {
             <button
               key={emoji}
               type="button"
-              onClick={() => toggleReaction(comment.id, emoji)}
-              title={who.map((id) => getTraveller(id).shortName).join(', ')}
+              onClick={() => react(comment, emoji)}
+              title={who.map((id) => person(id).shortName).join(', ')}
               className={cx(
                 'rounded-full border px-1.5 py-0.5 text-[11px] transition',
-                who.includes(currentUserId)
+                who.includes(me)
                   ? 'border-alpine-400 bg-alpine-100 dark:border-alpine-600 dark:bg-alpine-900/50'
                   : 'border-transparent bg-slate-100 hover:border-alpine-300 dark:bg-slate-800',
               )}
@@ -207,7 +205,7 @@ function CommentRow({ commentId }: { commentId: string }) {
                   type="button"
                   className="rounded-full px-1 text-sm hover:bg-alpine-100 dark:hover:bg-slate-800"
                   onClick={(event) => {
-                    toggleReaction(comment.id, emoji)
+                    react(comment, emoji)
                     event.currentTarget.closest('details')?.removeAttribute('open')
                   }}
                 >
@@ -218,24 +216,24 @@ function CommentRow({ commentId }: { commentId: string }) {
           </details>
 
           {isMine && draft === null ? (
-            <>
-              <button
-                type="button"
-                onClick={() => setDraft(comment.text)}
-                className="rounded-full p-1 text-slate-400 hover:text-alpine-700 dark:hover:text-alpine-300"
-                aria-label="Edit comment"
-              >
-                <Pencil size={12} />
-              </button>
-              <button
-                type="button"
-                onClick={() => removeComment(comment.id)}
-                className="rounded-full p-1 text-slate-400 hover:text-red-600"
-                aria-label="Delete comment"
-              >
-                <Trash2 size={12} />
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => setDraft(comment.text)}
+              className="rounded-full p-1 text-slate-400 hover:text-alpine-700 dark:hover:text-alpine-300"
+              aria-label="Edit comment"
+            >
+              <Pencil size={12} />
+            </button>
+          ) : null}
+          {canRemove(comment) && draft === null ? (
+            <button
+              type="button"
+              onClick={() => remove(comment)}
+              className="rounded-full p-1 text-slate-400 hover:text-red-600"
+              aria-label="Delete comment"
+            >
+              <Trash2 size={12} />
+            </button>
           ) : null}
         </div>
       </div>

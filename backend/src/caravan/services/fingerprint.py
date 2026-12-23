@@ -15,6 +15,8 @@ import json
 import re
 from typing import Any
 
+from pydantic import BaseModel
+
 from caravan.domain.ordering import sorted_by_id
 from caravan.services.schemas import CreateExpenseRequest
 
@@ -56,6 +58,11 @@ def _capital_hex(match: re.Match[str]) -> str:
     escape = match.group(1)
     # An escaped backslash ("\\") is left alone; "\u001f" becomes "\u001F".
     return match.group(0) if escape == "\\" else "\\u" + escape[1:].upper()
+
+
+def simple_fingerprint(request: BaseModel) -> str:
+    """For everything newer than expenses, which never had to match the old Java server."""
+    return hashlib.sha256(request.model_dump_json(by_alias=True).encode("utf-8")).hexdigest()
 
 
 def fingerprint(request: CreateExpenseRequest) -> str:

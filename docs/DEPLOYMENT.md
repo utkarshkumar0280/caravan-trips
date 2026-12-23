@@ -102,7 +102,26 @@ step is for.
 - [ ] Look at the link before you press it. It should start with your own
       address, **A**.
 - [ ] Make a trip, and open its invite link on your phone.
+- [ ] In Cloudflare, open the Worker's **Settings**, **Trigger Events**. There is one timer,
+      `*/5 * * * *`. It keeps the free server awake, so it notices a missed check-in. It
+      comes from `wrangler.jsonc`, so there is nothing to fill in.
+- [ ] On your trip's **Safety** page, add a check-in five minutes from now, and don't press
+      "I'm OK". You get an email at that time.
 - [ ] In Atlas, **Browse Collections**, the trip is under `caravan.trips`.
+
+## 7. The AI, only if you want it
+
+It is off online. A free server is far too small for a model, so there Google would answer,
+on the free plan of Gemini. That is a choice for you to make first, because Google may keep
+what is asked, let people read it, and learn from it. The app tells everyone this before their
+first question, and sends nothing until they say it is fine.
+
+1. Make a free key at [Google AI Studio](https://aistudio.google.com/apikey).
+2. In Render, open your service, then **Environment**, and add `AI_PROVIDER` with the value
+   `gemini`, and `AI_GEMINI_API_KEY` with your key. Don't put the key anywhere else.
+3. Save. Render starts the API again, and "Ask Caravan" shows up on your trips.
+
+To turn it off, delete `AI_PROVIDER`.
 
 ## From now on
 
@@ -111,7 +130,9 @@ tests on GitHub pass.
 
 | You see | What it means |
 | --- | --- |
-| "The server is waking up" | Nobody visited for 15 minutes. Wait about a minute |
+| "Something went wrong on our side. The code is …" | Open Render's **Logs** and search for that code. The line next to it says what broke |
+| "The server is waking up" | It was asleep. Wait about a minute. If you see it often, the timer in Cloudflare is not running |
+| Render says the free hours are used up | The timer keeps one free server awake all month, about 744 of 750 hours. A second free service on the same account does not fit |
 | "API_ORIGIN is missing in Cloudflare" | Step 5.3 is not done |
 | "This change came from another website" | `CARAVAN_WEB_URL` on Render is not exactly your address **A** |
 | "We could not send the email" | The Brevo key or the sender is wrong. Render's **Logs** say which |

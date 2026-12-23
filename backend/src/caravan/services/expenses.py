@@ -8,12 +8,14 @@ from typing import Any
 
 from caravan.domain.errors import DomainError
 from caravan.domain.money import FxRate, Money
+from caravan.domain.roles import can_change_expense
 from caravan.domain.split import shares
 from caravan.persistence.documents import ExpenseDocument, TripDocument
 from caravan.persistence.mongo import ExpenseRepository
 from caravan.services.access import TripAccess
+from caravan.services.errors import NotAllowed
 from caravan.services.fingerprint import fingerprint
-from caravan.services.items import ItemService, now_millis
+from caravan.services.items import ItemService, member_of, now_millis
 from caravan.services.schemas import ChangeExpenseRequest, CreateExpenseRequest, ExpenseResponse
 
 
@@ -28,8 +30,8 @@ class Created:
 class ExpenseService(ItemService[ExpenseDocument]):
     """Every method takes a ``TripAccess``, the proof that somebody checked who is asking.
 
-    Anyone in the trip may change any shared expense, crew included (ADR-0020).
-    Each one shows who added it and who changed it last.
+    Anyone in the trip may add one. Only whoever added it, or an admin, may change or
+    delete it (ADR-0020). Each one shows who added it and who changed it last.
     """
 
     def __init__(self, expenses: ExpenseRepository, clock: Callable[[], dt.datetime] = now_millis) -> None:
@@ -38,8 +40,20 @@ class ExpenseService(ItemService[ExpenseDocument]):
     def _may_see(self, access: TripAccess, item: ExpenseDocument) -> bool:
         return not item.private or (item.added_by is not None and item.added_by == access.member_id)
 
+    def _check_may_change(self, access: TripAccess, item: ExpenseDocument, *, deleting: bool) -> None:
+        if not can_change_expense(access.trip.roles, member_of(access), item.added_by):
+            raise NotAllowed(
+                f"Only the person who added this expense, or an admin of the trip, can "
+                f"{'delete' if deleting else 'change'} it."
+            )
+
     async def list_for_trip(self, access: TripAccess) -> list[ExpenseResponse]:
         return [ExpenseResponse.of(doc) for doc in await self._list(access)]
+
+    def check(self, access: TripAccess, request: CreateExpenseRequest) -> dict[str, int]:
+        """Would this be accepted, and who would pay how much? Saves nothing."""
+        shares_: dict[str, int] = _checked(access.trip, request, access.member_id)["shares"]
+        return shares_
 
     async def create(
         self, access: TripAccess, idempotency_key: str, request: CreateExpenseRequest

@@ -226,8 +226,8 @@ export function connectTrips(next: TripsServer): () => void {
     if (now.account?.email !== before.account?.email || now.checking !== before.checking)
       void refreshTrips()
   })
-  // A friend may have joined while this tab was in the background. Live updates
-  // (step 9 of the build plan) will make this instant.
+  // A friend may have joined while this tab was in the background. Inside a trip,
+  // live updates tell us at once (`useLiveTrip`).
   const refresh = () => void refreshTrips()
   globalThis.addEventListener?.('online', refresh)
   globalThis.addEventListener?.('focus', refresh)
@@ -243,6 +243,10 @@ export function connectTrips(next: TripsServer): () => void {
 /** For the join page, which looks at a trip you are not in yet. */
 export const lookAtInvite = (code: string) =>
   server ? server.look(code) : Promise.reject(new Error('This link only works in the real app.'))
+
+/** For the safety contact's pages. They may not be in any trip themselves. */
+export const askServer = <T>(work: (server: TripsServer) => Promise<T>): Promise<T> =>
+  server ? work(server) : Promise.reject(new Error('This only works in the real app.'))
 
 /** Everyone who should agree about money: those in the trip, and those still on their way. */
 export function peopleIn(trip: SavedTrip): number {

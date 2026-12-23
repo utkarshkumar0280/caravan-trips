@@ -16,7 +16,12 @@ import logging
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
-from caravan.persistence.migrations import m0001_trip_roles, m0002_trip_kind, m0003_expense_versions
+from caravan.persistence.migrations import (
+    m0001_trip_roles,
+    m0002_trip_kind,
+    m0003_expense_versions,
+    m0004_contact_codes,
+)
 from caravan.persistence.mongo import Database
 
 MIGRATIONS = "migrations"
@@ -27,6 +32,7 @@ ALL: tuple[tuple[int, str, Callable[[Database], Awaitable[None]]], ...] = (
     (1, "trip_roles", m0001_trip_roles.run),
     (2, "trip_kind", m0002_trip_kind.run),
     (3, "expense_versions", m0003_expense_versions.run),
+    (4, "contact_codes", m0004_contact_codes.run),
 )
 
 

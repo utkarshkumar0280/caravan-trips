@@ -31,6 +31,7 @@ PROBLEM = {
         "status": {"type": "integer"},
         "detail": {"type": "string"},
         "instance": {"type": "string"},
+        "traceId": {"type": "string", "description": "Only on 500: the code to look for in our log"},
         "retryAfterSeconds": {"type": "integer", "description": "Only on 429"},
         "current": {
             "type": "object",

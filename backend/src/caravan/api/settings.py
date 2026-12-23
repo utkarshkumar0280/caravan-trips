@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     # It proves it is ours with this secret (see ``client_address``).
     caravan_proxy_secret: SecretStr | None = None
 
+    # How often the clock looks for missed check-ins and waiting emails (ADR-0010). 0 stops it.
+    caravan_clock_seconds: float = 15
+
+    # Where to send traces, numbers and logs, for example Grafana in Docker (ADR-0015).
+    # Empty means nowhere: the logs still show up where the API runs.
+    otel_exporter_otlp_endpoint: str | None = None
+
     # Email. BREVO_API_KEY sends real ones. With no key and no SMTP_HOST, a laptop
     # prints emails in the API's log.
     mail_from: str = "Caravan Trips <no-reply@caravan.localhost>"

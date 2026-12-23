@@ -21,7 +21,12 @@ class NotSignedIn(Exception):
 
 
 class NotAllowed(Exception):
-    """The person is in the trip, but this needs an admin (ADR-0020)."""
+    """The person is in the trip, but this is for an admin, or for whoever made it (ADR-0020)."""
+
+
+class TooManyScreens(Exception):
+    def __init__(self) -> None:
+        super().__init__("This trip is open on too many screens. Close one, and the others keep working.")
 
 
 class TripIsBusy(Exception):
