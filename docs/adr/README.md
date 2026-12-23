@@ -24,8 +24,11 @@ this repo follows it; if the ADR changes, the code changes with it.
 "Accepted, not built" means it is the agreed plan, but no code follows it yet.
 "Proposed" means a plan for the team to discuss, not yet signed off.
 "Built on Utkarsh's laptop" means he built it in his own copy of the web app
-(Dec 18 to 21), but that copy is not under git yet, so the code is not in
-this repository.
+(Dec 18 to 21). Part of that copy reached GitHub on Dec 23; the rest is listed
+in [the build plan](../BUILD_PLAN.md).
 
 Numbers 0006 to 0017 are kept for the other ADRs proposed in the founding
 architecture, so the new backend ADR is 0018.
+
+What gets built next, in which order, and what each step waits on is in
+[the build plan](../BUILD_PLAN.md).
