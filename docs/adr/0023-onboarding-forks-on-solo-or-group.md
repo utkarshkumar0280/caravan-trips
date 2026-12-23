@@ -1,8 +1,7 @@
 # ADR-0023: Onboarding forks on solo or group, and the money agreement is part of creating a group trip
 
-- Status: Proposed on Dec 21 2026. It writes down what Utkarsh built on his
-  own laptop between Dec 18 and 21. It becomes Accepted when he merges the PR
-  that adds it.
+- Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 17). It writes
+  down what Utkarsh built on his own laptop between Dec 18 and 21.
 - Built: in the web app, on demo data and fake stores. Nothing is built in the
   backend yet.
 - Code (paths inside `frontend/apps/web/src`): the `/start`,

@@ -1,8 +1,7 @@
 # ADR-0022: Sign in with a single-use emailed link, no passwords
 
-- Status: Proposed on Dec 21 2026. It writes down what Utkarsh built on his
-  own laptop between Dec 18 and 21. It becomes Accepted when he merges the PR
-  that adds it.
+- Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 17). It writes
+  down what Utkarsh built on his own laptop between Dec 18 and 21.
 - Built: the web app's screens, still with fake sending, and the backend. Step 5
   of [the build plan](../BUILD_PLAN.md) connects the two.
 - Code (paths inside `frontend/apps/web/src`): `lib/auth.ts`
