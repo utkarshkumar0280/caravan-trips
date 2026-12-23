@@ -4,7 +4,8 @@ import { ledgerOf, type LedgerView } from '../../store/selectors'
 import { trip as demoTrip, useTripStore } from '../../store/useTripStore'
 import { useSignedInId } from '../../store/selectors'
 import { addItem, changeItem, removeItem, useTripItems } from '../../store/useTripData'
-import type { SavedTrip } from '../../store/useTripsStore'
+import { isTripAdmin, type SavedTrip } from '../../store/useTripsStore'
+import { canChangeExpense } from '../../lib/roles'
 import { personFrom, type Person } from '../ui/Avatar'
 
 /**
@@ -34,6 +35,8 @@ export interface MoneyBook {
   /** A trip on your own: nothing to split, and every expense is yours alone. */
   solo: boolean
 
+  /** Yours, or you are an admin. The server checks the same rule (ADR-0020). */
+  canChange: (expense: Expense) => boolean
   add: (expense: NewExpense) => void
   change: (expense: Expense) => void
   remove: (expense: Expense) => void
@@ -82,6 +85,7 @@ export function DemoMoneyBook({ children }: { children: ReactNode }) {
     days: DEMO_DAYS,
     hasPrivate: false,
     solo: false,
+    canChange: (expense) => canChangeExpense(store.roles, me, expense.createdBy),
     add: store.addExpense,
     change: ({ id, ...rest }) => store.updateExpense(id, rest),
     remove: ({ id }) => store.removeExpense(id),
@@ -129,6 +133,7 @@ export function TripMoneyBook({
     days: [],
     hasPrivate: true,
     solo: trip.kind === 'solo',
+    canChange: (expense) => isTripAdmin(trip) || expense.createdBy === me,
     add: (expense) =>
       addItem('expenses', trip.id, {
         ...expense,

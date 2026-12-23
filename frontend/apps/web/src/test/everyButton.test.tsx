@@ -75,6 +75,38 @@ const dinner = {
   addedBy: 'm1',
   createdAt: '2027-06-02T15:00:00Z',
 }
+const saved = { version: 1, deleted: false, addedBy: 'm1', createdAt: '2027-06-02T15:00:00Z' }
+const reactions = { '👍': ['m2'] }
+const LISTS: Record<string, unknown[]> = {
+  expenses: [dinner],
+  settlements: [],
+  plans: [{ ...saved, id: 'p1', date: '2027-06-01', kind: 'travel', title: 'Bus', time: '10:00' }],
+  bookings: [
+    {
+      ...saved,
+      id: 'b1',
+      type: 'bus',
+      title: 'Night bus',
+      booked: false,
+      date: '2027-06-01',
+      who: ['m1'],
+    },
+    {
+      ...saved,
+      id: 'b2',
+      type: 'stay',
+      title: 'Hostel',
+      booked: true,
+      date: '2027-06-02',
+      who: ['m1'],
+    },
+  ],
+  checklist: [{ ...saved, id: 'c1', group: 'before', text: 'Taxi', perPerson: false, ticks: {} }],
+  comments: [
+    { ...saved, id: 'w1', about: 'trip', text: 'Hello', reactions },
+    { ...saved, id: 'w2', about: 'booking', aboutId: 'b1', text: 'Seats?', reactions },
+  ],
+}
 let calls = 0
 const api = (async (url: string, init: RequestInit) => {
   calls += 1
@@ -82,8 +114,11 @@ const api = (async (url: string, init: RequestInit) => {
   if (url === '/api/auth/me')
     return who === 'server' ? say(me) : say({ title: 'Not signed in' }, 401)
   if (url === '/api/trips' && init.method === 'GET') return say(trips)
-  if (url.endsWith('/expenses') && init.method === 'GET') return say([dinner])
-  if (url.endsWith('/settlements') && init.method === 'GET') return say([])
+  const [, trip, list] = url.match(/^\/api\/trips\/(\w+)\/(\w+)/) ?? []
+  // The bare trip has nothing in it, so its "start here" buttons are pressed too.
+  if (init.method === 'GET' && list in LISTS) return say(trip === 'n' ? [] : LISTS[list])
+  if (list in LISTS && init.body)
+    return say({ ticks: {}, ...(LISTS[list][0] as object), ...JSON.parse(init.body as string) })
   if (url === '/api/join/look')
     return say({
       tripName: 'Spiti',
@@ -153,17 +188,26 @@ const SOLO = [
 const DEMO = ['/', '/itinerary', '/expenses', '/checklists', '/crew', '/bookings']
 const MINE = [
   '/trips/g/expenses',
+  '/trips/g/plan',
+  '/trips/g/bookings',
+  '/trips/g/checklists',
   '/trips',
   '/trips/new',
   '/trips/g',
   '/trips/g/money-agreement',
   '/trips/n',
   '/trips/n/money-agreement',
+  '/trips/n/plan',
+  '/trips/n/bookings',
+  '/trips/n/checklists',
   '/trips/s',
   '/trips/s/safety',
   '/trips/s/money',
   '/trips/s/getting-around',
   '/trips/s/people',
+  '/trips/s/plan',
+  '/trips/s/bookings',
+  '/trips/s/checklists',
   '/trips/unknown',
 ]
 

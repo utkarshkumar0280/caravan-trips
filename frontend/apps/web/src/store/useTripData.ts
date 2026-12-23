@@ -205,6 +205,8 @@ export function dismissRefused(key: string): void {
 /** How long to wait before trying again by ourselves. The free server may be waking up. */
 const TRY_AGAIN_MS = 30_000
 let sending = false
+/** The signal came back while a try from before it was still failing. */
+let nudged = false
 let again: ReturnType<typeof setTimeout> | undefined
 
 function stall(): void {
@@ -224,6 +226,7 @@ export const rowKey = (id: string): string => firstIds.get(id) ?? id
 export async function sendPile(): Promise<void> {
   if (sending) return // the loop below picks up anything added meanwhile
   sending = true
+  nudged = false
   try {
     await loadedFromDevice(useTripData)
     for (;;) {
@@ -235,7 +238,11 @@ export async function sendPile(): Promise<void> {
       const tried = { ...next, tries: next.tries + 1 }
       edit(owner, (book) => ({ pile: book.pile.map((c) => (c.key === next.key ? tried : c)) }))
       const answer = await from.send(tried)
-      if (answer.is === 'later') return stall()
+      if (answer.is === 'later') {
+        if (!nudged) return stall()
+        nudged = false
+        continue
+      }
       useTripData.setState({ stalled: false })
       if (tried.do === 'add' && answer.is === 'done' && answer.item)
         firstIds.set(answer.item.id, tried.id)
@@ -321,6 +328,7 @@ export async function loadTripData(tripId: string): Promise<void> {
 export function connectTripData(next: TripDataServer): () => void {
   server = next
   const wake = () => {
+    nudged = true
     void sendPile().then(() => {
       for (const tripId of Object.keys(useTripData.getState().loaded)) void loadTripData(tripId)
     })

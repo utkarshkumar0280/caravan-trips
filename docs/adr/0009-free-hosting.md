@@ -1,7 +1,6 @@
 # ADR-0009: Where it runs, for free
 
-- Status: Proposed on Dec 23 2026. It becomes Accepted when Utkarsh merges the
-  PR that adds it.
+- Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 24). Not deployed yet.
 - Replaces: LocalStack and the all-local cloud of the founding architecture, and
   Vercel in the Dec 18 hosting plan. Utkarsh asked for Cloudflare.
 - Code: `render.yaml`, `frontend/wrangler.jsonc`, `frontend/apps/web/worker/`,

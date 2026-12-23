@@ -34,6 +34,10 @@ CHANGED: dict[int | str, dict[str, str]] = {
     409: {"description": "Someone else changed it first. ``current`` is how it looks now"}
 }
 
+NOT_YOURS: dict[int | str, dict[str, str]] = {
+    403: {"description": "Only whoever added it, or an admin, can do this"}
+}
+
 router = APIRouter(prefix="/api/trips/{trip_id}", tags=["money"])
 
 
@@ -72,15 +76,16 @@ async def create_expense(
     return created(result.expense, location, replayed=result.replayed)
 
 
-@router.put("/expenses/{expense_id}", response_model_exclude_none=True, responses=RULES | CHANGED)
+@router.put("/expenses/{expense_id}", response_model_exclude_none=True, responses=RULES | CHANGED | NOT_YOURS)
 async def change_expense(
     access: Access, expense_id: ItemId, body: ChangeExpenseRequest, request: Request, idempotency_key: Key
 ) -> ExpenseResponse:
-    """Save the whole expense as it should be now. A new key for each change, the same one on a retry."""
+    """Only for whoever added it, or an admin. Save the whole expense as it should be now.
+    A new key for each change, the same one on a retry."""
     return await _expenses(request).change(access, expense_id, idempotency_key, body)
 
 
-@router.delete("/expenses/{expense_id}", status_code=204, responses=CHANGED)
+@router.delete("/expenses/{expense_id}", status_code=204, responses=CHANGED | NOT_YOURS)
 async def delete_expense(
     access: Access, expense_id: ItemId, request: Request, idempotency_key: Key, based_on_version: BasedOn
 ) -> Response:

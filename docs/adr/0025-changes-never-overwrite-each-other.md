@@ -1,7 +1,7 @@
 # ADR-0025: Changes never overwrite each other in silence
 
-- Status: Proposed on Dec 23 2026. It becomes Accepted when Utkarsh merges the
-  PR that adds it.
+- Status: Accepted by Utkarsh on Dec 23 2026 (merged in PR 26). The rule on who
+  may change an expense was tightened the same day.
 - Completes: [ADR-0003](0003-local-first-with-an-outbox.md), which could only
   send a new expense, and the validators of [ADR-0007](0007-mongodb-for-a-money-app.md)
 - Code: `backend/src/caravan/services/items.py`, `persistence/items.py`,
@@ -42,8 +42,13 @@ shows you page 4 and asks: yours, or this one?
    to its amount, even if a bug in our code sends one.
 
 ### Who may do what
-- Anyone in the trip may add, change and delete any shared expense, crew included.
-  Each one says who added it and who changed it last.
+- Anyone in the trip may add a shared expense. Only the person who added it, or an
+  admin, may change or delete it (Utkarsh, Dec 23). Each one says who added it and
+  who changed it last. For everyone else the buttons are not there, and the server
+  answers 403 even if somebody asks it directly.
+- "Mark as paid" on a planned expense is a change too, so the same people can press it.
+- We check this before the version. "Keep mine or theirs?" is no question for
+  someone who may do neither.
 - An expense can be private. Only whoever added it can see it. It has to be paid
   by them, for them alone, and it stays out of the trip's totals.
 - On a solo trip every spend is private. So a friend who joins later doesn't see

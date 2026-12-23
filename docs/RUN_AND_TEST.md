@@ -131,6 +131,9 @@ Use two windows: a normal one (you) and a private one (your friend).
 **Money, and two people at once**
 - [ ] Open Expenses in both windows. Add a dinner in one, then click on the other
       window. The dinner is there, and the balances match.
+- [ ] Open the dinner in your friend's window, while they are crew. Edit and Delete are
+      not there, and it says who can change it. Make your friend an admin, click on their
+      window again, and the buttons appear.
 - [ ] In both windows press Edit on that dinner and type a different amount. Save
       one, then the other. The second one should ask you: keep mine, or the other one?
 - [ ] Tick "Only I can see this" on a new expense. Your friend should not see it.
@@ -138,9 +141,20 @@ Use two windows: a normal one (you) and a private one (your friend).
       "Waiting to send". Go back online and it is sent.
 - [ ] Press "Mark as paid" under Settle up, then Undo.
 
+**The plan, bookings, checklists and comments**
+- [ ] Open Plan, pick a day and add two plans, the later one first. They sort by time.
+- [ ] In Bookings, add a bus that is still to book. It shows on its day in the plan.
+      Press "It is booked".
+- [ ] In Checklists, press "Start with the usual things". Tick "Photo ID" in both
+      windows. It says "Everybody has it".
+- [ ] Go offline and tick something. Go back online and it is sent.
+- [ ] Write on the crew wall (the Crew page), under a day and under an expense. In
+      your friend's window, react to one. Try to edit your friend's comment: you can't.
+
 **A solo trip**
 - [ ] Set one up, and look at Safety, Money, Getting around and Meet people.
 - [ ] In Money, add a spend with an extra for being alone. The three cards change.
+- [ ] Add a plan and a train ticket. Today shows the plan, and Getting around the train.
 - [ ] Make an invite link on it. When a friend joins, it turns into a group trip,
       and your budget and contacts are not shown to them.
 
@@ -161,6 +175,6 @@ A screenshot is best. Then send it in the chat.
 
 ## What does not work yet
 
-Days, bookings and checklists on **your own** trips, and check-in
-emails. The demo trip shows how they will look. The order they arrive in is in
+Check-in emails, seeing a friend's change without clicking back into the window, and
+the AI. The demo shows how check-ins will look. The order they arrive in is in
 [the build plan](BUILD_PLAN.md).

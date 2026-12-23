@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
+import { useMoneyBook } from '../expenses/MoneyBook'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 
@@ -13,6 +14,7 @@ export function RowActions({
   onEdit: () => void
   onDelete: () => void
 }) {
+  const { solo } = useMoneyBook()
   const [asking, setAsking] = useState(false)
   return (
     <span className="flex shrink-0 gap-1">
@@ -30,7 +32,7 @@ export function RowActions({
       {asking ? (
         <ConfirmDialog
           title={`Delete ${name}?`}
-          question="It goes for everyone in the trip."
+          question={solo ? 'It goes from your trip.' : 'It goes for everyone in the trip.'}
           confirmLabel="Delete it"
           danger
           onConfirm={() => {

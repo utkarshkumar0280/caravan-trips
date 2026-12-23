@@ -71,7 +71,14 @@ class ItemService[T: TripItem]:
         return earlier, True
 
     async def _change(
-        self, access: TripAccess, item_id: str, key: str, based_on: int, edit: Callable[[T], T]
+        self,
+        access: TripAccess,
+        item_id: str,
+        key: str,
+        based_on: int,
+        edit: Callable[[T], T],
+        *,
+        deleting: bool = False,
     ) -> T:
         """Save ``edit``, if ``based_on`` is still the newest version.
 
@@ -82,12 +89,12 @@ class ItemService[T: TripItem]:
         item = await self._find(access, item_id)
         if key in item.change_keys:
             return item  # a retry of a change we already have
+        # Before the version: "keep mine or theirs?" is no question for someone who may do neither.
+        self._check_may_change(access, item, deleting=deleting)
         if item.version != based_on:
             raise self._changed(item)
-        after = edit(item)
-        self._check_may_change(access, item, deleting=after.deleted)
         after = replace(
-            after,
+            edit(item),
             changed_by=actor,
             changed_at=self._clock(),
             change_keys=(*item.change_keys, key)[-REMEMBERED_KEYS:],
@@ -106,7 +113,7 @@ class ItemService[T: TripItem]:
         if item.deleted:
             member_of(access)
             return
-        await self._change(access, item_id, key, based_on, lambda i: replace(i, deleted=True))
+        await self._change(access, item_id, key, based_on, lambda i: replace(i, deleted=True), deleting=True)
 
     async def _find(self, access: TripAccess, item_id: str) -> T:
         item = await self._items.find(access.trip.id, item_id)

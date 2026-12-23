@@ -77,31 +77,60 @@ def trip(sign_in: SignIn, db: Db) -> Trip:
 # Changing
 
 
-def test_anyone_in_the_trip_can_fix_an_expense_and_it_shows_who_did(trip: Trip) -> None:
-    dinner = trip.add(trip.utkarsh).json()
-    fixed = trip.change(trip.ankit, dinner["id"], 1, amount={"amountMinor": 80000, "currency": "INR"})
+def test_an_admin_can_fix_anyones_expense_and_it_shows_who_did(trip: Trip) -> None:
+    dinner = trip.add(trip.ankit).json()
+    fixed = trip.change(trip.utkarsh, dinner["id"], 1, amount={"amountMinor": 80000, "currency": "INR"})
     assert fixed.status_code == 200
     body = fixed.json()
-    assert (body["version"], body["addedBy"], body["changedBy"]) == (2, trip.me, trip.other)
+    assert (body["version"], body["addedBy"], body["changedBy"]) == (2, trip.other, trip.me)
     assert body["sharesMinor"] == {trip.other: 40000, trip.me: 40000}
     assert trip.expenses(trip.utkarsh) == [body]
     assert trip.balance() == 40000
 
 
-def test_two_people_change_one_expense_and_neither_is_lost(trip: Trip) -> None:
-    dinner = trip.add(trip.utkarsh).json()["id"]
-    assert trip.change(trip.ankit, dinner, 1, description="Dinner in Tosh").status_code == 200
+def test_crew_can_change_only_what_they_added(trip: Trip) -> None:
+    his, mine = trip.add(trip.ankit).json()["id"], trip.add(trip.utkarsh).json()["id"]
+    assert trip.change(trip.ankit, his, 1, description="Momos").status_code == 200
+    assert trip.delete(trip.ankit, f"expenses/{his}", 2).status_code == 204
 
-    late = trip.change(trip.utkarsh, dinner, 1, description="Dinner at Pinki's")
+    refused = trip.change(trip.ankit, mine, 1, description="Free dinner")
+    assert refused.status_code == 403
+    assert refused.json()["detail"] == (
+        "Only the person who added this expense, or an admin of the trip, can change it."
+    )
+    # An old version makes no difference: there is nothing for them to choose between.
+    assert trip.change(trip.ankit, mine, 7).status_code == 403
+    assert trip.delete(trip.ankit, f"expenses/{mine}", 1).status_code == 403
+    assert [e["description"] for e in trip.expenses(trip.ankit)] == ["Dinner"]
+
+    # Nor can they bring back what an admin deleted.
+    trip.delete(trip.utkarsh, f"expenses/{mine}", 1)
+    assert trip.change(trip.ankit, mine, 2).status_code == 403
+
+
+def test_a_new_admin_can_and_a_former_admin_cannot(trip: Trip) -> None:
+    dinner = trip.add(trip.utkarsh).json()["id"]
+    admin = f"{trip.url}/members/{trip.other}/admin"
+    trip.utkarsh.ask("PUT", admin)
+    assert trip.change(trip.ankit, dinner, 1, description="Lunch").status_code == 200
+    trip.utkarsh.ask("DELETE", admin)
+    assert trip.change(trip.ankit, dinner, 2, description="Tea").status_code == 403
+
+
+def test_two_people_change_one_expense_and_neither_is_lost(trip: Trip) -> None:
+    dinner = trip.add(trip.ankit).json()["id"]
+    assert trip.change(trip.utkarsh, dinner, 1, description="Dinner in Tosh").status_code == 200
+
+    late = trip.change(trip.ankit, dinner, 1, description="Dinner at Pinki's")
     assert late.status_code == 409
     problem = late.json()
     assert problem["title"] == "Changed by someone else"
     # The answer holds theirs, so the app can put the two side by side.
     assert (problem["current"]["description"], problem["current"]["version"]) == ("Dinner in Tosh", 2)
-    assert trip.expenses(trip.ankit)[0]["description"] == "Dinner in Tosh"
+    assert trip.expenses(trip.utkarsh)[0]["description"] == "Dinner in Tosh"
 
     # "Keep mine" is the same change again, now made knowing about theirs.
-    kept = trip.change(trip.utkarsh, dinner, 2, description="Dinner at Pinki's")
+    kept = trip.change(trip.ankit, dinner, 2, description="Dinner at Pinki's")
     assert (kept.json()["description"], kept.json()["version"]) == ("Dinner at Pinki's", 3)
 
 
@@ -117,15 +146,15 @@ def test_ten_changes_at_the_same_instant_save_exactly_one(trip: Trip) -> None:
 
 
 def test_a_change_whose_answer_got_lost_is_not_mistaken_for_someone_elses(trip: Trip) -> None:
-    dinner = trip.add(trip.utkarsh).json()["id"]
+    dinner = trip.add(trip.ankit).json()["id"]
     key = str(uuid.uuid4())
-    first = trip.change(trip.utkarsh, dinner, 1, key, description="Momos")
-    again = trip.change(trip.utkarsh, dinner, 1, key, description="Momos")
+    first = trip.change(trip.ankit, dinner, 1, key, description="Momos")
+    again = trip.change(trip.ankit, dinner, 1, key, description="Momos")
     assert (first.status_code, again.status_code) == (200, 200)
     assert first.json() == again.json()
     # Even when a friend changed it in between, the retry is still known, and theirs stays.
-    trip.change(trip.ankit, dinner, 2, description="Thukpa")
-    late = trip.change(trip.utkarsh, dinner, 1, key, description="Momos")
+    trip.change(trip.utkarsh, dinner, 2, description="Thukpa")
+    late = trip.change(trip.ankit, dinner, 1, key, description="Momos")
     assert (late.status_code, late.json()["description"]) == (200, "Thukpa")
 
 
@@ -165,36 +194,36 @@ def test_nobody_reaches_an_expense_through_another_trip(trip: Trip, sign_in: Sig
 
 def test_a_deleted_expense_leaves_the_sums_and_stays_deleted(trip: Trip) -> None:
     key = str(uuid.uuid4())
-    dinner = trip.add(trip.utkarsh, key).json()["id"]
-    assert trip.delete(trip.ankit, f"expenses/{dinner}", 1).status_code == 204
-    assert trip.expenses(trip.utkarsh) == []
+    dinner = trip.add(trip.ankit, key).json()["id"]
+    assert trip.delete(trip.utkarsh, f"expenses/{dinner}", 1).status_code == 204
+    assert trip.expenses(trip.ankit) == []
     assert trip.balance() == 0
-    assert trip.delete(trip.utkarsh, f"expenses/{dinner}", 1).status_code == 204  # gone either way
+    assert trip.delete(trip.ankit, f"expenses/{dinner}", 1).status_code == 204  # gone either way
     # The slow retry of the request that made it must not bring it back.
-    assert trip.add(trip.utkarsh, key).json()["deleted"] is True
-    assert trip.expenses(trip.utkarsh) == []
+    assert trip.add(trip.ankit, key).json()["deleted"] is True
+    assert trip.expenses(trip.ankit) == []
 
 
 def test_deleting_what_someone_just_changed_asks_first(trip: Trip) -> None:
-    dinner = trip.add(trip.utkarsh).json()["id"]
-    trip.change(trip.ankit, dinner, 1, description="Dinner, and it was paid twice")
-    refused = trip.delete(trip.utkarsh, f"expenses/{dinner}", 1)
+    dinner = trip.add(trip.ankit).json()["id"]
+    trip.change(trip.utkarsh, dinner, 1, description="Dinner, and it was paid twice")
+    refused = trip.delete(trip.ankit, f"expenses/{dinner}", 1)
     assert refused.status_code == 409
     assert refused.json()["current"]["version"] == 2
-    assert len(trip.expenses(trip.utkarsh)) == 1
+    assert len(trip.expenses(trip.ankit)) == 1
 
 
 def test_changing_what_someone_deleted_asks_and_can_bring_it_back(trip: Trip) -> None:
-    dinner = trip.add(trip.utkarsh).json()["id"]
-    trip.delete(trip.ankit, f"expenses/{dinner}", 1)
-    refused = trip.change(trip.utkarsh, dinner, 1, description="Dinner in Tosh")
+    dinner = trip.add(trip.ankit).json()["id"]
+    trip.delete(trip.utkarsh, f"expenses/{dinner}", 1)
+    refused = trip.change(trip.ankit, dinner, 1, description="Dinner in Tosh")
     assert refused.status_code == 409
     assert refused.json()["current"]["deleted"] is True
-    assert trip.expenses(trip.utkarsh) == []
+    assert trip.expenses(trip.ankit) == []
 
-    back = trip.change(trip.utkarsh, dinner, 2, description="Dinner in Tosh")
+    back = trip.change(trip.ankit, dinner, 2, description="Dinner in Tosh")
     assert back.status_code == 200
-    assert [e["description"] for e in trip.expenses(trip.ankit)] == ["Dinner in Tosh"]
+    assert [e["description"] for e in trip.expenses(trip.utkarsh)] == ["Dinner in Tosh"]
 
 
 # Settling up
@@ -250,10 +279,10 @@ def test_a_private_expense_is_only_ever_yours(trip: Trip) -> None:
 
 def test_what_others_owe_for_can_never_be_hidden_from_them(trip: Trip) -> None:
     assert trip.add(trip.utkarsh, private=True).status_code == 422
-    alone = {"split": {"mode": "equal", "participants": [trip.me]}}
-    shared = trip.add(trip.utkarsh, **alone).json()["id"]
-    # Nor can Ankit hide something Utkarsh added.
-    assert trip.change(trip.ankit, shared, 1, private=True, **alone).status_code == 422
+    alone = {"split": {"mode": "equal", "participants": [trip.other]}, "paidBy": trip.other}
+    shared = trip.add(trip.ankit, **alone).json()["id"]
+    # Nor can an admin hide something Ankit added.
+    assert trip.change(trip.utkarsh, shared, 1, private=True, **alone).status_code == 422
 
 
 def test_the_part_for_being_alone_fits_in_the_whole(trip: Trip) -> None:

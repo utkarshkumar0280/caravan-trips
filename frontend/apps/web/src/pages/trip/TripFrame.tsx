@@ -16,6 +16,8 @@ interface TripFrameProps {
   title?: string
   lead?: string
   action?: ReactNode
+  /** What must show even before the trip's things have arrived. */
+  first?: ReactNode
   children: (items: TripItemsNow) => ReactNode
 }
 
@@ -24,7 +26,7 @@ interface TripFrameProps {
  * changes that need a look, what is still waiting to be sent, and the trip's own
  * people, money and comments for the parts inside it.
  */
-export function TripFrame({ trip, title, lead, action, children }: TripFrameProps) {
+export function TripFrame({ trip, title, lead, action, first, children }: TripFrameProps) {
   const items = useTripItems(trip.id)
   const nameOf = (id: string | undefined) =>
     trip.members?.find((m) => m.id === id)?.name.split(' ')[0] ?? 'Someone'
@@ -42,6 +44,7 @@ export function TripFrame({ trip, title, lead, action, children }: TripFrameProp
           {action}
         </div>
       ) : null}
+      {first}
       <ChangesToLookAt money={items} nameOf={nameOf} />
       <WaitingChanges money={items} />
       {items.known ? (

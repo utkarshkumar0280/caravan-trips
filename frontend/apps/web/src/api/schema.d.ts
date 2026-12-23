@@ -392,7 +392,8 @@ export interface paths {
         get?: never;
         /**
          * Change Expense
-         * @description Save the whole expense as it should be now. A new key for each change, the same one on a retry.
+         * @description Only for whoever added it, or an admin. Save the whole expense as it should be now.
+         *     A new key for each change, the same one on a retry.
          */
         put: operations["change_expense_api_trips__trip_id__expenses__expense_id__put"];
         post?: never;
@@ -2850,6 +2851,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Only whoever added it, or an admin, can do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Someone else changed it first. ``current`` is how it looks now */
             409: {
                 headers: {
@@ -2903,6 +2913,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Only whoever added it, or an admin, can do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
             };
             /** @description Someone else changed it first. ``current`` is how it looks now */
             409: {
