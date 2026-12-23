@@ -13,6 +13,7 @@ The demo trip is a week in Himachal Pradesh, 21 to 28 December 2026.
 | --- | --- |
 | `frontend/apps/web` | React 19 + Vite + TypeScript web app, installable as a PWA, works offline |
 | `backend` | Python 3.13 + FastAPI API, packages `caravan.domain`, `caravan.persistence`, `caravan.api` |
+| `api-spec` | The API contract, written by the API. The web app's types are made from it ([ADR-0006](docs/adr/0006-the-api-writes-its-own-contract.md)) |
 | `test-vectors` | JSON examples of the money maths that both Python and TypeScript tests must pass |
 | `infra/compose` | Docker Compose file that runs MongoDB, the API and the web app together |
 | `docs/adr` | Architecture decision records |
@@ -30,7 +31,8 @@ Node 22 with pnpm (`corepack enable` sets pnpm up).
 docker compose -f infra/compose/docker-compose.yml up --build
 ```
 
-Then open http://localhost:3000. The API is on http://localhost:8080, for
+Then open http://localhost:3000. Sign-in emails arrive in a local test inbox
+at http://localhost:8025. The API is on http://localhost:8080, for
 example http://localhost:8080/api/trips/himalayan-2026/balances.
 
 ### The pieces on their own
@@ -58,7 +60,11 @@ keeps everything on the device.
 The web app opens signed out, on the Get started page. Press **Get started**,
 then **Continue as** one of the four friends to explore the demo trip. This is
 a pretend sign-in that lasts while the tab is open; the menu at the top right
-switches person or signs out. Real accounts come with onboarding.
+switches person or signs out.
+
+To use a real account, press **Sign in** and type any email. The link arrives
+in the test inbox at http://localhost:8025 (or, with no mail server, in the
+API's own log).
 
 ### Try the API
 

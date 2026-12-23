@@ -9,6 +9,8 @@
     "dev": "pnpm --filter @caravan/web dev",
     "build": "pnpm --filter @caravan/web build",
     "test": "pnpm --filter @caravan/web test",
-    "typecheck": "pnpm --filter @caravan/web typecheck"
+    "typecheck": "pnpm --filter @caravan/web typecheck",
+    "generate:api": "pnpm --filter @caravan/api-types generate",
+    "check:api": "pnpm --filter @caravan/api-types check"
   }
 }

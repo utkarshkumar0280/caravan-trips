@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from caravan.api import auth, crew, errors, expenses, trips
+from caravan.api import auth, contract, crew, errors, expenses, trips
 from caravan.api.demo import DEMO_TRIP_ID, seed_if_missing
 from caravan.api.origin import check_origin
 from caravan.api.settings import Settings
@@ -74,6 +74,7 @@ def create_app(settings: Settings | None = None, mail: Mail | None = None) -> Fa
     )
     app.state.settings = settings
     errors.install(app)
+    contract.install(app)
     app.include_router(auth.router)
     app.include_router(trips.router)
     app.include_router(expenses.router)

@@ -1,4 +1,6 @@
+import { apiBaseUrlFromEnv } from '../lib/apiBase'
 import { activeAdapter } from '../store/storage'
+import { onSignedIn } from '../store/useAuthStore'
 import { trip } from '../store/useTripStore'
 import { apiSender, toCreateExpenseRequest } from './apiClient'
 import { expenseEvents } from './events'
@@ -9,17 +11,6 @@ import { createOutbox, type Outbox, type Sender } from './outbox'
  * arrive with step 2 of the roadmap, when trips are created on the server.
  */
 export const DEMO_TRIP_ID = 'himalayan-2026'
-
-/**
- * Sync is off unless VITE_API_BASE_URL is set at build time, so the app still
- * works as a pure offline app with no server at all. Use "/" when the web app
- * and the API share an origin (the Vite dev proxy or nginx in Docker).
- */
-export function apiBaseUrlFromEnv(env: Record<string, unknown> = import.meta.env): string | null {
-  const value = env.VITE_API_BASE_URL
-  if (typeof value !== 'string' || value.trim() === '') return null
-  return value.trim() === '/' ? '' : value.trim()
-}
 
 export interface SyncDeps {
   outbox: Outbox
@@ -44,10 +35,13 @@ export function startSync({ outbox, send, tripId, currency, target = window }: S
       .then(flush)
   })
   target.addEventListener('online', flush)
+  // Changes may have been waiting for someone to sign in again.
+  const stopListening = onSignedIn(() => void flush())
   void flush()
 
   return () => {
     unsubscribe()
+    stopListening()
     target.removeEventListener('online', flush)
   }
 }

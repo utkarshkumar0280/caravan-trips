@@ -28,10 +28,10 @@ anyone's money.
 | ADR | What it decides | State on 23 Dec | Built in step |
 | --- | --- | --- | --- |
 | 0001, 0002 | Exact money, stored splits | Built | - |
-| 0003 | Offline outbox with idempotency keys | Built for "add expense" | 5 and 7 finish it |
+| 0003 | Offline outbox with idempotency keys | Built for "add expense" | 7 finishes it |
 | 0004 | Java and Spring Boot | Replaced by 0018 | - |
 | 0005 | React web app | Built | - |
-| 0006 | API contract | Not built | 5 |
+| 0006 | API contract | Built | - |
 | 0007 | MongoDB rules: migrations, validators | Repositories and migrations built; validators not | 7 |
 | 0008 | Identity and sign-in | Built. Its Keycloak idea is replaced by your emailed links (0022) | - |
 | 0009 | Free runtime | Local part built; hosting not | 11 |
@@ -45,9 +45,9 @@ anyone's money.
 | 0017 | One trip can never see another | Built | - |
 | 0018 | Python and FastAPI | Built | - |
 | 0019 | AI | Not built | 12 |
-| 0020 | Admin and crew | Built on both sides, not connected yet | 5 |
+| 0020 | Admin and crew | Built on both sides, connected when trips get their own pages | 6 |
 | 0021 | Solo and group share one model | Open, on PR 8's branch | 6 |
-| 0022 | Sign in with an emailed link | Your screens and the backend are built, not connected yet | 5 |
+| 0022 | Sign in with an emailed link | Built, screens and backend connected | - |
 | 0023 | Solo or group fork, money agreement | Your screens, fake stores | 6 |
 
 ### What changed from the founding document
@@ -97,7 +97,7 @@ OK in that PR.
   examples in both Python and TypeScript.
 - **Waits on:** step 3.
 
-### Step 5. Connect the web app to the real sign-in (ADR-0006, 0022, 0003)
+### Step 5. Connect the web app to the real sign-in (ADR-0006, 0022, 0003). Done
 - **Builds:** your sign-in screens call the real API; TypeScript types
   generated from it; an expense queued offline waits politely if your session
   ran out, then sends after you sign in.

@@ -135,6 +135,19 @@ describe('clicking the link', () => {
     expect(screen.getByRole('heading', { name: 'Start a group trip' })).toBeTruthy()
   })
 
+  it('goes all the way from "A group trip" to creating one', () => {
+    goTo('/start')
+    render(<App />)
+    fireEvent.click(screen.getByRole('link', { name: /A group trip/ }))
+    fireEvent.click(screen.getByRole('link', { name: 'Create an account' }))
+    type('Your name', 'Utkarsh Kumar')
+    type('Your email', 'utkarsh@gmail.com')
+    fireEvent.click(screen.getByRole('button', { name: 'Email me a link' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Sign me in' }))
+
+    expect(window.location.pathname).toBe('/trips/new')
+  })
+
   it('takes a brand new solo account into the solo setup', () => {
     signUpAs('Utkarsh Kumar', 'utkarsh@gmail.com', 'solo')
     fireEvent.click(screen.getByRole('link', { name: 'Sign me in' }))

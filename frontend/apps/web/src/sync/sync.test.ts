@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { memoryAdapter } from '../store/storage'
 import type { Expense } from '../types/trip'
+import { apiBaseUrlFromEnv } from '../lib/apiBase'
 import { apiSender, classify, toCreateExpenseRequest } from './apiClient'
 import { expenseEvents } from './events'
 import { createOutbox, type OutboxEntry, type SendResult } from './outbox'
-import { apiBaseUrlFromEnv, startSync } from './startSync'
+import { startSync } from './startSync'
 
 function counterKeys() {
   let n = 0
@@ -108,6 +109,8 @@ describe('api client', () => {
     expect(classify(429)).toBe('retry')
     expect(classify(422)).toBe('rejected')
     expect(classify(404)).toBe('rejected')
+    // The session ran out: wait for them to sign in again, never drop the change.
+    expect(classify(401)).toBe('retry')
   })
 
   it('posts with the Idempotency-Key header', async () => {

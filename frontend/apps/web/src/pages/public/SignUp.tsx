@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Field, TextInput } from '../../components/ui/Field'
+import { rememberWhereTo } from '../../lib/afterSignIn'
 import { isValidEmail } from '../../lib/auth'
 import { useAuthStore } from '../../store/useAuthStore'
 import { routes } from '../../routes'
@@ -29,6 +30,7 @@ export function SignUp() {
     if (!isValidEmail(email)) return setError('That does not look like an email address.')
     // The kind rides along, so clicking the link lands in the right onboarding.
     requestLink(email, name, solo ? 'solo' : 'group')
+    rememberWhereTo(from)
     navigate(routes.checkEmail, { state: { from } })
   }
 

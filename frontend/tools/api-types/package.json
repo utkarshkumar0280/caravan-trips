@@ -1,0 +1,14 @@
+{
+  "name": "@caravan/api-types",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Turns api-spec/openapi.json into TypeScript types for the web app (ADR-0006). Its own package because the generator needs TypeScript 5, and the web app is on 7.",
+  "scripts": {
+    "generate": "openapi-typescript ../../../api-spec/openapi.json -o ../../apps/web/src/api/schema.d.ts",
+    "check": "openapi-typescript ../../../api-spec/openapi.json -o ../../apps/web/src/api/schema.d.ts --check"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}
