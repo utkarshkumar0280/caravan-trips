@@ -4,7 +4,7 @@ import { AlertsNotOnYet, CheckInCard } from '../../components/solo/CheckInCard'
 import { Badge, Card, SectionHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { ProgressBar } from '../../components/ui/ProgressBar'
-import { DEMO_TONIGHT } from '../../data/soloTrip'
+import { DEMO_TONIGHT, demoSharedTaxi } from '../../data/soloTrip'
 import { statusOf } from '../../lib/checkIns'
 import { formatMoney } from '../../lib/money'
 import { formatShortDate } from '../../lib/dates'
@@ -22,7 +22,12 @@ export function SoloToday({ trip: yours }: SoloPageProps) {
   const demo = useSoloDemo()
   const tonight = demo.checkIns.find((c) => c.id === DEMO_TONIGHT)
   const status = tonight ? statusOf(tonight, Date.parse(demo.now)) : 'upcoming'
-  const spentToday = trip.today.reduce((total, item) => total + (item.cost ?? 0), 0)
+  // Confirming the suggestion puts the taxi in today's plan, so its cost counts too.
+  const today =
+    view.kind === 'demo' && demo.suggestion === 'confirmed'
+      ? [...trip.today, demoSharedTaxi].sort((a, b) => a.at.localeCompare(b.at))
+      : trip.today
+  const spentToday = today.reduce((total, item) => total + (item.cost ?? 0), 0)
 
   return (
     <SoloLayout view={view}>
@@ -55,13 +60,13 @@ export function SoloToday({ trip: yours }: SoloPageProps) {
               subtitle="Loose on purpose. Nothing here is booked."
               icon={<Check size={18} />}
             />
-            {trip.today.length === 0 ? (
+            {today.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Nothing yet. Adding plans to your own trips is being built next.
               </p>
             ) : null}
             <ol className="space-y-3">
-              {trip.today.map((item) => (
+              {today.map((item) => (
                 <li key={item.id} className="flex gap-3">
                   <span className="w-12 shrink-0 pt-0.5 text-xs font-semibold text-slate-400">
                     {item.at}
@@ -121,21 +126,53 @@ export function SoloToday({ trip: yours }: SoloPageProps) {
                       <h2 className="text-lg font-semibold tracking-tight">Caravan suggests</h2>
                       <Badge tone="violet">AI draft</Badge>
                     </div>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                      Share the taxi to Neer Garh with two people from your hostel and it costs you
-                      ₹120 instead of ₹420.
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Button size="sm" variant="primary">
-                        Confirm
-                      </Button>
-                      <Button size="sm" variant="ghost">
-                        Not now
-                      </Button>
-                    </div>
-                    <p className="mt-2 text-xs text-slate-400">
-                      Nothing is saved until you press Confirm.
-                    </p>
+                    {demo.suggestion === 'open' ? (
+                      <>
+                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                          Share the taxi to Neer Garh with two people from your hostel and it costs
+                          you ₹120 instead of ₹420.
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => demo.answerSuggestion('confirmed')}
+                          >
+                            Confirm
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => demo.answerSuggestion('dismissed')}
+                          >
+                            Not now
+                          </Button>
+                        </div>
+                        <p className="mt-2 text-xs text-slate-400">
+                          An example of what the AI will do. Nothing changes until you press
+                          Confirm.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p
+                          role="status"
+                          className="mt-1 text-sm text-slate-600 dark:text-slate-300"
+                        >
+                          {demo.suggestion === 'confirmed'
+                            ? "Done. The shared taxi is in today's plan."
+                            : 'Fine, your plan stays as it is.'}
+                        </p>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="mt-2"
+                          onClick={() => demo.answerSuggestion('open')}
+                        >
+                          Undo
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </Card>

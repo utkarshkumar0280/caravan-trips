@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Compass, UserPlus } from 'lucide-react'
 import { Card } from '../../components/ui/Card'
-import { Button } from '../../components/ui/Button'
+import { ButtonLink } from '../../components/ui/ButtonLink'
+import { useAuthStore } from '../../store/useAuthStore'
 import { routes } from '../../routes'
 import { PublicShell } from './PublicShell'
 
@@ -11,6 +12,7 @@ import { PublicShell } from './PublicShell'
  * no account, and neither does trying the setup.
  */
 export function StartSolo() {
+  const account = useAuthStore((s) => s.account)
   return (
     <PublicShell>
       <Link
@@ -23,7 +25,8 @@ export function StartSolo() {
 
       <h1 className="font-display mt-4 text-3xl font-bold">Travelling on your own</h1>
       <p className="mt-2 text-slate-600 dark:text-slate-300">
-        Travelling alone works best when someone knows your plan. That needs an account.
+        Travelling alone works best when someone knows your plan.
+        {account ? null : ' That needs an account.'}
       </p>
 
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
@@ -31,16 +34,23 @@ export function StartSolo() {
           <UserPlus size={24} className="text-bonfire-600 dark:text-bonfire-400" />
           <h2 className="mt-3 text-lg font-semibold">Plan a new solo trip</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Create your account, then tell us where you are going. Your check-ins go to the people
-            you choose, so a real solo trip needs an account from the start.
+            {account ? 'Tell' : 'Create your account, then tell'} us where you are going. Your
+            check-ins go to the people you choose, so a real solo trip needs an account from the
+            start.
           </p>
           <div className="flex-1" />
-          <Link to={`${routes.signUp}?kind=solo`} className="mt-6 self-start">
-            <Button variant="primary">Create an account</Button>
-          </Link>
-          <p className="mt-2 text-xs text-slate-400">
-            We email you a link to sign in. No password to pick.
-          </p>
+          <ButtonLink
+            to={account ? routes.soloSetup : `${routes.signUp}?kind=solo`}
+            className="mt-6 self-start"
+            variant="primary"
+          >
+            {account ? 'Start planning' : 'Create an account'}
+          </ButtonLink>
+          {account ? null : (
+            <p className="mt-2 text-xs text-slate-400">
+              We email you a link to sign in. No password to pick.
+            </p>
+          )}
         </Card>
 
         <Card className="flex flex-col p-6">
@@ -52,12 +62,12 @@ export function StartSolo() {
           </p>
           <div className="flex-1" />
           <div className="mt-6 flex flex-wrap gap-2">
-            <Link to={routes.solo}>
-              <Button variant="primary">Open the solo demo</Button>
-            </Link>
-            <Link to={routes.soloSetup}>
-              <Button variant="ghost">Try the setup without an account</Button>
-            </Link>
+            <ButtonLink to={routes.solo} variant="primary">
+              Open the solo demo
+            </ButtonLink>
+            <ButtonLink to={routes.soloSetup} variant="ghost">
+              Try the setup without an account
+            </ButtonLink>
           </div>
         </Card>
       </div>

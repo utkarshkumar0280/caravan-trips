@@ -909,6 +909,18 @@
             "title": "Resendafterseconds",
             "type": "integer"
           },
+          "testInbox": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only on a laptop with no real mail: the test inbox's address, or ``log``",
+            "title": "Testinbox"
+          },
           "worksForMinutes": {
             "default": 15,
             "title": "Worksforminutes",

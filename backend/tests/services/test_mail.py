@@ -29,6 +29,8 @@ class Desk(BaseHTTPRequestHandler):
         self.server.got.append((self.headers["api-key"], json.loads(body)))
         self.send_response(self.server.answer)
         self.end_headers()
+        if self.server.answer != 201:
+            self.wfile.write(b"Key not found")
 
     def log_message(self, format: str, *args: Any) -> None:
         pass
@@ -67,9 +69,25 @@ def test_says_so_when_brevo_refuses(brevo: PretendBrevo, caplog: pytest.LogCaptu
     assert "abc_123" not in caplog.text
 
 
+def test_writes_down_why_brevo_said_no(brevo: PretendBrevo, caplog: pytest.LogCaptureFixture) -> None:
+    brevo.answer = 401
+    with pytest.raises(MailFailed):
+        asyncio.run(mail(brevo).send("ankit@example.com", "Sign in", LINK))
+    assert "Brevo refused the email (401): Key not found" in caplog.text
+    assert "ankit@example.com" not in caplog.text
+    assert "abc_123" not in caplog.text
+
+
 def test_the_settings_pick_the_postman() -> None:
     assert isinstance(Settings(brevo_api_key=SecretStr("k")).mail(), BrevoMail)
     assert isinstance(Settings().mail(), ConsoleMail)
     # A real site with no mail provider sends nothing, rather than printing links in its log.
     assert Settings(caravan_web_url="https://caravan.example").mail() is None
+    # Only a laptop says where test emails are. A real site, or real emails, never do.
+    inbox = "http://localhost:8025"
+    laptop = Settings(smtp_host="mail", caravan_test_inbox_url=inbox)
+    assert laptop.where_test_emails_go == inbox
+    assert Settings().where_test_emails_go == "log"
+    assert Settings(brevo_api_key=SecretStr("k"), caravan_test_inbox_url=inbox).where_test_emails_go is None
+    assert Settings(caravan_web_url="https://caravan.example").where_test_emails_go is None
     assert "key-1" not in repr(BrevoMail("key-1", "me@example.com"))

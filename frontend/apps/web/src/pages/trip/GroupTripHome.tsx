@@ -4,7 +4,7 @@ import { CrewPanel } from '../../components/crew/CrewPanel'
 import { InviteLinkCard } from '../../components/trip/InviteLinkCard'
 import { useTripChange } from '../../components/trip/useTripChange'
 import { personFrom } from '../../components/ui/Avatar'
-import { Button } from '../../components/ui/Button'
+import { ButtonLink } from '../../components/ui/ButtonLink'
 import { Badge, Card, SectionHeader } from '../../components/ui/Card'
 import { daysUntil, formatShortDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
@@ -85,11 +85,13 @@ function AgreementCard({ trip }: { trip: SavedTrip }) {
   const waiting = stillToAgree(trip)
   const youHaveNot = agreement && trip.you && !agreement.agreedBy[trip.you]
   const link = (label: string, primary = false) => (
-    <Link to={routes.agreement(trip.id)}>
-      <Button size="sm" variant={primary ? 'primary' : 'secondary'}>
-        {label}
-      </Button>
-    </Link>
+    <ButtonLink
+      to={routes.agreement(trip.id)}
+      size="sm"
+      variant={primary ? 'primary' : 'secondary'}
+    >
+      {label}
+    </ButtonLink>
   )
 
   if (!agreement)

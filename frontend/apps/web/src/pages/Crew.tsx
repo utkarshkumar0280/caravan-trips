@@ -225,6 +225,7 @@ function FilterChip({
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={cx(
         'rounded-full border px-2.5 py-1 text-xs font-medium transition',

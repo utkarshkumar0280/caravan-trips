@@ -164,6 +164,15 @@ export const soloDemo: SoloTrip = {
   ],
 }
 
+/** The taxi that Caravan suggests on the Today page. It joins the plan when you confirm. */
+export const demoSharedTaxi: SoloPlanItem = {
+  id: 'shared-taxi',
+  at: '11:15',
+  title: 'Shared taxi to Neer Garh',
+  note: 'With two people from your hostel, so it is ₹120 instead of ₹420.',
+  cost: 12000,
+}
+
 /**
  * The rest of the demo: its check-ins, rides, spends and hosted plans. Every fare
  * and price here is made up to show the screens. The demo pretends it is 8:30 in

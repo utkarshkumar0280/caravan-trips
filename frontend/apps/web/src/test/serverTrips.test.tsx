@@ -306,7 +306,7 @@ describe('the money agreement', () => {
     open('/trips')
     expect(await screen.findByText('You have not agreed on money yet')).toBeTruthy()
     fireEvent.click(screen.getByText('Spiti'))
-    await press('Read and agree')
+    fireEvent.click(screen.getByRole('link', { name: 'Read and agree' }))
     expect(screen.getByText('₹15,000')).toBeTruthy()
     await press('I agree')
     await waitFor(() => expect(screen.queryByRole('button', { name: 'I agree' })).toBeNull())
@@ -372,7 +372,7 @@ describe('opening an invite link', () => {
     expect(screen.getByText(/Ankit invited you/)).toBeTruthy()
     expect(sent('POST /api/join')).toEqual([])
 
-    await press('Create an account to join')
+    fireEvent.click(screen.getByRole('link', { name: 'Create an account to join' }))
     // Changing their mind halfway must not lose the invite.
     fireEvent.click(screen.getByRole('link', { name: 'Sign in' }))
     type('Your email', 'utkarsh@gmail.com')

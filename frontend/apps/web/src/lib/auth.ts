@@ -72,6 +72,24 @@ export function maskEmail(value: string): string {
   return `${name[0]}•••@${domain}`
 }
 
+/** Where someone reads their mail on the web, for the common addresses. */
+const INBOXES: Record<string, { name: string; url: string }> = {
+  'gmail.com': { name: 'Gmail', url: 'https://mail.google.com/mail/' },
+  'googlemail.com': { name: 'Gmail', url: 'https://mail.google.com/mail/' },
+  'outlook.com': { name: 'Outlook', url: 'https://outlook.live.com/mail/' },
+  'hotmail.com': { name: 'Outlook', url: 'https://outlook.live.com/mail/' },
+  'live.com': { name: 'Outlook', url: 'https://outlook.live.com/mail/' },
+  'yahoo.com': { name: 'Yahoo Mail', url: 'https://mail.yahoo.com/' },
+  'yahoo.co.in': { name: 'Yahoo Mail', url: 'https://mail.yahoo.com/' },
+  'icloud.com': { name: 'iCloud Mail', url: 'https://www.icloud.com/mail/' },
+}
+
+/** null for anyone else: a button that opens the wrong place is worse than none. */
+export function inboxFor(email: string): { name: string; url: string } | null {
+  const domain = normaliseEmail(email).split('@').pop() ?? ''
+  return INBOXES[domain] ?? null
+}
+
 function makeToken(): string {
   return globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)
 }

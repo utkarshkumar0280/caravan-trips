@@ -339,8 +339,9 @@ Screens for the proposed flow:
    to "Already have an account? Sign in".
 2. **Sign in** (`/signin`): email only, button "Email me a sign-in link".
 3. **Check your email** (`/signin/check-email`): "We sent a link to
-   n•••@gmail.com. It works for 15 minutes." Buttons: "Open my email app"
-   (mailto), "Send it again" (disabled for 30 s with a countdown), "Use a
+   n•••@gmail.com. It works for 15 minutes." Buttons: "Open Gmail" (or
+   Outlook, Yahoo, iCloud, by the address; on a laptop with no real mail, "Open
+   the test inbox"), "Send it again" (disabled for 30 s with a countdown), "Use a
    different email".
 4. **Callback** (`/auth/callback`): spinner "Signing you in...". Success:
    go to where they were heading, else `/trips`, else onboarding if they have

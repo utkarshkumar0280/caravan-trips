@@ -100,6 +100,7 @@ export function Expenses() {
                 type="button"
                 onClick={() => setTab(item.id)}
                 title={item.hint}
+                aria-pressed={tab === item.id}
                 className={cx(
                   'rounded-full border px-3 py-1.5 text-sm font-medium transition',
                   tab === item.id

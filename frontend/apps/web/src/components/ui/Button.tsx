@@ -20,16 +20,32 @@ const sizes: Record<Size, string> = {
   md: 'px-4 py-2 text-sm gap-2',
 }
 
-/** `ref` is a normal prop in React 19, so dialogs can move focus to a button. */
-interface ButtonProps extends ComponentPropsWithRef<'button'> {
+export interface ButtonLook {
   variant?: Variant
   size?: Size
+  className?: string
+}
+
+/** The look of a button, also for a link that should look like one. */
+export function buttonStyle({ variant = 'secondary', size = 'md', className }: ButtonLook): string {
+  return cx(
+    'inline-flex items-center justify-center rounded-lg font-medium transition',
+    'focus-visible:outline-2 focus-visible:outline-offset-2',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    variants[variant],
+    sizes[size],
+    className,
+  )
+}
+
+/** `ref` is a normal prop in React 19, so dialogs can move focus to a button. */
+interface ButtonProps extends Omit<ComponentPropsWithRef<'button'>, 'className'>, ButtonLook {
   icon?: ReactNode
 }
 
 export function Button({
-  variant = 'secondary',
-  size = 'md',
+  variant,
+  size,
   icon,
   children,
   className,
@@ -37,18 +53,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   return (
-    <button
-      type={type}
-      className={cx(
-        'inline-flex items-center justify-center rounded-lg font-medium transition',
-        'focus-visible:outline-2 focus-visible:outline-offset-2',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        variants[variant],
-        sizes[size],
-        className,
-      )}
-      {...rest}
-    >
+    <button type={type} className={buttonStyle({ variant, size, className })} {...rest}>
       {icon}
       {children}
     </button>

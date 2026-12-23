@@ -5,12 +5,15 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import SecretStr
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from caravan.services.mail import BrevoMail, ConsoleMail, Mail, SmtpMail
 
 
 class Settings(BaseSettings):
+    # A line left empty in .env counts as not there.
+    model_config = SettingsConfigDict(env_ignore_empty=True)
+
     # Read from MONGODB_URI and CARAVAN_DEMO_ENABLED, the same names the Java app used.
     mongodb_uri: str = "mongodb://localhost:27017/caravan?directConnection=true"
     caravan_demo_enabled: bool = True
@@ -24,10 +27,13 @@ class Settings(BaseSettings):
     # It proves it is ours with this secret (see ``client_address``).
     caravan_proxy_secret: SecretStr | None = None
 
-    # Email. With no SMTP_HOST, a laptop prints emails in the API's log.
+    # Email. BREVO_API_KEY sends real ones. With no key and no SMTP_HOST, a laptop
+    # prints emails in the API's log.
     mail_from: str = "Caravan Trips <no-reply@caravan.localhost>"
     brevo_api_key: SecretStr | None = None
     smtp_host: str | None = None
+    # Where a person can open the pretend inbox, when SMTP_HOST is one (Mailpit).
+    caravan_test_inbox_url: str | None = None
     smtp_port: int = 587
     smtp_security: Literal["none", "starttls", "tls"] = "starttls"
     smtp_username: str | None = None
@@ -36,6 +42,18 @@ class Settings(BaseSettings):
     @property
     def is_https(self) -> bool:
         return urlsplit(self.caravan_web_url).scheme == "https"
+
+    @property
+    def where_test_emails_go(self) -> str | None:
+        """On a laptop with no real mail set up: the test inbox's address, or ``log``.
+
+        ``None`` means that emails are real. A real site never says anything else.
+        """
+        if self.is_https or self.brevo_api_key:
+            return None
+        if self.smtp_host:
+            return self.caravan_test_inbox_url
+        return "log"
 
     def mail(self) -> Mail | None:
         if self.brevo_api_key:

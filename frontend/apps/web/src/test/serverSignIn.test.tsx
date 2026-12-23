@@ -81,6 +81,29 @@ describe('signing in with the real server', () => {
     })
   })
 
+  it('opens their own inbox when the email is real', async () => {
+    open('/signin')
+    await askForALink()
+
+    const gmail = await screen.findByRole('link', { name: 'Open Gmail' })
+    expect(gmail.getAttribute('href')).toBe('https://mail.google.com/mail/')
+    expect(screen.queryByText(/on your own computer/)).toBeNull()
+  })
+
+  it('says where the email is when a laptop only pretends to send it', async () => {
+    answers['POST /api/auth/links'] = {
+      status: 202,
+      body: { maskedEmail: 'u***@gmail.com', testInbox: 'http://localhost:8025' },
+    }
+    open('/signin')
+    await askForALink()
+
+    const inbox = await screen.findByRole('link', { name: 'Open the test inbox' })
+    expect(inbox.getAttribute('href')).toBe('http://localhost:8025')
+    expect(screen.queryByRole('link', { name: 'Open Gmail' })).toBeNull()
+    expect(screen.getByText(/no real email goes out/)).toBeTruthy()
+  })
+
   it('says so when the email could not be sent', async () => {
     answers['POST /api/auth/links'] = {
       status: 429,
