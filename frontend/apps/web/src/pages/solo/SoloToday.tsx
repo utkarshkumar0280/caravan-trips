@@ -1,6 +1,6 @@
 import { Check, Sparkles, Wallet } from 'lucide-react'
 import { SoloLayout } from '../../components/layout/SoloLayout'
-import { AlertsNotOnYet, CheckInCard } from '../../components/solo/CheckInCard'
+import { AlertsNeedAnAccount, CheckInCard } from '../../components/solo/CheckInCard'
 import { Badge, Card, SectionHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { ProgressBar } from '../../components/ui/ProgressBar'
@@ -9,6 +9,7 @@ import { statusOf } from '../../lib/checkIns'
 import { formatMoney } from '../../lib/money'
 import { formatShortDate } from '../../lib/dates'
 import { useSoloDemo } from '../../store/useSoloDemo'
+import { YourToday } from './YourToday'
 import { useSoloView, type SoloPageProps } from './useSoloView'
 
 /**
@@ -17,6 +18,11 @@ import { useSoloView, type SoloPageProps } from './useSoloView'
  * costs, and what Caravan suggests.
  */
 export function SoloToday({ trip: yours }: SoloPageProps) {
+  return yours?.members ? <YourToday trip={yours} /> : <DemoToday trip={yours} />
+}
+
+/** The demo, and a trip that somebody set up on this device without an account. */
+function DemoToday({ trip: yours }: SoloPageProps) {
   const view = useSoloView(yours)
   const { trip } = view
   const demo = useSoloDemo()
@@ -50,7 +56,7 @@ export function SoloToday({ trip: yours }: SoloPageProps) {
             contactNames={trip.contacts.map((c) => c.name)}
           />
         ) : (
-          <AlertsNotOnYet contacts={trip.contacts} />
+          <AlertsNeedAnAccount contacts={trip.contacts} />
         )}
 
         <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -62,7 +68,7 @@ export function SoloToday({ trip: yours }: SoloPageProps) {
             />
             {today.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                Nothing yet. Adding plans to your own trips is being built next.
+                Nothing yet. With an account you can plan every day here.
               </p>
             ) : null}
             <ol className="space-y-3">

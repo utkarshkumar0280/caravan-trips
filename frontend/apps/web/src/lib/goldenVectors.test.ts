@@ -6,6 +6,7 @@ import { convertMinor } from './fx'
 import {
   canAddBack,
   canAddMembers,
+  canChangeExpense,
   canMakeAdmin,
   canRemoveAdmin,
   canRemoveMember,
@@ -59,7 +60,11 @@ describe('golden vectors shared with the Python engine', () => {
   })
 
   it.each(load<SettleUpCase>('settle-up.json').cases)('settle-up: $name', (c) => {
-    const transfers = settleUp(c.net).map((t) => ({ from: t.from, to: t.to, amountMinor: t.amount }))
+    const transfers = settleUp(c.net).map((t) => ({
+      from: t.from,
+      to: t.to,
+      amountMinor: t.amount,
+    }))
     expect(transfers).toEqual(c.expectedTransfers)
   })
 
@@ -73,6 +78,7 @@ describe('golden vectors shared with the Python engine', () => {
       makeAdmin: canMakeAdmin(c.roles, c.actor, c.target),
       removeAdmin: canRemoveAdmin(c.roles, c.actor, c.target),
       removeMember: canRemoveMember(c.roles, c.removed, c.actor, c.target),
+      changeTheirExpense: canChangeExpense(c.roles, c.actor, c.target),
       addBack: canAddBack(c.roles, c.removed, c.actor, c.target),
     }
     for (const [question, expected] of Object.entries(c.can)) {

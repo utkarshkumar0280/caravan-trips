@@ -1,4 +1,4 @@
-"""What everything inside a trip has in common: expenses, payments, and later bookings and days.
+"""What everything inside a trip has in common: expenses, payments, plans, bookings, comments.
 
 Each one carries the same small label, like a library card in the back of a book:
 who added it, who changed it last, and how many times it has changed. The last
@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Self
 
-from pymongo import ASCENDING
+from pymongo import ASCENDING, ReturnDocument
 from pymongo.asynchronous.collection import AsyncCollection
 from pymongo.asynchronous.cursor import AsyncCursor
 from pymongo.errors import DuplicateKeyError
@@ -121,9 +121,34 @@ class TripCollection:
         result = await self._collection.replace_one(self._only_this_trip(query), self._only_this_trip(doc))
         return result.modified_count == 1
 
+    async def replace_one_but_keep(
+        self, query: Mapping[str, Any], doc: Mapping[str, Any], keep: tuple[str, ...]
+    ) -> bool:
+        """Replace it, except for these fields, which stay as they are at that very moment."""
+        # "$literal", or MongoDB would read a note that starts with "$" as an instruction.
+        parts: list[Bson] = [
+            {"$literal": self._only_this_trip(doc)},
+            {name: f"${name}" for name in keep},
+        ]
+        result = await self._collection.update_one(
+            self._only_this_trip(query), [{"$replaceWith": {"$mergeObjects": parts}}]
+        )
+        return result.modified_count == 1
+
+    async def update_and_get(
+        self, query: Mapping[str, Any], update: Mapping[str, Any]
+    ) -> dict[str, Any] | None:
+        return await self._collection.find_one_and_update(
+            self._only_this_trip(query), update, return_document=ReturnDocument.AFTER
+        )
+
 
 class ItemRepository[T: TripItem]:
     """Reads and writes one kind of thing inside a trip."""
+
+    live_fields: tuple[str, ...] = ()
+    """Fields that many people touch at once and that never clash, like ticks (ADR-0026).
+    Saving the rest of the item leaves them alone."""
 
     def __init__(
         self, collection: AsyncCollection[dict[str, Any]], read: Callable[[Mapping[str, Any]], T]
@@ -161,4 +186,13 @@ class ItemRepository[T: TripItem]:
     async def save(self, item: T) -> bool:
         """Save a change, but only if nobody changed it since ``item.version`` was read."""
         after = {**item.to_bson(), "version": item.version + 1}
-        return await self._of(item.trip_id).replace_one({"_id": item.id, "version": item.version}, after)
+        as_we_read_it = {"_id": item.id, "version": item.version}
+        trip = self._of(item.trip_id)
+        if self.live_fields:
+            return await trip.replace_one_but_keep(as_we_read_it, after, self.live_fields)
+        return await trip.replace_one(as_we_read_it, after)
+
+    async def touch(self, trip_id: str, item_id: str, update: Mapping[str, Any]) -> T | None:
+        """Change a live field on the spot. The version stays, because nothing can be overwritten."""
+        doc = await self._of(trip_id).update_and_get({"_id": item_id, "deleted": False}, update)
+        return self._read(doc) if doc else None

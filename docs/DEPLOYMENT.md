@@ -102,6 +102,11 @@ step is for.
 - [ ] Look at the link before you press it. It should start with your own
       address, **A**.
 - [ ] Make a trip, and open its invite link on your phone.
+- [ ] In Cloudflare, open the Worker's **Settings**, **Trigger Events**. There is one timer,
+      `*/5 * * * *`. It keeps the free server awake, so it notices a missed check-in. It
+      comes from `wrangler.jsonc`, so there is nothing to fill in.
+- [ ] On your trip's **Safety** page, add a check-in five minutes from now, and don't press
+      "I'm OK". You get an email at that time.
 - [ ] In Atlas, **Browse Collections**, the trip is under `caravan.trips`.
 
 ## From now on
@@ -111,7 +116,8 @@ tests on GitHub pass.
 
 | You see | What it means |
 | --- | --- |
-| "The server is waking up" | Nobody visited for 15 minutes. Wait about a minute |
+| "The server is waking up" | It was asleep. Wait about a minute. If you see it often, the timer in Cloudflare is not running |
+| Render says the free hours are used up | The timer keeps one free server awake all month, about 744 of 750 hours. A second free service on the same account does not fit |
 | "API_ORIGIN is missing in Cloudflare" | Step 5.3 is not done |
 | "This change came from another website" | `CARAVAN_WEB_URL` on Render is not exactly your address **A** |
 | "We could not send the email" | The Brevo key or the sender is wrong. Render's **Logs** say which |

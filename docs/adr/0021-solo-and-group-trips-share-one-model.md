@@ -64,12 +64,12 @@ entry** in the trip's list of members. Three reasons:
   a friend joins your solo trip, they never see your budget or your mother's email.
   If someone is removed from a trip, theirs are deleted.
 
-Check-ins themselves, which are added every day, will get their own collection
-(step 8 of the build plan).
+Check-ins themselves, which are added every day, have their own collection
+(ADR-0010).
 
 A **safety contact needs a Caravan account** to get alerts (Utkarsh, Dec 23).
-Contacts are saved now; the emails, and asking a contact to make an account, come
-with the alerts in step 8. Until then the app says plainly that nobody is emailed.
+You send them a link, they sign in and say yes, and only then do they get emails
+(ADR-0010). Until then the app says plainly that they get none.
 
 ## Prototype choices (from Dec 18)
 | Choice | What the prototype does | Why |
@@ -85,5 +85,5 @@ with the alerts in step 8. Until then the app says plainly that nobody is emaile
 ## Later
 - Check-ins, travel legs and spends get their own collections, keyed by trip id
   (steps 7 and 8 of the build plan).
-- Sending check-in alerts needs an email service (decided Dec 18: email only,
-  no SMS or WhatsApp). Picking a free email sender is its own small ADR.
+- Done: check-in alerts go out by email only (decided Dec 18), through Brevo
+  (ADR-0009, ADR-0010).

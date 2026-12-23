@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown, MessageCircle, Pencil, Receipt, Trash2 } from 'lucide-react'
 import type { Expense } from '../../types/trip'
-import { useCommentCount } from '../../store/selectors'
 import { expenseShares, participantsOf, scopeOf } from '../../lib/split'
 import { category } from '../../lib/categories'
 import { formatMoney } from '../../lib/money'
@@ -12,6 +11,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { cx } from '../../lib/cx'
 import { Button } from '../ui/Button'
 import { CommentThread } from '../CommentThread'
+import { useThread } from '../CommentBook'
 import { ExpenseForm } from './ExpenseForm'
 import { useMoneyBook } from './MoneyBook'
 
@@ -20,7 +20,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
   const [editing, setEditing] = useState(false)
   const [removing, setRemoving] = useState(false)
   const book = useMoneyBook()
-  const commentCount = useCommentCount('expense', expense.id)
+  const commentCount = useThread('expense', expense.id).length
 
   const meta = category(expense.category)
   const scope = scopeOf(expense, book.inTrip.length)
@@ -164,30 +164,37 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
             </p>
           ) : null}
 
-          <div className="flex flex-wrap gap-2">
-            {expense.status === 'planned' ? (
+          {book.canChange(expense) ? (
+            <div className="flex flex-wrap gap-2">
+              {expense.status === 'planned' ? (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => book.change({ ...expense, status: 'paid', isEstimate: false })}
+                >
+                  Mark as paid
+                </Button>
+              ) : null}
+              <Button size="sm" icon={<Pencil size={13} />} onClick={() => setEditing(true)}>
+                Edit
+              </Button>
               <Button
                 size="sm"
-                variant="primary"
-                onClick={() => book.change({ ...expense, status: 'paid', isEstimate: false })}
+                variant="danger"
+                icon={<Trash2 size={13} />}
+                onClick={() => setRemoving(true)}
               >
-                Mark as paid
+                Delete
               </Button>
-            ) : null}
-            <Button size="sm" icon={<Pencil size={13} />} onClick={() => setEditing(true)}>
-              Edit
-            </Button>
-            <Button
-              size="sm"
-              variant="danger"
-              icon={<Trash2 size={13} />}
-              onClick={() => setRemoving(true)}
-            >
-              Delete
-            </Button>
-          </div>
+            </div>
+          ) : (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {book.person(expense.createdBy).shortName} added this. Only they or an admin can
+              change or delete it.
+            </p>
+          )}
 
-          {book.isDemo ? (
+          {book.solo ? null : (
             <div className="border-t border-alpine-100 pt-3 dark:border-slate-800">
               <CommentThread
                 targetType="expense"
@@ -196,7 +203,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
                 placeholder="Question this one, or add context"
               />
             </div>
-          ) : null}
+          )}
         </div>
       ) : null}
 

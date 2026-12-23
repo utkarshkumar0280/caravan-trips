@@ -15,6 +15,12 @@ from pymongo.errors import DuplicateKeyError
 
 from caravan.persistence.documents import ExpenseDocument, SettlementDocument, TripDocument
 from caravan.persistence.items import DuplicateIdempotencyKey, ItemRepository
+from caravan.persistence.plan_documents import (
+    BookingDocument,
+    ChecklistDocument,
+    CommentDocument,
+    PlanDocument,
+)
 
 type Database = AsyncDatabase[dict[str, Any]]
 
@@ -22,6 +28,14 @@ DEFAULT_DATABASE = "caravan"
 TRIPS = "trips"
 EXPENSES = "expenses"
 SETTLEMENTS = "settlements"
+PLANS = "plans"
+BOOKINGS = "bookings"
+CHECKLIST = "checklist"
+COMMENTS = "comments"
+CHECK_INS = "checkIns"
+JOBS = "jobs"
+IN_A_TRIP = (EXPENSES, SETTLEMENTS, PLANS, BOOKINGS, CHECKLIST, COMMENTS, CHECK_INS)
+"""Everything that has a ``tripId``."""
 
 
 def connect(uri: str) -> AsyncMongoClient[dict[str, Any]]:
@@ -53,7 +67,10 @@ async def ensure_indexes(db: Database) -> None:
         partialFilterExpression={"joinLink.code": {"$exists": True}},
         name="join_code_unique",
     )
-    for name in (EXPENSES, SETTLEMENTS):
+    # A safety contact opens their link, or looks up whom they look out for (ADR-0010).
+    await trips.create_index([("members.personal.contacts.code", ASCENDING)], name="contact_code")
+    await trips.create_index([("members.personal.contacts.accountId", ASCENDING)], name="contact_account")
+    for name in IN_A_TRIP:
         # The guard against duplicates: one idempotency key, one item, per trip.
         await db[name].create_index(
             [("tripId", ASCENDING), ("idempotencyKey", ASCENDING)],
@@ -98,6 +115,15 @@ class TripRepository:
         doc = await self._trips.find_one({"joinLink.code": code})
         return TripDocument.from_bson(doc) if doc else None
 
+    async def find_by_contact_code(self, code: str) -> TripDocument | None:
+        doc = await self._trips.find_one({"members.personal.contacts.code": code})
+        return TripDocument.from_bson(doc) if doc else None
+
+    async def find_by_contact(self, account_id: str) -> list[TripDocument]:
+        """Trips where someone chose this person as their safety contact, and they said yes."""
+        cursor = self._trips.find({"members.personal.contacts.accountId": account_id})
+        return [TripDocument.from_bson(doc) async for doc in cursor.sort([("startDate", ASCENDING)])]
+
     async def save(self, trip: TripDocument) -> bool:
         """Save the parts that can change, but only if nobody changed the trip since it was read.
 
@@ -121,3 +147,27 @@ class ExpenseRepository(ItemRepository[ExpenseDocument]):
 class SettlementRepository(ItemRepository[SettlementDocument]):
     def __init__(self, db: Database) -> None:
         super().__init__(db[SETTLEMENTS], SettlementDocument.from_bson)
+
+
+class PlanRepository(ItemRepository[PlanDocument]):
+    def __init__(self, db: Database) -> None:
+        super().__init__(db[PLANS], PlanDocument.from_bson)
+
+
+class BookingRepository(ItemRepository[BookingDocument]):
+    def __init__(self, db: Database) -> None:
+        super().__init__(db[BOOKINGS], BookingDocument.from_bson)
+
+
+class ChecklistRepository(ItemRepository[ChecklistDocument]):
+    live_fields = ("ticks",)
+
+    def __init__(self, db: Database) -> None:
+        super().__init__(db[CHECKLIST], ChecklistDocument.from_bson)
+
+
+class CommentRepository(ItemRepository[CommentDocument]):
+    live_fields = ("reactions",)
+
+    def __init__(self, db: Database) -> None:
+        super().__init__(db[COMMENTS], CommentDocument.from_bson)

@@ -54,3 +54,24 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
   if (days < 7) return `${days}d ago`
   return formatShortDate(iso)
 }
+
+/** Every date from the first to the last, both included. */
+export function datesBetween(first: string, last: string): string[] {
+  const days: string[] = []
+  for (let at = Date.parse(first); at <= Date.parse(last); at += 86_400_000)
+    days.push(new Date(at).toISOString().slice(0, 10))
+  return days
+}
+
+/** "2 Jun, 09:30 to 3 Jun, 06:00", with only the parts that are known. */
+export function formatSpan(from: {
+  date: string
+  time?: string
+  endDate?: string
+  endTime?: string
+}): string {
+  const start = [formatShortDate(from.date), from.time].filter(Boolean).join(', ')
+  const lastDay = from.endDate && from.endDate !== from.date ? formatShortDate(from.endDate) : ''
+  const end = [lastDay, from.endTime].filter(Boolean).join(', ')
+  return end ? `${start} to ${end}` : start
+}

@@ -125,12 +125,15 @@ Use two windows: a normal one (you) and a private one (your friend).
       friend to sign in, and then come back to the invite.
 - [ ] Your friend joins, and ticks "I agree".
 - [ ] In your window, make your friend an admin, then remove them. In their
-      window the trip is gone.
+      window the trip is gone, without a click.
 - [ ] Open the old invite link again. It should not let them back in.
 
 **Money, and two people at once**
-- [ ] Open Expenses in both windows. Add a dinner in one, then click on the other
-      window. The dinner is there, and the balances match.
+- [ ] Put both windows side by side and open Expenses in both. Add a dinner in one. It shows
+      up in the other by itself, and the balances match.
+- [ ] Open the dinner in your friend's window, while they are crew. Edit and Delete are
+      not there, and it says who can change it. Make your friend an admin, and
+      the buttons appear in their window by themselves.
 - [ ] In both windows press Edit on that dinner and type a different amount. Save
       one, then the other. The second one should ask you: keep mine, or the other one?
 - [ ] Tick "Only I can see this" on a new expense. Your friend should not see it.
@@ -138,9 +141,36 @@ Use two windows: a normal one (you) and a private one (your friend).
       "Waiting to send". Go back online and it is sent.
 - [ ] Press "Mark as paid" under Settle up, then Undo.
 
+**The plan, bookings, checklists and comments**
+- [ ] Open Plan, pick a day and add two plans, the later one first. They sort by time.
+- [ ] In Bookings, add a bus that is still to book. It shows on its day in the plan.
+      Press "It is booked".
+- [ ] In Checklists, press "Start with the usual things". Tick "Photo ID" in both
+      windows. It says "Everybody has it".
+- [ ] Go offline and tick something. Go back online and it is sent.
+- [ ] Write on the crew wall (the Crew page), under a day and under an expense. In
+      your friend's window, react to one. Try to edit your friend's comment: you can't.
+
+**Check-ins, and the email when you go quiet**
+
+This one takes 20 minutes, most of it waiting. With the test inbox, every email shows up at
+http://localhost:8025. With real emails, use two addresses that you can read.
+
+- [ ] Open Safety on a trip. Under "Who knows where you are", add your friend and copy the link. Open it in
+      the private window. It says who asks. Press "Yes, email me".
+- [ ] Look at your Safety page again. It says "Said yes, and gets alerts".
+- [ ] Add a check-in two minutes from now. "I'm OK" is there already, but don't press it.
+- [ ] At that time you get an email. Five minutes later, another one.
+- [ ] Before 15 minutes are over, your friend gets one. The app says who was emailed.
+- [ ] Press "I'm OK". Your friend gets "is OK".
+- [ ] Add another one, and press "I'm OK" in time. Nobody gets anything.
+- [ ] In your friend's window, My trips says who they look out for. Press Stop. You get an email
+      about it.
+
 **A solo trip**
 - [ ] Set one up, and look at Safety, Money, Getting around and Meet people.
 - [ ] In Money, add a spend with an extra for being alone. The three cards change.
+- [ ] Add a plan and a train ticket. Today shows the plan, and Getting around the train.
 - [ ] Make an invite link on it. When a friend joins, it turns into a group trip,
       and your budget and contacts are not shown to them.
 
@@ -161,6 +191,5 @@ A screenshot is best. Then send it in the chat.
 
 ## What does not work yet
 
-Days, bookings and checklists on **your own** trips, and check-in
-emails. The demo trip shows how they will look. The order they arrive in is in
+Notifications on your phone, and the AI. The order they arrive in is in
 [the build plan](BUILD_PLAN.md).

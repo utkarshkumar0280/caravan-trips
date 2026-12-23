@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { handle, type Env } from './index'
+import { handle, knock, type Env } from './index'
 
 const env: Env = {
   ASSETS: { fetch: async () => new Response('a file') },
@@ -86,5 +86,19 @@ describe('the Worker at Cloudflare', () => {
       'No answer',
     ])
     expect((await handle(request(), { ...env, API_ORIGIN: undefined }, gone)).status).toBe(503)
+  })
+})
+
+describe('the knock that keeps the API awake', () => {
+  it('asks the API how it is', async () => {
+    const api = pretendApi()
+    await knock(env, api)
+    expect(api.mock.calls[0][0]).toBe('https://api.example/health')
+  })
+
+  it('does nothing before the API has an address', async () => {
+    const api = pretendApi()
+    await knock({ ...env, API_ORIGIN: undefined }, api)
+    expect(api).not.toHaveBeenCalled()
   })
 })

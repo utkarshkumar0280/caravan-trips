@@ -19,4 +19,5 @@ COPY --from=build /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER caravan
 EXPOSE 8080
-CMD ["uvicorn", "caravan.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080"]
+# People keep a line open for live updates (ADR-0011). Without a limit, stopping would wait for them.
+CMD ["uvicorn", "caravan.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--timeout-graceful-shutdown", "5"]
