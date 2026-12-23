@@ -24,6 +24,12 @@ ok "a deep link opens after a refresh"
 has "$(curl -fsS "$WEB/api/trips/himalayan-2026")" '"homeCurrency":"INR"' || fail "the API or MongoDB does not answer"
 ok "the web app reaches the API, and the API reaches MongoDB"
 
+# With your own Brevo key, a made-up address would be a real email to nobody. So stop here.
+if grep -qs '^BREVO_API_KEY=.' "$(dirname "$0")/../../.env"; then
+  echo "Your .env sends real emails, so sign in at $WEB/signin yourself to check the rest."
+  exit 0
+fi
+
 send -o /dev/null -d "{\"email\":\"$EMAIL\",\"name\":\"Check\"}" "$WEB/api/auth/links" || fail "asking for a link"
 TOKEN=''
 for _ in 1 2 3 4 5; do

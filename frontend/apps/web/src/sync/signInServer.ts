@@ -9,7 +9,8 @@ export type LinkResult =
 
 /** The four things signing in needs from the server (ADR-0022). */
 export interface SignInServer {
-  sendLink(email: string, name?: string, kind?: TripKind): Promise<void>
+  /** Says where the email went when it was only a test, on a laptop with no real mail. */
+  sendLink(email: string, name?: string, kind?: TripKind): Promise<{ testInbox: string | null }>
   useLink(token: string): Promise<LinkResult>
   /** null when nobody is signed in. Throws when there is no connection. */
   whoAmI(): Promise<Account | null>
@@ -26,7 +27,8 @@ export function apiSignIn(call: CallApi): SignInServer {
         name: name?.trim() || null,
         kind: kind ?? null,
       }
-      await call<Schemas['LinkSentResponse']>('POST', '/api/auth/links', body)
+      const sent = await call<Schemas['LinkSentResponse']>('POST', '/api/auth/links', body)
+      return { testInbox: sent.testInbox ?? null }
     },
 
     useLink: async (token) => {

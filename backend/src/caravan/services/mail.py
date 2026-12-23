@@ -14,6 +14,7 @@ import json
 import logging
 import smtplib
 import ssl
+import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from email.message import EmailMessage
@@ -100,7 +101,12 @@ class BrevoMail:
         }
         try:
             await asyncio.to_thread(self._deliver, json.dumps(message).encode("utf-8"))
-        except OSError as e:  # urllib's errors, a refusal included, are all OSErrors
+        except urllib.error.HTTPError as e:
+            # Brevo says why in its answer, like a wrong key or a sender it does not know.
+            why = await asyncio.to_thread(e.read, 500)
+            log.error("Brevo refused the email (%s): %s", e.code, why.decode("utf-8", "replace"))
+            raise MailFailed from e
+        except OSError as e:  # no answer at all: urllib's errors are all OSErrors
             log.error("Sending an email through Brevo failed: %s", e)  # the reason, never the address
             raise MailFailed from e
 

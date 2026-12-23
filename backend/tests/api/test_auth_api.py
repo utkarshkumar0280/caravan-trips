@@ -38,7 +38,12 @@ def forget_the_wait(db: Db) -> None:
 def test_a_link_signs_you_in_and_you_stay_signed_in(client: TestClient, inbox: Inbox) -> None:
     sent = ask(client, "  Utkarsh@Gmail.com", name="Utkarsh Kumar", kind="group")
     assert sent.status_code == 202
-    assert sent.json() == {"maskedEmail": "u•••@gmail.com", "worksForMinutes": 15, "resendAfterSeconds": 30}
+    assert sent.json() == {
+        "maskedEmail": "u•••@gmail.com",
+        "worksForMinutes": 15,
+        "resendAfterSeconds": 30,
+        "testInbox": "log",  # the tests run like a laptop with no real mail
+    }
     assert inbox.emails[0][0] == ME
 
     signed_in = use(client, inbox.last_token())

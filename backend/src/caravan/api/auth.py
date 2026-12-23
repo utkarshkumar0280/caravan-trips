@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field, StringConstraints
 
 from caravan.api.origin import client_address
+from caravan.api.settings import Settings
 from caravan.domain.auth import LINK_LIFETIME, MAX_EMAIL, MAX_NAME, RESEND_WAIT, SESSION_LIFETIME
 from caravan.domain.trips import TripKind
 from caravan.persistence.accounts import Account
@@ -28,6 +29,10 @@ class LinkSentResponse(Wire):
     masked_email: str
     works_for_minutes: int = int(LINK_LIFETIME.total_seconds() // 60)
     resend_after_seconds: int = int(RESEND_WAIT.total_seconds())
+    test_inbox: str | None = Field(
+        default=None,
+        description="Only on a laptop with no real mail: the test inbox's address, or ``log``",
+    )
 
 
 class UseLinkRequest(Wire):
@@ -93,7 +98,8 @@ router = APIRouter(prefix="/api/auth", tags=["sign-in"])
 async def send_link(body: SendLinkRequest, request: Request) -> LinkSentResponse:
     """Email a sign-in link. The answer never says whether the address has an account."""
     sent = await _service(request).send_link(body.email, body.name, body.kind, client_address(request))
-    return LinkSentResponse(masked_email=sent.masked_email)
+    settings: Settings = request.app.state.settings
+    return LinkSentResponse(masked_email=sent.masked_email, test_inbox=settings.where_test_emails_go)
 
 
 @router.post("/session", responses={410: {"description": "The link is used, too old or unknown"}})

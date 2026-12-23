@@ -661,6 +661,11 @@ export interface components {
              */
             resendAfterSeconds: number;
             /**
+             * Testinbox
+             * @description Only on a laptop with no real mail: the test inbox's address, or ``log``
+             */
+            testInbox?: string | null;
+            /**
              * Worksforminutes
              * @default 15
              */

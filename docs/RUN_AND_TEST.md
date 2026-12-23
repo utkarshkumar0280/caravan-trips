@@ -1,7 +1,7 @@
 # Run it on your laptop, and test it
 
-For Utkarsh, from a fresh copy. Everything here runs on your own machine, and
-the emails never leave it.
+For Utkarsh, from a fresh copy. Everything here runs on your own machine. The
+emails stay there too, until you turn on real ones (part 3).
 
 ## 1. Get a fresh copy
 
@@ -36,10 +36,80 @@ It should end with "Everything is up and connected."
 | What | Where |
 | --- | --- |
 | The app | http://localhost:3000 |
-| The inbox where sign-in emails land | http://localhost:8025 |
+| The test inbox, where sign-in emails land at first | http://localhost:8025 |
 | The API's own pages | http://localhost:8080/docs |
 
-## 3. Click through it
+## 3. Send real emails from your laptop
+
+Until you do this, every email is caught by the test inbox at
+http://localhost:8025, and nothing reaches Gmail. That is good for testing with
+made-up people. To get them in your real inbox, use Brevo, which is free for 300
+emails a day.
+
+**In Brevo, once**
+
+1. Add your own email address as a **sender**, and confirm it with the code that
+   Brevo sends you.
+2. Go to **Settings**, **SMTP & API**, **API Keys & MCP**, and press **Generate
+   API key**. Take the API key, not the SMTP key. If it asks what the key may do,
+   it needs to send transactional emails. You see the key only once, so copy it.
+
+**On your laptop, once**
+
+3. In the `caravan-trips` folder, make your own settings file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Open `.env` and fill in both lines, with no spaces around the `=`:
+
+   ```
+   BREVO_API_KEY=the key you copied
+   MAIL_FROM=the address you confirmed in Brevo
+   ```
+
+   Git ignores `.env`, so it never goes to GitHub. Never paste the key in a chat
+   or a pull request.
+
+5. Start the app again. Press Ctrl+C where it runs, then:
+
+   ```bash
+   docker compose -f infra/compose/docker-compose.yml up --build
+   ```
+
+   It has to be `up`. `restart` keeps the old settings.
+
+6. Go to http://localhost:3000/signin and ask for a link. The page now has an
+   **Open Gmail** button instead of the test inbox, and the email is in Gmail in a
+   minute or so. Look in spam too.
+
+Three things to know:
+
+- The link starts with `http://localhost:3000`, so open it on this laptop. On your
+  phone, or for a friend somewhere else, it works only after
+  [the app is online](DEPLOYMENT.md).
+- Brevo changes the "from" address of a Gmail sender to one of its own, because
+  Gmail does not let other services send as gmail.com. That is normal, and it can
+  land the first ones in spam. Your own domain fixes it later.
+- To go back to the test inbox, empty the two lines and start again.
+
+If the page says that the email could not be sent, ask the API why:
+
+```bash
+docker compose -f infra/compose/docker-compose.yml logs api
+```
+
+| The log says | Do this |
+| --- | --- |
+| `Brevo refused the email (401)` and "Key not found" | The key is wrong or cut short. Copy it again, or make a new one |
+| `Brevo refused the email (401)` and something about an IP address | Allow your address in Brevo: **Settings**, **Security**, **Authorized IPs** |
+| `Brevo refused the email (400)` and something about the sender | `MAIL_FROM` is not the address you confirmed |
+
+Running the API without Docker? From `backend/`, add the file by hand:
+`uv run --env-file ../.env uvicorn caravan.api.app:create_app --factory --port 8080`.
+
+## 4. Click through it
 
 Use two windows: a normal one (you) and a private one (your friend).
 
@@ -67,7 +137,7 @@ Use two windows: a normal one (you) and a private one (your friend).
 - [ ] Make the window narrow, or use the phone view in your browser's tools.
 - [ ] Switch your computer to dark mode.
 
-## 4. When something is wrong
+## 5. When something is wrong
 
 Write down three things: the page's address, what you pressed, and what you saw.
 A screenshot is best. Then send it in the chat.
