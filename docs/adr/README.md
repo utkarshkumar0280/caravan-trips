@@ -12,9 +12,9 @@ us change our mind. They come from "Caravan Trips: Founding architecture
 | [0004](0004-java-21-and-spring-boot-4.md) | Java 21 and Spring Boot 4, a modular monolith | Superseded by 0018 |
 | [0005](0005-react-vite-pwa.md) | Keep the React and Vite web app, as a PWA | Accepted, built |
 | [0006](0006-the-api-writes-its-own-contract.md) | The API writes its own contract, and the web app's types come from it | Proposed, built |
-| [0007](0007-mongodb-for-a-money-app.md) | MongoDB, with the protections we add ourselves | Accepted; its migration runner is Proposed, built |
+| [0007](0007-mongodb-for-a-money-app.md) | MongoDB, with the protections we add ourselves | Accepted, built; validators to come |
 | [0008](0008-identity-and-sign-in.md) | Our own emailed links and session cookies, not a login server | Accepted, built |
-| [0017](0017-one-trip-never-sees-another.md) | One trip can never see another | Proposed, built |
+| [0017](0017-one-trip-never-sees-another.md) | One trip can never see another | Accepted, built |
 | [0018](0018-python-3-13-and-fastapi.md) | Python 3.13 and FastAPI, a modular monolith | Accepted, built |
 | [0020](0020-trip-roles-admin-and-crew.md) | Trip roles: admin and crew, like a WhatsApp group | Accepted, built |
 | [0019](0019-ai-integration-rag-tools-local-model.md) | How AI works: a local model, RAG for words, tools for numbers, proposals a person confirms | Accepted, not built |
