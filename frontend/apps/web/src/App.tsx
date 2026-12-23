@@ -12,9 +12,20 @@ import { SignIn } from './pages/public/SignIn'
 import { CheckEmail } from './pages/public/CheckEmail'
 import { AuthCallback } from './pages/public/AuthCallback'
 import { JoinTrip } from './pages/public/JoinTrip'
+import { SafetyLink } from './pages/public/SafetyLink'
 import { MyTrips } from './pages/MyTrips'
 import { CreateTrip } from './pages/CreateTrip'
-import { SoloTripPage, TripAgreementPage, TripExpensesPage, TripPage } from './pages/trip/TripPage'
+import {
+  SoloTripPage,
+  TripAgreementPage,
+  TripExpensesPage,
+  TripInsidePage,
+  TripPage,
+  TripSafetyPage,
+} from './pages/trip/TripPage'
+import { TripBookings } from './pages/trip/TripBookings'
+import { TripChecklists } from './pages/trip/TripChecklists'
+import { TripPlan } from './pages/trip/TripPlan'
 import { SoloSetup } from './pages/solo/SoloSetup'
 import { SoloToday } from './pages/solo/SoloToday'
 import { SoloSafety } from './pages/solo/SoloSafety'
@@ -26,6 +37,7 @@ import { routePath, routes, soloPages } from './routes'
 import { Overview } from './pages/Overview'
 import { Checklists } from './pages/Checklists'
 import { Crew } from './pages/Crew'
+import { Assistants } from './pages/Assistants'
 import { Bookings } from './pages/Bookings'
 import { NotFound } from './pages/NotFound'
 
@@ -35,8 +47,8 @@ const Itinerary = lazy(() => import('./pages/Itinerary').then((m) => ({ default:
 const Expenses = lazy(() => import('./pages/Expenses').then((m) => ({ default: m.Expenses })))
 
 /** The same four pages for the demo under /solo, and for your own trip under /trips/:tripId. */
+/** Safety is not here: group trips have it too. */
 const SOLO_PAGES = [
-  { path: soloPages.safety, page: SoloSafety },
   { path: soloPages.money, page: SoloMoney },
   { path: soloPages.gettingAround, page: SoloGettingAround },
   { path: soloPages.people, page: SoloPeople },
@@ -69,10 +81,12 @@ export default function App() {
         <Route path={routePath(routes.checkEmail)} element={<CheckEmail />} />
         <Route path={routePath(routes.authCallback)} element={<AuthCallback />} />
         <Route path={routePath(routes.join(':code'))} element={<JoinTrip />} />
+        <Route path={routePath(routes.safetyLink(':code'))} element={<SafetyLink />} />
 
         {/* The solo trip runs on demo data, so it needs no account yet. */}
         <Route path={routePath(routes.soloSetup)} element={<SoloSetup />} />
         <Route path={routePath(routes.solo)} element={<SoloToday />} />
+        <Route path={routePath(`${routes.solo}/${soloPages.safety}`)} element={<SoloSafety />} />
         {SOLO_PAGES.map(({ path, page: Page }) => (
           <Route key={path} path={routePath(`${routes.solo}/${path}`)} element={<Page />} />
         ))}
@@ -80,6 +94,7 @@ export default function App() {
         <Route element={<RequireAccount />}>
           <Route path={routePath(routes.trips)} element={<MyTrips />} />
           <Route path={routePath(routes.newTrip)} element={<CreateTrip />} />
+          <Route path={routePath(routes.assistants)} element={<Assistants />} />
           <Route path={routePath(routes.trip(':tripId'))} element={<TripPage />} />
           <Route path={routePath(routes.agreement(':tripId'))} element={<TripAgreementPage />} />
           <Route
@@ -89,6 +104,19 @@ export default function App() {
                 <TripExpensesPage />
               </Loading>
             }
+          />
+          <Route path={routePath(routes.tripSafety(':tripId'))} element={<TripSafetyPage />} />
+          <Route
+            path={routePath(routes.tripPlan(':tripId'))}
+            element={<TripInsidePage page={TripPlan} />}
+          />
+          <Route
+            path={routePath(routes.tripBookings(':tripId'))}
+            element={<TripInsidePage page={TripBookings} />}
+          />
+          <Route
+            path={routePath(routes.tripChecklists(':tripId'))}
+            element={<TripInsidePage page={TripChecklists} />}
           />
           {SOLO_PAGES.map(({ path, page }) => (
             <Route

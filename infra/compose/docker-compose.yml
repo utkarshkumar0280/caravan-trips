@@ -51,6 +51,11 @@ services:
       SMTP_PORT: "1025"
       SMTP_SECURITY: none
       CARAVAN_TEST_INBOX_URL: http://localhost:8025
+      # Ollama runs on your laptop itself, next to Docker. It is only used when your .env
+      # says AI_PROVIDER=ollama (docs/RUN_AND_TEST.md).
+      AI_OLLAMA_URL: http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # Docker on a Mac knows this name already, Linux does not
     ports:
       - "8080:8080"
     depends_on:

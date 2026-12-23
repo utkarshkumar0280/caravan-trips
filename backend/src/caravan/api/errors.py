@@ -8,6 +8,7 @@ but 422 here already means "the shape is fine, a trip rule is broken", and
 the web app's outbox relies on that difference being stable.
 """
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -15,9 +16,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from caravan.ai.assistant import NoAnswer
+from caravan.api.ask import AskedEnough
 from caravan.api.origin import WrongOrigin
 from caravan.domain.errors import DomainError
 from caravan.services.accounts import LinkExpired, LinkNotValid, MailNotSetUp, TooManyLinks
+from caravan.services.assistant_keys import TooManyKeys
 from caravan.services.errors import (
     AgreementChanged,
     IdempotencyKeyReused,
@@ -26,10 +30,13 @@ from caravan.services.errors import (
     JoinLinkNotValid,
     NotAllowed,
     NotSignedIn,
+    TooManyScreens,
     TripIsBusy,
     TripNotFound,
 )
 from caravan.services.mail import MailFailed
+
+log = logging.getLogger(__name__)
 
 PROBLEM_JSON = "application/problem+json"
 
@@ -63,7 +70,25 @@ def install(app: FastAPI) -> None:
 
     @app.exception_handler(NotAllowed)
     async def not_allowed(request: Request, e: NotAllowed) -> JSONResponse:
-        return problem(request, 403, "Only an admin can do this", str(e))
+        return problem(request, 403, "You cannot do this", str(e))
+
+    @app.exception_handler(NoAnswer)
+    async def no_answer(request: Request, e: NoAnswer) -> JSONResponse:
+        # Only what kind of error it was. Its text can repeat the question.
+        log.warning("Nobody answered a question: %s", type(e.__cause__).__name__)
+        return problem(request, 503, "Caravan is not answering", "Caravan isn't answering just now.")
+
+    @app.exception_handler(TooManyKeys)
+    async def too_many_keys(request: Request, e: TooManyKeys) -> JSONResponse:
+        return problem(request, 409, "Too many keys", str(e))
+
+    @app.exception_handler(AskedEnough)
+    async def asked_enough(request: Request, e: AskedEnough) -> JSONResponse:
+        return problem(request, 429, "No more questions today", str(e))
+
+    @app.exception_handler(TooManyScreens)
+    async def too_many_screens(request: Request, e: TooManyScreens) -> JSONResponse:
+        return problem(request, 429, "Too many screens", str(e))
 
     @app.exception_handler(TripIsBusy)
     async def trip_is_busy(request: Request, e: TripIsBusy) -> JSONResponse:
@@ -118,6 +143,17 @@ def install(app: FastAPI) -> None:
     async def bad_shape(request: Request, e: RequestValidationError) -> JSONResponse:
         errors = [{"field": _where(tuple(err["loc"])), "message": err["msg"]} for err in e.errors()]
         return problem(request, 400, "Bad Request", "Invalid request content.", errors=errors)
+
+    @app.exception_handler(Exception)
+    async def our_fault(request: Request, e: Exception) -> JSONResponse:
+        # The code is all we tell. What broke is in the log, next to the same code.
+        return problem(
+            request,
+            500,
+            "Something broke",
+            "Something went wrong on our side.",
+            traceId=request.state.trace_id,
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, e: StarletteHTTPException) -> JSONResponse:

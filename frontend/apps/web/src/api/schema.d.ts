@@ -4,6 +4,64 @@
  */
 
 export interface paths {
+    "/api/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai State
+         * @description Whether there is anyone to ask. The web app shows nothing when there is not.
+         */
+        get: operations["ai_state_api_ask_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Keys */
+        get: operations["my_keys_api_assistant_keys_get"];
+        put?: never;
+        /** Make Key */
+        post: operations["make_key_api_assistant_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Switch Off Key
+         * @description From this moment the assistant gets nothing. Switching it off twice is fine.
+         */
+        delete: operations["switch_off_key_api_assistant_keys__key_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/links": {
         parameters: {
             query?: never;
@@ -105,6 +163,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/safety": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Looking Out For
+         * @description Everyone you said yes to, while their trip lasts.
+         */
+        get: operations["looking_out_for_api_safety_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/safety/look": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look At Safety Link
+         * @description Who asks you to look out for them. Works before signing in, and changes nothing.
+         */
+        post: operations["look_at_safety_link_api_safety_look_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/safety/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop
+         * @description No more alerts about this person. They are told.
+         */
+        post: operations["stop_api_safety_stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/safety/yes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say Yes
+         * @description Agree to get an email when they miss a check-in. Safe to send twice.
+         */
+        post: operations["say_yes_api_safety_yes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trips": {
         parameters: {
             query?: never;
@@ -186,6 +324,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trips/{trip_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Caravan */
+        post: operations["ask_caravan_api_trips__trip_id__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trips/{trip_id}/balances": {
         parameters: {
             query?: never;
@@ -196,6 +351,218 @@ export interface paths {
         /** Get Balances */
         get: operations["get_balances_api_trips__trip_id__balances_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Bookings */
+        get: operations["list_bookings_api_trips__trip_id__bookings_get"];
+        put?: never;
+        /** Add Booking */
+        post: operations["add_booking_api_trips__trip_id__bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/bookings/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Booking */
+        put: operations["change_booking_api_trips__trip_id__bookings__item_id__put"];
+        post?: never;
+        /** Delete Booking */
+        delete: operations["delete_booking_api_trips__trip_id__bookings__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/check-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Check Ins
+         * @description Only your own.
+         */
+        get: operations["list_check_ins_api_trips__trip_id__check_ins_get"];
+        put?: never;
+        /** Add Check In */
+        post: operations["add_check_in_api_trips__trip_id__check_ins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/check-ins/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Check In */
+        delete: operations["delete_check_in_api_trips__trip_id__check_ins__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/check-ins/{item_id}/ok": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Say Ok
+         * @description "I'm OK". Safe to send again. People who were told that you are missing hear that you are fine.
+         */
+        put: operations["say_ok_api_trips__trip_id__check_ins__item_id__ok_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Checklist */
+        get: operations["list_checklist_api_trips__trip_id__checklist_get"];
+        put?: never;
+        /** Add Checklist Item */
+        post: operations["add_checklist_item_api_trips__trip_id__checklist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/checklist/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Checklist Item */
+        put: operations["change_checklist_item_api_trips__trip_id__checklist__item_id__put"];
+        post?: never;
+        /** Delete Checklist Item */
+        delete: operations["delete_checklist_item_api_trips__trip_id__checklist__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/checklist/{item_id}/tick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tick
+         * @description Always your own tick. Safe to send again, and it never clashes, so it needs no key or version.
+         */
+        put: operations["tick_api_trips__trip_id__checklist__item_id__tick_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Comments */
+        get: operations["list_comments_api_trips__trip_id__comments_get"];
+        put?: never;
+        /** Add Comment */
+        post: operations["add_comment_api_trips__trip_id__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/comments/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Comment
+         * @description Only the person who wrote it.
+         */
+        put: operations["change_comment_api_trips__trip_id__comments__item_id__put"];
+        post?: never;
+        /**
+         * Delete Comment
+         * @description The person who wrote it, or an admin.
+         */
+        delete: operations["delete_comment_api_trips__trip_id__comments__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/comments/{item_id}/reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * React
+         * @description Add or take back your own reaction. Safe to send again.
+         */
+        put: operations["react_api_trips__trip_id__comments__item_id__reaction_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -238,7 +605,8 @@ export interface paths {
         get?: never;
         /**
          * Change Expense
-         * @description Save the whole expense as it should be now. A new key for each change, the same one on a retry.
+         * @description Only for whoever added it, or an admin. Save the whole expense as it should be now.
+         *     A new key for each change, the same one on a retry.
          */
         put: operations["change_expense_api_trips__trip_id__expenses__expense_id__put"];
         post?: never;
@@ -302,6 +670,26 @@ export interface paths {
         post: operations["new_join_link_api_trips__trip_id__join_link_post"];
         /** Stop Join Link */
         delete: operations["stop_join_link_api_trips__trip_id__join_link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live
+         * @description Rings when something in this trip changes. The event ``gone`` means: you are no longer in it.
+         */
+        get: operations["live_api_trips__trip_id__live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -380,6 +768,42 @@ export interface paths {
         put: operations["save_my_setup_api_trips__trip_id__my_setup_put"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["list_plans_api_trips__trip_id__plans_get"];
+        put?: never;
+        /** Add Plan */
+        post: operations["add_plan_api_trips__trip_id__plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}/plans/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Plan */
+        put: operations["change_plan_api_trips__trip_id__plans__item_id__put"];
+        post?: never;
+        /** Delete Plan */
+        delete: operations["delete_plan_api_trips__trip_id__plans__item_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -510,6 +934,48 @@ export interface components {
             perPersonEstimateMinor?: number | null;
             splitRule: components["schemas"]["AgreedSplit"];
         };
+        /** AiState */
+        AiState: {
+            /**
+             * Leaves
+             * @description Who else reads the questions, and the parts of the trip they are about
+             */
+            leaves?: "google" | null;
+            /** On */
+            on: boolean;
+        };
+        /** AskRequest */
+        AskRequest: {
+            /**
+             * Earlier
+             * @default []
+             */
+            earlier: components["schemas"]["Turn"][];
+            /**
+             * Mayleave
+             * @description They read who else gets this, and said it is fine
+             * @default false
+             */
+            mayLeave: boolean;
+            /** Question */
+            question: string;
+            /**
+             * Today
+             * Format: date
+             * @description The day where the person is. The server may still be in yesterday
+             */
+            today: string;
+        };
+        /** AskResponse */
+        AskResponse: {
+            draft?: components["schemas"]["DraftResponse"] | null;
+            /** Lefttoday */
+            leftToday: number;
+            /** Lookedat */
+            lookedAt: ("expenses" | "plan" | "bookings" | "checklists" | "crew")[];
+            /** Text */
+            text: string;
+        };
         /**
          * BalancesResponse
          * @description Who owes whom, in minor units of the home currency.
@@ -525,6 +991,172 @@ export interface components {
             };
             /** Transfers */
             transfers: components["schemas"]["TransferDto"][];
+        };
+        /** BookingBody */
+        BookingBody: {
+            /** Address */
+            address?: string | null;
+            /**
+             * Bookby
+             * @description The day it should be booked by
+             */
+            bookBy?: string | null;
+            /**
+             * Booked
+             * @description ``false`` while it is still to book
+             */
+            booked: boolean;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Enddate */
+            endDate?: string | null;
+            /** Endtime */
+            endTime?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Provider */
+            provider?: string | null;
+            /** Time */
+            time?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "flight" | "train" | "bus" | "taxi" | "stay" | "activity";
+            /** Who */
+            who: string[];
+        };
+        /** BookingResponse */
+        BookingResponse: {
+            /** Addedby */
+            addedBy?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Bookby */
+            bookBy?: string | null;
+            /** Booked */
+            booked: boolean;
+            /** Changedat */
+            changedAt?: string | null;
+            /** Changedby */
+            changedBy?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Deleted
+             * @description Only ever true in the ``current`` of a 409
+             */
+            deleted: boolean;
+            /** Enddate */
+            endDate?: string | null;
+            /** Endtime */
+            endTime?: string | null;
+            /** Id */
+            id: string;
+            /** Note */
+            note?: string | null;
+            /** Provider */
+            provider?: string | null;
+            /** Time */
+            time?: string | null;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+            /** Version */
+            version: number;
+            /** Who */
+            who: string[];
+        };
+        /** ChangeBookingRequest */
+        ChangeBookingRequest: {
+            /** Address */
+            address?: string | null;
+            /**
+             * Basedonversion
+             * @description The version you were looking at
+             */
+            basedOnVersion: number;
+            /**
+             * Bookby
+             * @description The day it should be booked by
+             */
+            bookBy?: string | null;
+            /**
+             * Booked
+             * @description ``false`` while it is still to book
+             */
+            booked: boolean;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Enddate */
+            endDate?: string | null;
+            /** Endtime */
+            endTime?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Provider */
+            provider?: string | null;
+            /** Time */
+            time?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "flight" | "train" | "bus" | "taxi" | "stay" | "activity";
+            /** Who */
+            who: string[];
+        };
+        /** ChangeChecklistRequest */
+        ChangeChecklistRequest: {
+            /** Assignee */
+            assignee?: string | null;
+            /**
+             * Basedonversion
+             * @description The version you were looking at
+             */
+            basedOnVersion: number;
+            /** Detail */
+            detail?: string | null;
+            /** Due */
+            due?: string | null;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "before" | "packing" | "documents" | "on-the-trip";
+            /**
+             * Perperson
+             * @description Everybody ticks their own
+             */
+            perPerson: boolean;
+            /** Text */
+            text: string;
+        };
+        /** ChangeCommentRequest */
+        ChangeCommentRequest: {
+            /**
+             * Basedonversion
+             * @description The version you were looking at
+             */
+            basedOnVersion: number;
+            /** Text */
+            text: string;
         };
         /**
          * ChangeExpenseRequest
@@ -570,12 +1202,221 @@ export interface components {
              */
             status: "paid" | "planned";
         };
+        /** ChangePlanRequest */
+        ChangePlanRequest: {
+            /**
+             * Basedonversion
+             * @description The version you were looking at
+             */
+            basedOnVersion: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "activity" | "food" | "travel" | "rest";
+            /** Note */
+            note?: string | null;
+            /** Place */
+            place?: string | null;
+            /**
+             * Time
+             * @description Local time where the trip is
+             */
+            time?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** CheckInBody */
+        CheckInBody: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Label */
+            label: string;
+            /** Time */
+            time: string;
+            /**
+             * Zone
+             * @description Where that time is, such as Asia/Kolkata
+             */
+            zone: string;
+        };
+        /** CheckInResponse */
+        CheckInResponse: {
+            /** Addedby */
+            addedBy?: string | null;
+            /** Changedat */
+            changedAt?: string | null;
+            /** Changedby */
+            changedBy?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Deleted
+             * @description Only ever true in the ``current`` of a 409
+             */
+            deleted: boolean;
+            /** Doneat */
+            doneAt?: string | null;
+            /** Due */
+            due: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Time */
+            time: string;
+            /**
+             * Told
+             * @description How many people were told
+             */
+            told: number;
+            /**
+             * Toldat
+             * @description When your people were told that you missed it
+             */
+            toldAt?: string | null;
+            /** Version */
+            version: number;
+            /** Zone */
+            zone: string;
+        };
         /** @enum {string} */
         CheckInWhen: "morning" | "night";
+        /** ChecklistBody */
+        ChecklistBody: {
+            /** Assignee */
+            assignee?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** Due */
+            due?: string | null;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "before" | "packing" | "documents" | "on-the-trip";
+            /**
+             * Perperson
+             * @description Everybody ticks their own
+             */
+            perPerson: boolean;
+            /** Text */
+            text: string;
+        };
+        /** ChecklistResponse */
+        ChecklistResponse: {
+            /** Addedby */
+            addedBy?: string | null;
+            /** Assignee */
+            assignee?: string | null;
+            /** Changedat */
+            changedAt?: string | null;
+            /** Changedby */
+            changedBy?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Deleted
+             * @description Only ever true in the ``current`` of a 409
+             */
+            deleted: boolean;
+            /** Detail */
+            detail?: string | null;
+            /** Due */
+            due?: string | null;
+            /** Group */
+            group: string;
+            /** Id */
+            id: string;
+            /** Perperson */
+            perPerson: boolean;
+            /** Text */
+            text: string;
+            /**
+             * Ticks
+             * @description Member id to when they ticked it
+             */
+            ticks: {
+                [key: string]: string;
+            };
+            /** Version */
+            version: number;
+        };
+        /** CommentBody */
+        CommentBody: {
+            /**
+             * About
+             * @enum {string}
+             */
+            about: "trip" | "day" | "booking" | "expense";
+            /**
+             * Aboutid
+             * @description A date for a day, an id for a booking or an expense, nothing for the trip
+             */
+            aboutId?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** CommentResponse */
+        CommentResponse: {
+            /** About */
+            about: string;
+            /** Aboutid */
+            aboutId?: string | null;
+            /** Addedby */
+            addedBy?: string | null;
+            /** Changedat */
+            changedAt?: string | null;
+            /** Changedby */
+            changedBy?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Deleted
+             * @description Only ever true in the ``current`` of a 409
+             */
+            deleted: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Reactions
+             * @description Emoji to the members who reacted with it
+             */
+            reactions: {
+                [key: string]: string[];
+            };
+            /** Text */
+            text: string;
+            /** Version */
+            version: number;
+        };
         /** @enum {string} */
         Company: "meet" | "alone";
         /** ContactDto */
         ContactDto: {
+            /**
+             * Alertsgoto
+             * @description Their account's address, once they said yes. Ignored in a request
+             */
+            alertsGoTo?: string | null;
+            /**
+             * Code
+             * @description For the link that you send them, so they can say yes. Ignored in a request
+             */
+            code?: string | null;
             /** Email */
             email: string;
             /** Name */
@@ -682,6 +1523,17 @@ export interface components {
              */
             startDate: string;
             yourSetup?: components["schemas"]["PersonalDto"] | null;
+        };
+        /**
+         * DraftResponse
+         * @description Send ``request`` to ``POST /expenses`` to save it. Until then it is only a suggestion.
+         */
+        DraftResponse: {
+            request: components["schemas"]["CreateExpenseRequest"];
+            /** Sharesminor */
+            sharesMinor: {
+                [key: string]: number;
+            };
         };
         /** @enum {string} */
         DropoutRule: "they-pay" | "group-covers" | "only-if-replaced";
@@ -806,6 +1658,25 @@ export interface components {
              */
             inviteId?: string | null;
         };
+        /** KeyResponse */
+        KeyResponse: {
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /**
+             * Expiresat
+             * Format: date-time
+             */
+            expiresAt: string;
+            /** Id */
+            id: string;
+            /** Lastusedat */
+            lastUsedAt?: string | null;
+            /** Name */
+            name: string;
+        };
         /** LinkSentResponse */
         LinkSentResponse: {
             /** Maskedemail */
@@ -831,6 +1702,36 @@ export interface components {
             /** Code */
             code: string;
         };
+        /**
+         * LookingOutFor
+         * @description Someone you said yes to.
+         */
+        LookingOutFor: {
+            /** Code */
+            code: string;
+            /** Destination */
+            destination?: string | null;
+            /**
+             * Enddate
+             * Format: date
+             */
+            endDate: string;
+            /**
+             * Startdate
+             * Format: date
+             */
+            startDate: string;
+            /** Traveller */
+            traveller: string;
+        };
+        /** MakeKeyRequest */
+        MakeKeyRequest: {
+            /**
+             * Name
+             * @description Where the key will live: Claude on my laptop
+             */
+            name: string;
+        };
         /** Member */
         Member: {
             /** Id */
@@ -852,6 +1753,15 @@ export interface components {
             /** Currency */
             currency: string;
         };
+        /** NewKeyResponse */
+        NewKeyResponse: {
+            key: components["schemas"]["KeyResponse"];
+            /**
+             * Secret
+             * @description Shown this once. We keep only a fingerprint of it
+             */
+            secret: string;
+        };
         /** @enum {string} */
         Pace: "slow" | "balanced" | "packed";
         /**
@@ -866,6 +1776,65 @@ export interface components {
              */
             contacts: components["schemas"]["ContactDto"][];
             style?: components["schemas"]["StyleDto"] | null;
+        };
+        /** PlanBody */
+        PlanBody: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "activity" | "food" | "travel" | "rest";
+            /** Note */
+            note?: string | null;
+            /** Place */
+            place?: string | null;
+            /**
+             * Time
+             * @description Local time where the trip is
+             */
+            time?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** PlanResponse */
+        PlanResponse: {
+            /** Addedby */
+            addedBy?: string | null;
+            /** Changedat */
+            changedAt?: string | null;
+            /** Changedby */
+            changedBy?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Deleted
+             * @description Only ever true in the ``current`` of a 409
+             */
+            deleted: boolean;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Note */
+            note?: string | null;
+            /** Place */
+            place?: string | null;
+            /** Time */
+            time?: string | null;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
         };
         /**
          * Problem
@@ -887,10 +1856,50 @@ export interface components {
             retryAfterSeconds?: number;
             status: number;
             title: string;
+            /** @description Only on 500: the code to look for in our log */
+            traceId?: string;
             type: string;
+        };
+        /** ReactionRequest */
+        ReactionRequest: {
+            /**
+             * Emoji
+             * @enum {string}
+             */
+            emoji: "👍" | "🔥" | "❄️" | "😂" | "👀";
+            /** On */
+            on: boolean;
         };
         /** @enum {string} */
         Role: "admin" | "crew";
+        /**
+         * SafetyPreview
+         * @description What someone sees who opens a safety contact's link: enough to know who asks, and for what.
+         */
+        SafetyPreview: {
+            /** Destination */
+            destination?: string | null;
+            /**
+             * Enddate
+             * Format: date
+             */
+            endDate: string;
+            /** Seesplan */
+            seesPlan: boolean;
+            /**
+             * Startdate
+             * Format: date
+             */
+            startDate: string;
+            /**
+             * State
+             * @description ``yours`` when you said yes already, ``own`` when it is your own trip
+             * @enum {string}
+             */
+            state: "open" | "yours" | "own";
+            /** Traveller */
+            traveller: string;
+        };
         /** SendLinkRequest */
         SendLinkRequest: {
             /** Email */
@@ -976,6 +1985,11 @@ export interface components {
             pace: components["schemas"]["Pace"];
             sleep: components["schemas"]["Sleep"];
         };
+        /** TickRequest */
+        TickRequest: {
+            /** Done */
+            done: boolean;
+        };
         /** TransferDto */
         TransferDto: {
             /** Amountminor */
@@ -1025,6 +2039,13 @@ export interface components {
             /** @description Only ever your own */
             yourSetup?: components["schemas"]["PersonalDto"] | null;
         };
+        /** Turn */
+        Turn: {
+            /** Answer */
+            answer: string;
+            /** Question */
+            question: string;
+        };
         /** UseLinkRequest */
         UseLinkRequest: {
             /** Token */
@@ -1039,6 +2060,135 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    ai_state_api_ask_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiState"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    my_keys_api_assistant_keys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyResponse"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    make_key_api_assistant_keys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MakeKeyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewKeyResponse"];
+                };
+            };
+            /** @description Too many keys */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    switch_off_key_api_assistant_keys__key_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     send_link_api_auth_links_post: {
         parameters: {
             query?: never;
@@ -1272,6 +2422,150 @@ export interface operations {
             };
         };
     };
+    looking_out_for_api_safety_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookingOutFor"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    look_at_safety_link_api_safety_look_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookAtInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SafetyPreview"];
+                };
+            };
+            /** @description The link is wrong, old or stopped */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    stop_api_safety_stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookAtInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    say_yes_api_safety_yes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookAtInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SafetyPreview"];
+                };
+            };
+            /** @description The link is wrong, old or stopped */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     my_trips_api_trips_get: {
         parameters: {
             query?: never;
@@ -1464,6 +2758,57 @@ export interface operations {
             };
         };
     };
+    ask_caravan_api_trips__trip_id__ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
+                };
+            };
+            /** @description No more questions today */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nobody answers */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     get_balances_api_trips__trip_id__balances_get: {
         parameters: {
             query?: never;
@@ -1482,6 +2827,835 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BalancesResponse"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_bookings_api_trips__trip_id__bookings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResponse"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_booking_api_trips__trip_id__bookings_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_booking_api_trips__trip_id__bookings__item_id__put: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeBookingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_booking_api_trips__trip_id__bookings__item_id__delete: {
+        parameters: {
+            query: {
+                /** @description The version you were looking at */
+                basedOnVersion: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_check_ins_api_trips__trip_id__check_ins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInResponse"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_check_in_api_trips__trip_id__check_ins_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckInBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_check_in_api_trips__trip_id__check_ins__item_id__delete: {
+        parameters: {
+            query: {
+                /** @description The version you were looking at */
+                basedOnVersion: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    say_ok_api_trips__trip_id__check_ins__item_id__ok_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInResponse"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_checklist_api_trips__trip_id__checklist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistResponse"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_checklist_item_api_trips__trip_id__checklist_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_checklist_item_api_trips__trip_id__checklist__item_id__put: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeChecklistRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_checklist_item_api_trips__trip_id__checklist__item_id__delete: {
+        parameters: {
+            query: {
+                /** @description The version you were looking at */
+                basedOnVersion: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    tick_api_trips__trip_id__checklist__item_id__tick_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TickRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistResponse"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_comments_api_trips__trip_id__comments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentResponse"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_comment_api_trips__trip_id__comments_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_comment_api_trips__trip_id__comments__item_id__put: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeCommentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_comment_api_trips__trip_id__comments__item_id__delete: {
+        parameters: {
+            query: {
+                /** @description The version you were looking at */
+                basedOnVersion: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    react_api_trips__trip_id__comments__item_id__reaction_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReactionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentResponse"];
                 };
             };
             /** @description Something is wrong with the request */
@@ -1618,6 +3792,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Only whoever added it, or an admin, can do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Someone else changed it first. ``current`` is how it looks now */
             409: {
                 headers: {
@@ -1671,6 +3854,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Only whoever added it, or an admin, can do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
             };
             /** @description Someone else changed it first. ``current`` is how it looks now */
             409: {
@@ -1862,6 +4054,37 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    live_api_trips__trip_id__live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
                 };
             };
             /** @description Something is wrong with the request */
@@ -2097,6 +4320,203 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripResponse"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_plans_api_trips__trip_id__plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanResponse"][];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_plan_api_trips__trip_id__plans_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_plan_api_trips__trip_id__plans__item_id__put: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanResponse"];
+                };
+            };
+            /** @description Bad shape */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A trip rule is broken */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Something is wrong with the request */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_plan_api_trips__trip_id__plans__item_id__delete: {
+        parameters: {
+            query: {
+                /** @description The version you were looking at */
+                basedOnVersion: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Its id, or the Idempotency-Key it was created with */
+                item_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed it first. ``current`` is how it looks now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description Something is wrong with the request */

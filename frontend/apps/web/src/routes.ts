@@ -19,7 +19,13 @@ export const routes = {
   // Needs an account.
   trips: '/trips',
   newTrip: '/trips/new',
+  assistants: '/assistants',
   trip: (tripId: string) => `/trips/${tripId}`,
+  safetyLink: (code: string) => `/safety/${code}`,
+  tripSafety: (tripId: string) => `/trips/${tripId}/safety`,
+  tripPlan: (tripId: string) => `/trips/${tripId}/plan`,
+  tripBookings: (tripId: string) => `/trips/${tripId}/bookings`,
+  tripChecklists: (tripId: string) => `/trips/${tripId}/checklists`,
   tripExpenses: (tripId: string) => `/trips/${tripId}/expenses`,
   agreement: (tripId: string) => `/trips/${tripId}/money-agreement`,
 

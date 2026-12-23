@@ -1,9 +1,11 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CalendarRange, Compass, MapPin, Users } from 'lucide-react'
+import { LookingOut } from '../components/safety/LookingOut'
 import { Button } from '../components/ui/Button'
 import { ButtonLink } from '../components/ui/ButtonLink'
 import { Badge, Card, EmptyState } from '../components/ui/Card'
 import { formatShortDate } from '../lib/dates'
+import { useAssistants } from '../store/useAssistants'
 import { useAuthStore } from '../store/useAuthStore'
 import {
   peopleIn,
@@ -25,6 +27,7 @@ export function MyTrips() {
   const trips = useTrips()
   const status = useTripsStore((s) => s.status)
   const [params] = useSearchParams()
+  const assistants = useAssistants((s) => s.possible)
   const justMade = params.get('new')
 
   return (
@@ -37,7 +40,10 @@ export function MyTrips() {
               Signed in as {account?.email}
             </p>
           </div>
-          <Button onClick={signOut}>Sign out</Button>
+          <div className="flex flex-wrap gap-2">
+            {assistants ? <ButtonLink to={routes.assistants}>Assistants</ButtonLink> : null}
+            <Button onClick={signOut}>Sign out</Button>
+          </div>
         </div>
 
         {justMade ? (
@@ -92,6 +98,8 @@ export function MyTrips() {
             </div>
           </>
         )}
+
+        <LookingOut />
 
         <p className="mt-8 text-center text-sm">
           <Link
@@ -158,7 +166,10 @@ function TripCard({ trip, highlight }: { trip: SavedTrip; highlight: boolean }) 
 
 /** The one thing this trip wants from you (DESIGN.md 7.5), or null when all is well. */
 function whatItWants(trip: SavedTrip): string | null {
-  if (trip.kind === 'solo') return trip.contacts?.length ? null : 'Nobody knows your plan yet'
+  if (trip.kind === 'solo') {
+    if (!trip.contacts?.length) return 'Nobody knows your plan yet'
+    return trip.contacts.some((c) => !c.code || c.alertsGoTo) ? null : 'No contact has said yes yet'
+  }
   if (!trip.agreement) return 'No money agreement yet'
   if (trip.you && !trip.agreement.agreedBy[trip.you]) return 'You have not agreed on money yet'
   const waiting = stillToAgree(trip)

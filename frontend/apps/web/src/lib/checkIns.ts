@@ -7,7 +7,7 @@
  * short enough to matter. Email only, and only to registered users.
  *
  * Plain functions with no React and no store, so the timeline is easy to test
- * and the backend can copy it when it starts sending real emails.
+ * and the backend can follow the same one (`caravan/domain/check_ins.py`).
  */
 
 /** Minutes between missing a check-in and your people being told. */
@@ -25,6 +25,9 @@ export interface CheckIn {
   label: string
   doneAt?: string
 }
+
+/** You can say "I'm OK" from this long before. The server checks it too. */
+export const EARLIEST_OK_HOURS = 3
 
 /** How close to the deadline counts as "due now" rather than "later". */
 const DUE_WINDOW_MINUTES = 60
@@ -61,7 +64,7 @@ export function whatHappensIfYouGoQuiet(contactNames: readonly string[]): Timeli
     ...REMINDER_MINUTES.map((minutesAfter) => ({
       minutesAfter,
       who: 'you' as const,
-      what: minutesAfter === 0 ? 'We remind you on your phone' : 'We remind you again',
+      what: minutesAfter === 0 ? 'We email you a reminder' : 'We remind you again',
     })),
     {
       minutesAfter: GRACE_MINUTES,
@@ -75,3 +78,54 @@ export function whatHappensIfYouGoQuiet(contactNames: readonly string[]): Timeli
 export function minutesUntil(checkIn: CheckIn, now: number): number {
   return Math.round((Date.parse(checkIn.at) - now) / 60_000)
 }
+
+/** A check-in on your own trip. The time is the time in `zone`; `at` is that moment for everyone. */
+export interface PlannedCheckIn extends CheckIn {
+  version?: number
+  createdAt: string
+  date: string
+  time: string
+  zone: string
+  /** When your people were told that you missed it, and how many. */
+  toldAt?: string
+  told: number
+}
+
+/** The one that matters now: one you missed, or else the next one to come. */
+export function checkInNow(
+  checkIns: readonly PlannedCheckIn[],
+  now: number,
+): PlannedCheckIn | null {
+  const open = checkIns.filter((c) => !c.doneAt).sort((a, b) => a.at.localeCompare(b.at))
+  // Someone may be looking for you, so the newest missed one comes before anything else.
+  return open.findLast((c) => statusOf(c, now) === 'missed') ?? open[0] ?? null
+}
+
+export const canSayOk = (checkIn: CheckIn, now: number): boolean =>
+  now >= Date.parse(checkIn.at) - EARLIEST_OK_HOURS * 3_600_000
+
+/** Minutes that the clock in `zone` is ahead of UTC at this moment. */
+function minutesAhead(at: number, zone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+  }).formatToParts(at)
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value)
+  const there = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'))
+  return Math.round((there - at) / 60_000)
+}
+
+/** The moment it is `time` on `date` in `zone`. JavaScript has no ready-made function for this. */
+export function momentOf(date: string, time: string, zone: string): string {
+  const asIfUtc = Date.parse(`${date}T${time}:00Z`)
+  const first = asIfUtc - minutesAhead(asIfUtc, zone) * 60_000
+  // On the day the clocks change, the first guess can be an hour off. Look again from there.
+  return new Date(asIfUtc - minutesAhead(first, zone) * 60_000).toISOString()
+}
+
+export const deviceZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone

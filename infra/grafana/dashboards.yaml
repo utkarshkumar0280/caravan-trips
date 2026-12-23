@@ -1,0 +1,7 @@
+# Tells Grafana where our own page is.
+apiVersion: 1
+providers:
+  - name: Caravan
+    type: file
+    options:
+      path: /otel-lgtm/caravan.json

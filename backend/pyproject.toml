@@ -10,6 +10,12 @@ dependencies = [
     "pydantic>=2.14",
     "pydantic-settings>=2.6",
     "pymongo>=4.20",
+    # Time zones. The small Docker image has none of its own.
+    "tzdata>=2026.1",
+    "opentelemetry-sdk>=1.30",
+    "opentelemetry-exporter-otlp-proto-http>=1.30",
+    "pydantic-ai-slim[google,openai]>=2.83",
+    "mcp>=2.4",
 ]
 
 [dependency-groups]

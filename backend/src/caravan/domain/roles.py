@@ -41,6 +41,11 @@ def can_remove_member(roles: Roles, removed: Collection[str], actor: str | None,
     return is_admin(roles, actor) and actor != target and target not in removed
 
 
+def can_change_expense(roles: Roles, actor: str | None, added_by: str | None) -> bool:
+    """Only whoever added a shared expense, or an admin, may change or delete it."""
+    return actor is not None and (actor == added_by or is_admin(roles, actor))
+
+
 def can_add_back(roles: Roles, removed: Collection[str], actor: str | None, target: str) -> bool:
     """Only an admin may bring a removed person back."""
     return is_admin(roles, actor) and target in removed

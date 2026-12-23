@@ -1,9 +1,15 @@
 # ADR-0019: How AI works in Caravan Trips (RAG, tools and a local model)
 
-- Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 4), not built yet.
-  For Utkarsh and the friends working on Caravan Trips to build from.
-- Code: `backend/src/caravan/ai/` (phase 5), `caravan/worker/` (phase 4),
-  `caravan/mcp/` (phase 6). Nothing in this ADR exists in code today.
+- Status: Accepted by Utkarsh on Dec 18 2026 (merged in PR 4). Built: tools, the
+  model switch, drafts, the panel, the evaluations, and search in comments and notes. For Utkarsh and the friends working on Caravan Trips to build from.
+- Code: `backend/src/caravan/ai/`, `backend/src/caravan/api/ask.py`, `backend/evals/`, and
+  `frontend/apps/web/src/components/ask/`. The door for outside
+  assistants is `backend/src/caravan/mcp/`, in [ADR-0014](0014-mcp-server.md).
+- **Changed while building, for Utkarsh to accept with that PR** (the reasons are in
+  [the build guide, section 0.2](../AI_BUILD_GUIDE.md)): a draft is not stored on the
+  server and needs no confirm endpoint; plans, bookings and checklists are read with tools,
+  not with search; search runs in Python on the MongoDB we have, not in `mongot`; the chat
+  is not saved anywhere; the answer comes in one piece.
 - Builds on: [ADR-0018](0018-python-3-13-and-fastapi.md) (Python and FastAPI),
   ADR-007 (MongoDB), ADR-009 (zero-cost local runtime), the accepted choice of
   Ollama as the default model, and the AI chat prototype in `prototype/`.
